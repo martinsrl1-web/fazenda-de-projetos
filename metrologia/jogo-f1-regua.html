@@ -108,8 +108,11 @@ const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.floor(Math.random()*(b
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 12 pedidos, só régua em milímetro: 6 para marcar e 6 para ler */
 const PLAN=['mm-marcar','mm-marcar','mm-marcar','mm-ler','mm-ler','mm-ler','mm-marcar','mm-marcar','mm-marcar','mm-ler','mm-ler','mm-ler'];
-const MARCAR_MM=['Cortar a barra chata com','Marcar o furo a','Cortar o tubo com','Serrar o perfil com'];
-const LER_MM=['Quanto mede esta barra?','Confira o comprimento do pino.','Meça o pedaço que sobrou.'];
+const MARCAR_MM=[['Cortar a barra chata com','barra_chata'],['Marcar o furo da chapa a','chapa'],['Cortar o tubo com','tubo'],['Serrar a cantoneira com','cantoneira'],['Cortar o pino com','pino']];
+const LER_MM=[['Quanto mede esta barra chata?','barra_chata'],['Confira o comprimento do pino.','pino'],['Meça o pedaço de tubo que sobrou.','tubo'],['Quanto mede esta cantoneira?','cantoneira']];
+/* peças (imagens em jogo-f1/): largura da imagem = 150 mm; h = altura na bancada; nome = como aparece no texto */
+const PECA={barra_chata:{h:48,H:165,Hc:173,nome:'barra chata',a:'a'},tubo:{h:44,H:157,Hc:164,nome:'tubo',a:'o'},cantoneira:{h:54,H:186,Hc:194,nome:'cantoneira',a:'a'},pino:{h:32,H:122,Hc:133,nome:'pino',a:'o'},chapa:{h:64,H:945,nome:'chapa',a:'a'}};
+const IMG=n=>'jogo-f1/'+n+'.webp',SRCW=1400,REF=150;
 const LER_POL=['A peça veio de uma máquina americana. Quanto ela mede?','Confira o comprimento deste parafuso.','Meça a barra em polegada.'];
 const MARCAR_POL=['Cortar a barra com','Marcar o risco a','Cortar o eixo com'];
 const KEY='fp-jogo-f1-v1',NK='fp-jogo-nome';
@@ -133,19 +136,25 @@ function explain(q,u){if(!q.pol){const c=Math.floor(u/10)*10;return `Na régua, 
 /* ---------- régua ---------- */
 const MM={pol:false,max:150,PPU:8,X0:40},PO={pol:true,max:96,PPU:12,X0:40};
 const VH=250,RY=118,RH=86;
+function pecaSVG(tipo,L,fim,X,PPU,y0,src0){const P=PECA[tipo],h=P.h,top=y0-h,cap=tipo==='chapa'?0:Math.min(1.6,L/3),bw=(L-cap)*PPU,s0=src0!=null?src0:(tipo==='chapa'?4:0);
+ let s=`<g filter="url(#sombra)"><svg x="${X(0)}" y="${top}" width="${bw}" height="${h}" viewBox="${SRCW*s0/REF} 0 ${SRCW*(L-cap)/REF} ${P.H}" preserveAspectRatio="none"><image href="${IMG(tipo)}" width="${SRCW}" height="${P.H}" preserveAspectRatio="none"/></svg>`;
+ if(cap){const cn=fim==='corte'?tipo+'_cortada':tipo,Hh=fim==='corte'?P.Hc:P.H,cw=SRCW*cap/REF;
+  s+=`<svg x="${X(0)+bw-.5}" y="${top}" width="${cap*PPU+.5}" height="${h}" viewBox="${SRCW-cw} 0 ${cw} ${Hh}" preserveAspectRatio="none"><image href="${IMG(cn.replace('tubo_cortada','tubo_cortado').replace('pino_cortada','pino_cortado'))}" width="${SRCW}" height="${Hh}" preserveAspectRatio="none"/></svg>`}
+ return s+'</g>'}
 function rulerSVG(){const R=Q.pol?PO:MM,W=R.X0*2+R.max*R.PPU,X=u=>R.X0+u*R.PPU;let s='';
  s+=`<defs><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C98B52"/><stop offset="1" stop-color="#9A6232"/></linearGradient>
   <linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F6F8"/><stop offset=".55" stop-color="#D2D7DD"/><stop offset="1" stop-color="#AAB1BA"/></linearGradient>
   <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9EDF1"/><stop offset=".4" stop-color="#B9C1CA"/><stop offset=".7" stop-color="#8C96A2"/><stop offset="1" stop-color="#C3CAD2"/></linearGradient>
-  <pattern id="grain" width="120" height="24" patternUnits="userSpaceOnUse"><path d="M0 8 Q30 4 60 9 T120 7" stroke="#8a5428" stroke-width="1.4" fill="none" opacity=".35"/><path d="M0 19 Q40 23 80 18 T120 20" stroke="#8a5428" stroke-width="1" fill="none" opacity=".3"/></pattern></defs>`;
- s+=`<rect width="${W}" height="${VH}" fill="url(#wd)"/><rect width="${W}" height="${VH}" fill="url(#grain)"/>`;
+  <filter id="sombra" x="-5%" y="-30%" width="110%" height="170%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter><pattern id="grain" width="120" height="24" patternUnits="userSpaceOnUse"><path d="M0 8 Q30 4 60 9 T120 7" stroke="#8a5428" stroke-width="1.4" fill="none" opacity=".35"/><path d="M0 19 Q40 23 80 18 T120 20" stroke="#8a5428" stroke-width="1" fill="none" opacity=".3"/></pattern></defs>`;
+ s+=`<rect width="${W}" height="${VH}" fill="url(#wd)"/><image href="${IMG('bancada')}" width="${W}" height="${VH}" preserveAspectRatio="xMidYMid slice"/>`;
  /* encosto (esquadro) no zero */
- s+=`<rect x="${X(0)-26}" y="30" width="26" height="${RY+RH-30}" fill="#2F5D86" stroke="#173554" stroke-width="2"/>`;
- /* barra */
- if(Q.mode==='ler'){const L=Q.v;s+=`<rect x="${X(0)}" y="52" width="${L*R.PPU}" height="${RY-52}" fill="url(#bar)" stroke="#5b636c" stroke-width="2"/><rect x="${X(L)-6}" y="52" width="6" height="${RY-52}" fill="#7d8792"/>`}
- else{const L=Q.barLen;
-  if(Q.cut){s+=`<rect x="${X(0)}" y="52" width="${Q.v*R.PPU}" height="${RY-52}" fill="url(#bar)" stroke="#5b636c" stroke-width="2"/><rect x="${X(Q.v)+14}" y="52" width="${(L-Q.v)*R.PPU-14}" height="${RY-52}" fill="url(#bar)" stroke="#5b636c" stroke-width="2" opacity=".55" transform="rotate(4 ${X(Q.v)+14} 52)"/>`}
-  else s+=`<rect x="${X(0)}" y="52" width="${L*R.PPU}" height="${RY-52}" fill="url(#bar)" stroke="#5b636c" stroke-width="2"/>`}
+ s+=`<image href="${IMG('esquadro')}" x="${X(0)-38}" y="22" width="40" height="${RY+RH-14}" preserveAspectRatio="none"/>`;
+ /* peça */
+ const pc=Q.peca||'barra_chata';
+ if(Q.mode==='ler')s+=pecaSVG(pc,Q.v,'corte',X,R.PPU,RY);
+ else if(pc==='chapa'){s+=pecaSVG('chapa',Q.barLen,'orig',X,R.PPU,RY);if(Q.cut)s+=`<image href="${IMG('furo_ponto')}" x="${X(Q.v)-9}" y="${RY-PECA.chapa.h/2-9}" width="18" height="18"/>`}
+ else if(Q.cut){s+=pecaSVG(pc,Q.v,'corte',X,R.PPU,RY);const off=14;s+=`<g transform="translate(${off} 0) rotate(4 ${X(Q.v)} ${RY})"><g transform="translate(${X(Q.v)-X(0)} 0)">${pecaSVG(pc,Q.barLen-Q.v,'orig',X,R.PPU,RY,Q.v)}</g></g>`}
+ else s+=pecaSVG(pc,Q.barLen,'orig',X,R.PPU,RY);
  /* régua de aço */
  s+=`<rect x="${X(0)-4}" y="${RY}" width="${R.max*R.PPU+24}" height="${RH}" rx="3" fill="url(#st)" stroke="#5b636c" stroke-width="2"/>`;
  for(let u=0;u<=R.max;u++){let h,lab='',big=false;
@@ -175,13 +184,13 @@ function bindDrag(svg){const R=Q.pol?PO:MM;let drag=false;
 function newQ(){const kind=PLAN[G.step],[un,mode]=kind.split('-'),pol=un==='pol';let v,t=0;
  do{v=pol?rnd(5,88):rnd(12,142);t++}while(t<100&&((pol?v%16===0:v%10===0)||(Q&&Q.v===v)));
  const R=pol?PO:MM;let m;do{m=rnd(4,R.max-4)}while(Math.abs(m-v)<(pol?6:8));
- const txt=mode==='marcar'?(pol?MARCAR_POL:MARCAR_MM)[rnd(0,2)]:(pol?LER_POL:LER_MM)[rnd(0,2)];
- Q={n:G.step+1,kind,pol,mode,v,m,barLen:Math.min(R.max-2,v+rnd(pol?14:18,pol?30:40)),txt,answered:false,last:null,cut:false};render()}
+ const lst=mode==='marcar'?MARCAR_MM:LER_MM;let it;do{it=lst[rnd(0,lst.length-1)]}while(Q&&lst.length>1&&it[1]===Q.peca&&Math.random()<.8);const txt=it[0],peca=it[1];
+ Q={n:G.step+1,kind,pol,mode,v,m,barLen:Math.min(R.max-2,v+rnd(pol?14:18,pol?30:40)),txt,peca,answered:false,last:null,cut:false};render()}
 function render(){hud();
  const n=Q.n||G.step+1;
  $('ticket').innerHTML=`<div class="n">Pedido ${n} de ${PLAN.length} · ${Q.pol?'Régua em polegada (1/16")':'Régua em milímetro'}</div>`+
   (Q.mode==='marcar'?`<div class="t">${Q.txt} <b>${valHTML(Q,Q.v)}</b></div><div class="s">Arraste o risco laranja até a medida pedida e confira.</div>`
-   :`<div class="t">${Q.txt}</div><div class="s">A barra está encostada no zero da régua. Leia onde ela termina.</div>`);
+   :`<div class="t">${Q.txt}</div><div class="s">${PECA[Q.peca||'barra_chata'].a==='a'?'A':'O'} ${PECA[Q.peca||'barra_chata'].nome} está encostad${PECA[Q.peca||'barra_chata'].a} no zero da régua. Leia onde termina.</div>`);
  $('prog').innerHTML=PLAN.map((k,i)=>`<i class="${i<G.step?'ok':i===G.step?'cur':''}" title="${k}"></i>`).join('');
  drawRuler();panel()}
 function inputHTML(){return Q.pol?`<span class="fin"><input class="n w" id="aw" inputmode="numeric" autocomplete="off" aria-label="Polegadas inteiras"><span class="fstack"><input class="n f" id="an" inputmode="numeric" autocomplete="off" aria-label="Numerador"><i></i><input class="n f" id="ad" inputmode="numeric" autocomplete="off" aria-label="Denominador"></span><span class="unit">"</span></span>`
@@ -191,10 +200,10 @@ const HOW_POL=`<details class="how"><summary>Como ler a régua em polegada</summ
 function panel(){let h='';const l=Q.last;
  if(!Q.answered){
   if(Q.mode==='marcar')h+=`<span class="task">Marcar na régua</span><p style="margin:0">Arraste o risco ou toque na régua. Para ajustar fino, use as setas.</p><div class="row"><button class="nudge" id="mL" aria-label="Voltar um tracinho">◀</button><button class="nudge" id="mR" aria-label="Avançar um tracinho">▶</button><button class="act" id="ok">Conferir a marcação</button></div>`;
-  else h+=`<span class="task">Ler na régua</span><p style="margin:0">Quanto mede a barra?</p><div class="row">${inputHTML()}<button class="act" id="ok">Conferir</button></div>`;
+  else h+=`<span class="task">Ler na régua</span><p style="margin:0">Quanto mede ${PECA[Q.peca||'barra_chata'].a} ${PECA[Q.peca||'barra_chata'].nome}?</p><div class="row">${inputHTML()}<button class="act" id="ok">Conferir</button></div>`;
   if(l&&l.warn)h+=`<div class="fb warn"><strong>Quase lá.</strong><br>${l.warn}</div>`}
  else{const ok=l.ok,last=G.step>=PLAN.length;
-  h+=`<div class="fb ${ok?'ok':'no'}"><strong>${ok?'Certo! +10':'Não foi dessa vez.'}</strong><br>${Q.mode==='marcar'?(ok?`O risco ficou certinho em <b>${valHTML(Q,Q.v)}</b>. A barra foi cortada.`:`O risco ficou em <b>${valHTML(Q,Q.m)}</b>, mas o pedido era <b>${valHTML(Q,Q.v)}</b> (linha verde tracejada).`):(ok?`A barra mede <b>${valHTML(Q,Q.v)}</b>.`:`Você respondeu <b>${esc(l.txt)}</b>. O correto era <b>${valHTML(Q,Q.v)}</b>.`)}<br><span class="eq">${explain(Q,Q.v)}</span></div>
+  h+=`<div class="fb ${ok?'ok':'no'}"><strong>${ok?'Certo! +10':'Não foi dessa vez.'}</strong><br>${Q.mode==='marcar'?(ok?`O risco ficou certinho em <b>${valHTML(Q,Q.v)}</b>. ${Q.peca==='chapa'?'O furo foi marcado com o punção.':(PECA[Q.peca||'barra_chata'].a==='a'?'A ':'O ')+PECA[Q.peca||'barra_chata'].nome+(PECA[Q.peca||'barra_chata'].a==='a'?' foi cortada.':' foi cortado.')}`:`O risco ficou em <b>${valHTML(Q,Q.m)}</b>, mas o pedido era <b>${valHTML(Q,Q.v)}</b> (linha verde tracejada).`):(ok?`${PECA[Q.peca||'barra_chata'].a==='a'?'A ':'O '}${PECA[Q.peca||'barra_chata'].nome} mede <b>${valHTML(Q,Q.v)}</b>.`:`Você respondeu <b>${esc(l.txt)}</b>. O correto era <b>${valHTML(Q,Q.v)}</b>.`)}<br><span class="eq">${explain(Q,Q.v)}</span></div>
   <div class="row"><button class="act" id="next">${ok?(last?'Ver o resultado da fase':'Próximo pedido'):'Tentar outro pedido igual'}</button></div>`}
  h+=Q.pol?HOW_POL:HOW_MM;$('panel').innerHTML=h;
  const ok=$('ok');if(ok){ok.onclick=check;$('panel').querySelectorAll('input.n').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')ok.click()});const f=$('panel').querySelector('input.n');f&&f.focus({preventScroll:true})}
