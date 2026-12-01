@@ -159,12 +159,11 @@ let tent=0,estado=null,errados=[];
 function hud(){const sq=Math.min(G.streak,5);
  $('ghud').innerHTML=`<div class="who">Aluno: <b>${esc(G.nome||'—')}</b></div><div>Pedidos <b>${Math.min(G.step,TOTAL)}/${TOTAL}</b></div><div>Pontos: <b>${G.pts}</b></div><div class="opt">Sequência: <span class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<sq?'on':''}"></i>`).join('')}</span></div>`}
 function opSVG(k){const o=OPS[k];return `<svg viewBox="0 0 ${o.w} ${o.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><image href="jogo-f3/${o.img}.jpg" width="${o.w}" height="${o.h}"/>${o.pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${Math.max(o.w,o.h)/22}" fill="#E8650A" stroke="#fff" stroke-width="3"/>`).join('')}</svg>`}
-function render(){hud();const id=SEQ[Math.min(G.step,TOTAL-1)],P=PECAS[id];
- $('ticket').innerHTML=`<div class="n">Pedido ${Math.min(G.step+1,TOTAL)} de ${TOTAL} · Qual parte eu uso?</div><div class="t">${P.txt}</div>`+(estado==='ok'?`<div class="s ok">✓ Certo! ${POR[P.t]}</div>`:estado==='no'?`<div class="s no">✗ Não é essa parte. Olhe onde está a cota laranja: é por fora, por dentro, no fundo ou no degrau? Tente de novo.</div>`:`<div class="s">Olhe a cota laranja no desenho e toque na parte do paquímetro que mede essa medida.</div>`);
+function render(){hud();const cur=estado==='ok'?G.step-1:G.step,id=SEQ[Math.min(cur,TOTAL-1)],P=PECAS[id];
+ $('ticket').innerHTML=`<div class="n">Pedido ${Math.min(cur+1,TOTAL)} de ${TOTAL} · Qual parte eu uso?</div><div class="t">${P.txt}</div>`+(estado==='ok'?`<div class="s ok">✓ Certo! ${POR[P.t]}</div><div style="margin-top:8px"><button class="act" id="nx">${G.step>=TOTAL?'Ver o resultado da fase':'Próximo pedido ▸'}</button></div>`:estado==='no'?`<div class="s no">✗ Não é essa parte. Olhe onde está a cota laranja: é por fora, por dentro, no fundo ou no degrau? Tente de novo.</div>`:`<div class="s">Olhe a cota laranja no desenho e toque na parte do paquímetro que mede essa medida.</div>`);
  $('sv').innerHTML=defs+P.d();
  $('ops').innerHTML=ORD.map(k=>`<button type="button" class="op${estado==='ok'&&k===P.t?' ok':''}${errados.includes(k)?' no':''}" data-k="${k}" ${estado==='ok'||errados.includes(k)?'disabled':''}>${opSVG(k)}<span>${OPS[k].nome}</span><small>${OPS[k].tipo}</small></button>`).join('');
  $('ops').querySelectorAll('.op').forEach(b=>b.onclick=()=>responder(b.dataset.k));
- $('prox').innerHTML=estado==='ok'?`<button class="act" id="nx">${G.step>=TOTAL?'Ver o resultado da fase':'Próximo pedido ▸'}</button>`:'';
  if($('nx'))$('nx').onclick=()=>{estado=null;errados=[];tent=0;if(G.step>=TOTAL)fim();else render()}}
 function responder(k){if(estado==='ok'||G.done)return;const P=PECAS[SEQ[G.step]];
  if(k===P.t){G.pts+=tent?5:10;G.streak++;G.best=Math.max(G.best,G.streak);G.step++;estado='ok';if(G.step>=TOTAL){G.done=true;G.tEnd=Date.now()}}
