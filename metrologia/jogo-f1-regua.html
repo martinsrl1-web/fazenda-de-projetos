@@ -111,7 +111,9 @@ const PLAN=['mm-marcar','mm-marcar','mm-marcar','mm-ler','mm-ler','mm-ler','mm-m
 const MARCAR_MM=[['Cortar a barra chata com','barra_chata'],['Marcar o furo da chapa a','chapa'],['Cortar o tubo com','tubo'],['Serrar a cantoneira com','cantoneira'],['Cortar o pino com','pino']];
 const LER_MM=[['Quanto mede esta barra chata?','barra_chata'],['Confira o comprimento do pino.','pino'],['Meça o pedaço de tubo que sobrou.','tubo'],['Quanto mede esta cantoneira?','cantoneira']];
 /* peças (imagens em jogo-f1/): largura da imagem = 150 mm; h = altura na bancada; nome = como aparece no texto */
-const PECA={barra_chata:{h:48,H:165,Hc:173,nome:'barra chata',a:'a'},tubo:{h:44,H:157,Hc:164,nome:'tubo',a:'o'},cantoneira:{h:54,H:186,Hc:194,nome:'cantoneira',a:'a'},pino:{h:32,H:122,Hc:133,nome:'pino',a:'o'},chapa:{h:64,H:945,nome:'chapa',a:'a'}};
+const PECA={barra_chata:{h:48,H:165,Hc:173,nome:'barra chata',a:'a'},tubo:{h:44,H:157,Hc:164,nome:'tubo',a:'o'},cantoneira:{h:54,H:186,Hc:194,nome:'cantoneira',a:'a'},pino:{h:32,H:122,Hc:133,nome:'pino',a:'o'},chapa:{h:84,H:945,nome:'chapa',a:'a'}};
+/* peça de cada pedido, na ordem: todas aparecem, e a chapa aparece duas vezes para marcar o furo */
+const ORDEM=['barra_chata','chapa','tubo','barra_chata','pino','tubo','cantoneira','chapa','pino','cantoneira','pino','tubo'];
 const IMG=n=>'jogo-f1/'+n+'.webp',SRCW=1400,REF=150;
 const LER_POL=['A peça veio de uma máquina americana. Quanto ela mede?','Confira o comprimento deste parafuso.','Meça a barra em polegada.'];
 const MARCAR_POL=['Cortar a barra com','Marcar o risco a','Cortar o eixo com'];
@@ -184,7 +186,7 @@ function bindDrag(svg){const R=Q.pol?PO:MM;let drag=false;
 function newQ(){const kind=PLAN[G.step],[un,mode]=kind.split('-'),pol=un==='pol';let v,t=0;
  do{v=pol?rnd(5,88):rnd(12,142);t++}while(t<100&&((pol?v%16===0:v%10===0)||(Q&&Q.v===v)));
  const R=pol?PO:MM;let m;do{m=rnd(4,R.max-4)}while(Math.abs(m-v)<(pol?6:8));
- const lst=mode==='marcar'?MARCAR_MM:LER_MM;let it;do{it=lst[rnd(0,lst.length-1)]}while(Q&&lst.length>1&&it[1]===Q.peca&&Math.random()<.8);const txt=it[0],peca=it[1];
+ const peca=ORDEM[G.step]||'barra_chata',it=(mode==='marcar'?MARCAR_MM:LER_MM).find(x=>x[1]===peca)||(mode==='marcar'?MARCAR_MM:LER_MM)[0],txt=it[0];
  Q={n:G.step+1,kind,pol,mode,v,m,barLen:Math.min(R.max-2,v+rnd(pol?14:18,pol?30:40)),txt,peca,answered:false,last:null,cut:false};render()}
 function render(){hud();
  const n=Q.n||G.step+1;
