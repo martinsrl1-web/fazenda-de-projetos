@@ -87,7 +87,7 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
   <div class="fp-in"><a class="fp-brand" href="../index.html">Fazenda <b>de Projetos</b></a><span class="fp-onde">Metrologia · Jogo</span></div>
   <div class="fp-rule" aria-hidden="true"></div>
 </header>
-<div class="bar"><h1>Fase 1 · Régua graduada</h1><button class="act ghost" type="button" onclick="location.href='jogo-metrologia.html'">◂ Mapa de fases</button></div>
+<div class="bar"><h1>Fase 1 · Régua graduada</h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="act ghost" type="button" id="fsBtn">⛶ Tela inteira</button><button class="act ghost" type="button" onclick="location.href='jogo-metrologia.html'">◂ Mapa de fases</button></span></div>
 <main>
   <div class="game">
     <div class="ghud" id="ghud"></div>
@@ -253,5 +253,6 @@ if(G.step>=PLAN.length){G.step=PLAN.length;Q={kind:PLAN[PLAN.length-1],pol:false
 else{newQ();if(!G.nome)nameGate();else if(G.step===0&&!G.tries)intro()}
 }
 </script>
+<script>(function(){const b=document.getElementById('fsBtn'),d=document.documentElement,req=d.requestFullscreen||d.webkitRequestFullscreen,ex=document.exitFullscreen||document.webkitExitFullscreen,cur=()=>document.fullscreenElement||document.webkitFullscreenElement;if(!b)return;if(!req){b.hidden=true;return}const up=()=>{b.textContent=cur()?'✕ Sair da tela inteira':'⛶ Tela inteira'};b.onclick=()=>{try{cur()?ex.call(document):req.call(d)}catch(e){}};document.addEventListener('fullscreenchange',up);document.addEventListener('webkitfullscreenchange',up);up()})();</script>
 </body>
 </html>

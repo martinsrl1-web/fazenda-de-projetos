@@ -88,11 +88,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .cert .avbig svg{max-height:320px;width:auto;margin:0 auto}
 @media (max-width:640px){.st{grid-template-columns:60px minmax(0,1fr)}.badge{width:60px;height:60px;font-size:30px;border-width:4px}.trail::before{left:26px}.card{grid-template-columns:1fr}.side{align-items:flex-start;flex-direction:row;flex-wrap:wrap}}
 .thl{gap:6px}.opt button.th{width:58px;height:58px;padding:4px;border-radius:10px;background:#fff;display:inline-flex;align-items:center;justify-content:center}.th img{max-width:100%;max-height:100%;object-fit:contain}.th span{font-size:12px;color:#14202B}.opt button.th[aria-pressed=true]{border-color:#E07B00;background:#FFF3E3}
+.fsb{font:700 14px/1 Barlow,Arial,sans-serif;padding:9px 14px;border-radius:10px;border:2px solid var(--accent,#A85400);background:transparent;color:inherit;cursor:pointer}.fsb:hover{background:var(--accent,#A85400);color:#fff}
 </style>
 </head>
 <body>
 <header class="fp-top">
-  <div class="fp-in"><a class="fp-brand" href="../index.html">Fazenda <b>de Projetos</b></a><span class="fp-onde">Metrologia · Jogo</span></div>
+  <div class="fp-in"><a class="fp-brand" href="../index.html">Fazenda <b>de Projetos</b></a><span style="display:flex;align-items:center;gap:14px"><span class="fp-onde">Metrologia · Jogo</span><button type="button" id="fsBtn" class="fsb">⛶ Tela inteira</button></span></div>
   <div class="fp-rule" aria-hidden="true"></div>
 </header>
 <section class="hero"><div class="in">
@@ -145,5 +146,6 @@ function swap(){modal(`<h2>Trocar de aluno?</h2><p>Isso apaga o progresso de tod
 render();let has=false;try{has=!!localStorage.getItem(NK)}catch(e){}if(!has)nameGate();
 }
 </script>
+<script>(function(){const b=document.getElementById('fsBtn'),d=document.documentElement,req=d.requestFullscreen||d.webkitRequestFullscreen,ex=document.exitFullscreen||document.webkitExitFullscreen,cur=()=>document.fullscreenElement||document.webkitFullscreenElement;if(!b)return;if(!req){b.hidden=true;return}const up=()=>{b.textContent=cur()?'✕ Sair da tela inteira':'⛶ Tela inteira'};b.onclick=()=>{try{cur()?ex.call(document):req.call(d)}catch(e){}};document.addEventListener('fullscreenchange',up);document.addEventListener('webkitfullscreenchange',up);up()})();</script>
 </body>
 </html>
