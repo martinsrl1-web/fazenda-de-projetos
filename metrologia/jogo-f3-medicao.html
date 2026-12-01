@@ -9,7 +9,7 @@
 <style>
 /* VOICE: jogo de oficina, instruções curtas e diretas, padrão Fazenda de Projetos
    IDEA: o desenho da peça chega com a cota marcada; o aluno escolhe a parte do paquímetro que mede essa cota
-   PICTURE: folha branca de desenho técnico na bancada, cota em laranja, quatro cartões com a foto de cada parte
+   PICTURE: folha branca na bancada com a peça de aço (imagens do ChatGPT), cota em laranja, quatro cartões com a foto de cada parte
    COLOUR and TYPE: tokens do site (azul de palco, aço, laranja), Big Shoulders Display + Barlow
    LAYOUT: barra do jogo, ficha do pedido, desenho, quatro opções e correção */
 :root{--bg:#E4EAEF;--panel:#F5F8FA;--ink:#14202B;--muted:#4F5F6C;--line:#B8C4CE;--accent:#A85400;--accent-ink:#fff;--ok:#17703F;--bad:#B3261E}
@@ -136,19 +136,24 @@ const ln=(x1,y1,x2,y2,c,w,da)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}
 const eixoC=(x1,x2,y)=>ln(x1-25,y,x2+25,y,'#6B7A88',1.6,'26 8 4 8');
 function cota(x1,y1,x2,y2,lx,ly){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${CT}" stroke-width="4" marker-start="url(#ar)" marker-end="url(#ar)"/><g><circle cx="${lx}" cy="${ly}" r="24" fill="${CT}"/><text x="${lx}" y="${ly+11}" text-anchor="middle" font-family="'Big Shoulders Display',Arial,sans-serif" font-weight="800" font-size="32" fill="#fff">?</text></g>`}
 const ext=(pts)=>pts.map(p=>ln(...p,CT,2)).join('');
+/* imagens 1800 x 800 (jogo-f3/), desenhadas a 900 x 400: coordenadas das cotas em pixels da imagem, divididas por 2 */
+const IM=n=>`<image href="jogo-f3/${n}.webp" width="900" height="400"/>`;
+const H=v=>v/2;
+const C=(x1,y1,x2,y2,lx,ly)=>cota(H(x1),H(y1),H(x2),H(y2),H(lx),H(ly));
+const E=(...ls)=>ls.map(([x1,y1,x2,y2])=>ln(H(x1),H(y1),H(x2),H(y2),CT,2)).join('');
 const PECAS={
- eixo:{t:'ext',txt:'Medir o diâmetro do eixo',d:()=>pc('M200 140 H690 L700 150 V250 L690 260 H200 Z')+eixoC(200,700,200)+ext([[700,140,790,140],[700,260,790,260]])+cota(770,140,770,260,820,200)},
- bucha:{t:'int',txt:'Medir o diâmetro do furo da bucha',d:()=>pc('M240 100 H660 V170 H240 Z',1)+pc('M240 230 H660 V300 H240 Z',1)+ln(240,170,660,170)+ln(240,230,660,230)+eixoC(240,660,200)+`<text x="450" y="355" text-anchor="middle" font-family="Barlow,Arial" font-size="22" fill="#4F5F6C">vista em corte</text>`+cota(450,170,450,230,520,200)},
- degrau:{t:'res',txt:'Medir o comprimento do degrau do bloco',d:()=>pc('M200 320 H700 V210 H450 V110 H200 Z')+ext([[450,110,450,60],[700,210,700,60]])+cota(450,80,700,80,575,40)},
- cego:{t:'prof',txt:'Medir a profundidade do furo cego',d:()=>pc('M240 110 H405 V250 H495 V110 H660 V310 H240 Z',1)+ln(405,110,405,250)+ln(495,110,495,250)+`<text x="450" y="360" text-anchor="middle" font-family="Barlow,Arial" font-size="22" fill="#4F5F6C">vista em corte</text>`+cota(450,110,450,250,550,180)},
- canal:{t:'int',txt:'Medir a largura do canal',d:()=>pc('M230 110 H350 V240 H550 V110 H670 V310 H230 Z')+cota(350,170,550,170,450,125)},
- bloco:{t:'ext',txt:'Medir a largura do bloco',d:()=>pc('M300 110 H600 V290 H300 Z')+ext([[300,290,300,350],[600,290,600,350]])+cota(300,330,600,330,450,375)},
- escalonado:{t:'res',txt:'Medir o comprimento do ressalto do eixo',d:()=>pc('M180 120 H440 V160 H700 V240 H440 V280 H180 Z')+eixoC(180,700,200)+ext([[440,160,440,60],[700,160,700,60]])+cota(440,80,700,80,570,40)},
- rasgo:{t:'prof',txt:'Medir a profundidade do rasgo',d:()=>pc('M220 140 H390 V215 H510 V140 H680 V300 H220 Z',1)+ln(390,140,390,215)+ln(510,140,510,215)+`<text x="450" y="355" text-anchor="middle" font-family="Barlow,Arial" font-size="22" fill="#4F5F6C">vista em corte</text>`+cota(450,140,450,215,450,95)},
- chapa:{t:'ext',txt:'Medir a espessura da chapa',d:()=>pc('M150 165 H750 V235 H150 Z')+ext([[750,165,840,165],[750,235,840,235]])+cota(815,165,815,235,815,120)},
- chaveta:{t:'prof',txt:'Medir a profundidade do canal de chaveta',d:()=>pc('M190 130 H360 V190 H560 V130 H700 V290 H190 Z')+ln(360,130,360,190)+ln(560,130,560,190)+eixoC(190,700,210)+cota(460,130,460,190,460,85)},
- passante:{t:'int',txt:'Medir o diâmetro do furo passante',d:()=>pc('M290 60 H610 V340 H290 Z')+`<circle cx="450" cy="200" r="88" fill="#fff" stroke="${ST}" stroke-width="3"/>`+ln(340,200,560,200,'#6B7A88',1.6,'26 8 4 8')+ln(450,90,450,310,'#6B7A88',1.6,'26 8 4 8')+cota(362,200,538,200,450,250)},
- rebaixo:{t:'res',txt:'Medir o comprimento do rebaixo da placa',d:()=>pc('M150 300 H750 V230 H500 V160 H150 Z')+ext([[500,160,500,90],[750,230,750,90]])+cota(500,110,750,110,625,70)}};
+ eixo:{t:'ext',txt:'Medir o diâmetro do eixo',d:()=>IM('eixo')+E([1527,255,1670,255],[1527,546,1670,546])+C(1630,255,1630,546,1720,400)},
+ bucha:{t:'int',txt:'Medir o diâmetro do furo da bucha',d:()=>IM('bucha')+C(900,226,900,569,1010,400)},
+ degrau:{t:'res',txt:'Medir o comprimento do degrau do bloco',d:()=>IM('degrau')+E([1511,386,1511,270])+C(875,300,1511,300,1193,220)},
+ cego:{t:'prof',txt:'Medir a profundidade do furo cego',d:()=>IM('furo_cego')+C(902,152,902,500,1150,330)},
+ canal:{t:'int',txt:'Medir a largura do canal',d:()=>IM('canal')+C(556,260,1244,260,900,190)},
+ bloco:{t:'ext',txt:'Medir a largura do bloco',d:()=>IM('bloco')+E([272,665,272,745],[1527,665,1527,745])+C(272,715,1527,715,1650,715)},
+ escalonado:{t:'res',txt:'Medir o comprimento do ressalto do eixo',d:()=>IM('eixo_escalonado')+E([1525,282,1525,215])+C(960,245,1525,245,1240,170)},
+ rasgo:{t:'prof',txt:'Medir a profundidade do rasgo',d:()=>IM('rasgo')+C(907,134,907,410,1090,90)},
+ chapa:{t:'ext',txt:'Medir a espessura da chapa',d:()=>IM('chapa')+E([1527,344,1670,344],[1527,454,1670,454])+C(1630,344,1630,454,1630,265)},
+ chaveta:{t:'prof',txt:'Medir a profundidade do canal de chaveta',d:()=>IM('canal_chaveta')+C(932,239,932,267,932,165)},
+ passante:{t:'int',txt:'Medir o diâmetro do furo passante',d:()=>IM('furo_passante')+C(781,397,1019,397,900,580)},
+ rebaixo:{t:'res',txt:'Medir o comprimento do rebaixo da placa',d:()=>IM('rebaixo')+E([1527,296,1527,225])+C(968,255,1527,255,1248,175)}};
 const SEQ=['eixo','bucha','degrau','cego','canal','bloco','escalonado','rasgo','chapa','chaveta','passante','rebaixo'],TOTAL=SEQ.length;
 const KEY='fp-jogo-f3-v1',NK='fp-jogo-nome';
 const fresh=()=>({nome:'',step:0,pts:0,err:0,streak:0,best:0,t0:Date.now(),tEnd:0,done:false});
