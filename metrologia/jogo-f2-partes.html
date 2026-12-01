@@ -9,7 +9,7 @@
 <style>
 /* VOICE: jogo de oficina, instruções curtas e diretas, padrão Fazenda de Projetos
    IDEA: montar o paquímetro na bancada colando a etiqueta certa em cada uma das 14 partes
-   PICTURE: bancada de madeira com o paquímetro e a cartela de etiquetas
+   PICTURE: folha branca na bancada com o paquímetro, 14 setas e os espaços para as etiquetas
    COLOUR and TYPE: tokens do site (azul de palco, aço, laranja), Big Shoulders Display + Barlow
    LAYOUT: barra do jogo, ficha do pedido, bancada com a régua, resposta e correção embaixo */
 :root{--bg:#E4EAEF;--panel:#F5F8FA;--ink:#14202B;--muted:#4F5F6C;--line:#B8C4CE;--accent:#A85400;--accent-ink:#fff;--ok:#17703F;--bad:#B3261E}
@@ -80,17 +80,22 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .copied{color:var(--ok);font-weight:700}
 @media (max-width:700px){.top{grid-template-columns:1fr}.ghud .opt{display:none}input.n{font-size:34px}}
 @media (prefers-reduced-motion:no-preference){.ticket{animation:in .35s ease-out}@keyframes in{from{transform:translateY(-8px);opacity:0}}}
-.mesa{position:relative;border-radius:10px;overflow:hidden;background:#7a4a22 url(jogo-f1/bancada.webp) center/cover;padding:clamp(10px,2vw,22px)}
-.folha{position:relative;padding:clamp(4px,1vw,10px) clamp(6px,1.4vw,16px)}
-.foto img{filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
-.foto{position:relative;width:100%;aspect-ratio:1770/570}
-.foto img{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none;pointer-events:none}
-.pt{position:absolute;transform:translate(-50%,-50%);width:clamp(20px,2vw,26px);height:clamp(20px,2vw,26px);border-radius:50%;border:2px solid #fff;background:#E8650A;color:#fff;font:800 clamp(11px,1.1vw,14px)/1 'Big Shoulders Display',Arial,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px #0007;padding:0}
-.pt::after{content:'';position:absolute;inset:-10px;border-radius:50%}
-.pt.ok{background:#17703F;cursor:default}
-.pt.no{animation:shake .45s}
-.pt.dica{outline:3px solid #F2C230;outline-offset:2px}
-@keyframes shake{25%{transform:translate(-62%,-50%)}75%{transform:translate(-38%,-50%)}}
+.mesa{border-radius:10px;overflow:hidden;background:#7a4a22 url(jogo-f1/bancada.webp) center/cover;padding:clamp(6px,1.2vw,14px)}
+.folha{background:#fff;border-radius:8px;box-shadow:0 10px 24px -8px #000a;padding:4px}
+#sv{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+#sv .cx{cursor:pointer}
+#sv .cx rect{fill:#FFF8E8;stroke:#A85400;stroke-width:3;stroke-dasharray:12 8}
+#sv .cx.sel rect{fill:#FFE7BF;stroke-dasharray:none;stroke-width:5}
+#sv .cx.ok rect{fill:#E4F3EA;stroke:#17703F;stroke-dasharray:none}
+#sv .cx.no rect{fill:#FBE3E1;stroke:#B3261E;stroke-dasharray:none}
+#sv .cx.dica rect{stroke:#E0A800;stroke-width:7;stroke-dasharray:none}
+#sv .num{font:800 30px 'Big Shoulders Display',Arial,sans-serif;fill:#fff}
+#sv .nm{font:700 26px Barlow,Arial,sans-serif;fill:#14202B}
+#sv .cx.ok .nm{fill:#17703F}
+#sv .seta{stroke:#14202B;stroke-width:3.5;fill:none}
+#sv .halo{stroke:#fff;stroke-width:9;fill:none;opacity:.85}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#sv .cx.no{animation:shake .4s}
 .lbl{position:absolute;transform:translate(-50%,calc(-100% - 24px));background:#14202B;color:#fff;font:600 13px/1.15 Barlow,Arial,sans-serif;padding:4px 8px;border-radius:5px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px #0006}
 .lbl.b{transform:translate(-50%,24px)}
 .dock{position:sticky;bottom:0;z-index:5;background:#1D3B5C;margin:0 -12px -12px;padding:10px 12px 12px;border-radius:0 0 10px 10px;box-shadow:0 -8px 16px -10px #000a}
@@ -101,6 +106,7 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .tag{font:700 15px/1.1 Barlow,Arial,sans-serif;padding:9px 12px;min-height:42px;border-radius:8px;border:2px solid #E3B866;background:#FFF8E8;color:#14202B;cursor:grab;touch-action:none;box-shadow:0 2px 0 #c9a250}
 .tag[aria-pressed="true"]{background:#F2A93B;border-color:#A85400;box-shadow:0 0 0 3px #fff,0 0 0 6px #A85400}
 .tag.usada{background:#DDEFE3;border-color:#17703F;color:#17703F;box-shadow:none;cursor:default;text-decoration:line-through;opacity:.75}
+.trow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 2px}.lead{font:800 clamp(20px,2.4vw,26px)/1.1 'Big Shoulders Display',sans-serif}.tag.big{font-size:clamp(18px,2vw,22px);padding:8px 16px;cursor:grab}
 .ghost-tag{position:fixed;z-index:120;pointer-events:none;transform:translate(-50%,-120%);opacity:.92}
 .leg{columns:2 260px;margin:10px 0 0;padding-left:1.4em;text-align:left}
 </style>
@@ -115,8 +121,7 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
   <div class="game">
     <div class="ghud" id="ghud"></div>
     <div class="top" style="grid-template-columns:1fr"><div class="ticket" id="ticket"></div></div><div id="prog" hidden></div>
-    <div class="mesa"><div class="folha"><div class="foto" id="foto"><img src="jogo-f2/paquimetro.webp" alt="Paquímetro universal com 14 pontos numerados"></div></div></div>
-    <div class="dock"><div class="cartela" id="cartela"></div></div>
+    <div class="mesa"><div class="folha"><svg id="sv" viewBox="0 0 1800 760" role="img" aria-label="Paquímetro com 14 setas e espaços para as etiquetas"></svg></div></div>
   </div>
   <div id="fb" aria-live="polite"></div>
 </main>
@@ -140,43 +145,53 @@ function hud(){const sq=Math.min(G.streak,5);
  $('ghud').innerHTML=`<div class="who">Aluno: <b>${esc(G.nome||'—')}</b></div><div>Etiquetas <b>${G.ok.length}/${TOTAL}</b></div><div>Pontos: <b>${G.pts}</b></div><div class="opt">Sequência: <span class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<sq?'on':''}"></i>`).join('')}</span></div>`;
  $('prog').innerHTML=PARTES.map(p=>`<i class="${G.ok.includes(p.n)?'ok':''}"></i>`).join('')}
 function ticket(){const s=sel?P(sel):null;
- $('ticket').innerHTML=`<div class="n">Monte o Paquímetro · ${G.ok.length} de ${TOTAL} etiquetas</div>`+(s?`<div class="t">Onde fica: <b>${esc(s.name)}</b>?</div>`:`<div class="t">Escolha uma etiqueta na cartela</div>`)+(MSG?`<div class="s ${MSG.ok?'ok':'no'}">${MSG.ok?'✓':'✗'} ${MSG.html}</div>`:`<div class="s">${s?'Toque no ponto laranja dessa parte.':'Toque numa etiqueta lá embaixo e depois no ponto laranja da parte certa.'}</div>`);MSG=null}
-function drawFoto(){const f=$('foto');f.querySelectorAll('.pt,.lbl').forEach(e=>e.remove());
- PARTES.forEach(p=>{const ok=G.ok.includes(p.n),b=document.createElement('button');b.type='button';b.className='pt'+(ok?' ok':'');b.style.left=(p.x/1770*100)+'%';b.style.top=(p.y/570*100)+'%';b.dataset.n=p.n;b.textContent=ok?p.n:'';b.setAttribute('aria-label',ok?`Parte ${p.n}: ${p.name}`:'Ponto sem etiqueta');b.onclick=()=>tentar(p.n);f.appendChild(b)});}
+ $('ticket').innerHTML=`<div class="n">Monte o Paquímetro · etiqueta ${Math.min(G.ok.length+1,TOTAL)} de ${TOTAL}</div><div class="trow"><span class="lead">Cole esta etiqueta:</span>${s?`<button type="button" class="tag big" data-n="${s.n}" aria-pressed="true">${esc(s.name)}</button>`:''}</div>`+(MSG?`<div class="s ${MSG.ok?'ok':'no'}">${MSG.ok?'✓':'✗'} ${MSG.html}</div>`:`<div class="s">Toque no espaço da seta que aponta para essa parte, ou arraste a etiqueta até lá.</div>`);MSG=null}
+/* folha: foto no centro, caixas em cima e embaixo, uma seta de cada caixa até a parte */
+const SC=1500/1770,OX=150,OY=140,BW=240,BH=60,TOPY=14,BOTY=686,COLS=[12,266,520,774,1028,1282,1536];
+const CAIXA={1:['t',0],2:['t',1],4:['t',2],3:['t',3],5:['t',4],6:['t',5],14:['t',6],7:['b',0],8:['b',1],10:['b',2],9:['b',3],11:['b',4],12:['b',5],13:['b',6]};
+let ruim=null;const NB=n=>{const [l,c]=CAIXA[n];return l==='t'?c+1:c+8};
+function drawFoto(){let h=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#14202B"/></marker></defs><image href="jogo-f2/paquimetro.jpg" x="${OX}" y="${OY}" width="${1770*SC}" height="${570*SC}"/>`;
+ let setas='',caixas='';
+ PARTES.forEach(p=>{const [lado,c]=CAIXA[p.n],bx=COLS[c]+BW/2,by=lado==='t'?TOPY+BH:BOTY,px=p.x*SC+OX,py=p.y*SC+OY,ok=G.ok.includes(p.n);
+  const d=`M${bx} ${by} L${px} ${py}`;setas+=`<path class="halo" d="${d}"/><path class="seta" d="${d}" marker-end="url(#ah)"/><circle cx="${px}" cy="${py}" r="6" fill="#E8650A" stroke="#fff" stroke-width="2"/>`;
+  const y=lado==='t'?TOPY:BOTY,cls='cx'+(ok?' ok':'')+(ruim===p.n?' no':'')+(!ok&&sel&&errSeguidos>=2&&sel===p.n?' dica':'');
+  const nome=ok?esc(p.name):'',longo=ok&&p.name.length>15;
+  caixas+=`<g class="${cls}" data-n="${p.n}" role="button" aria-label="${ok?'Espaço '+NB(p.n)+': '+esc(p.name):'Espaço vazio '+NB(p.n)}"><rect x="${COLS[c]}" y="${y}" width="${BW}" height="${BH}" rx="10"/><circle cx="${COLS[c]+26}" cy="${y+BH/2}" r="19" fill="${ok?'#17703F':'#A85400'}"/><text class="num" x="${COLS[c]+26}" y="${y+BH/2+10}" text-anchor="middle">${NB(p.n)}</text>${ok?`<text class="nm" x="${COLS[c]+52}" y="${y+BH/2+9}"${longo?` textLength="${BW-62}" lengthAdjust="spacingAndGlyphs"`:''}>${nome}</text>`:''}</g>`});
+ $('sv').innerHTML=h+setas+caixas;ruim=null;
+ $('sv').querySelectorAll('.cx').forEach(g=>g.addEventListener('click',()=>tentar(+g.dataset.n)))}
 function cartela(){$('cartela').innerHTML=G.ordem.map(n=>{const u=G.ok.includes(n);return `<button type="button" class="tag${u?' usada':''}" data-n="${n}" aria-pressed="${sel===n}" ${u?'disabled':''}>${esc(P(n).name)}</button>`}).join('');
  $('cartela').querySelectorAll('.tag:not(.usada)').forEach(b=>{b.onclick=()=>{sel=sel===+b.dataset.n?null:+b.dataset.n;errSeguidos=0;render()};arrastar(b)})}
-function render(){hud();ticket();drawFoto();cartela()}
+function proxima(){if(!sel||G.ok.includes(sel)){sel=G.ordem.find(n=>!G.ok.includes(n))||null}}
+function render(){proxima();hud();ticket();drawFoto();const t=$('ticket').querySelector('.tag');if(t)arrastar(t)}
 let MSG=null;function fb(ok,html){MSG={ok,html}}
 function tentar(n){if(G.done)return;if(G.ok.includes(n))return;
- if(!sel){fb(false,'Escolha a etiqueta primeiro, lá embaixo, e depois toque no ponto.');ticket();return}
  const s=P(sel);
  if(n===sel){G.ok.push(n);G.pts+=errSeguidos?5:10;G.streak++;G.best=Math.max(G.best,G.streak);errSeguidos=0;sel=null;
-  fb(true,`Certo! Etiqueta <b>${esc(s.name)}</b> colada na parte ${n}.`);
+  fb(true,`Certo! Etiqueta <b>${esc(s.name)}</b> colada no espaço ${NB(n)}.`);
   if(G.ok.length===TOTAL){G.done=true;G.tEnd=Date.now()}save();render();if(G.done)setTimeout(fim,700);return}
  G.err++;G.streak=0;errSeguidos++;save();
  const alvo=P(n);
- fb(false,`Não é aí: esse ponto não é <b>${esc(s.name)}</b>. ${errSeguidos>=2?'O ponto certo está marcado em amarelo.':'Tente outro ponto.'}`);
- render();const bt=$('foto').querySelector(`.pt[data-n="${n}"]`);bt&&bt.classList.add('no');
- if(errSeguidos>=2){const d=$('foto').querySelector(`.pt[data-n="${sel}"]`);d&&d.classList.add('dica')}}
+ fb(false,`Não é aí: essa seta não aponta para <b>${esc(s.name)}</b>. ${errSeguidos>=2?'O espaço certo está marcado em amarelo.':'Tente outro espaço.'}`);
+ ruim=n;render()}
 function arrastar(b){let gh=null,sx=0,sy=0,mov=false;
  b.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;mov=false;b.setPointerCapture(e.pointerId)});
  b.addEventListener('pointermove',e=>{if(!b.hasPointerCapture(e.pointerId))return;if(!mov&&Math.hypot(e.clientX-sx,e.clientY-sy)<10)return;
   if(!mov){mov=true;sel=+b.dataset.n;gh=b.cloneNode(true);gh.className='tag ghost-tag';gh.setAttribute('aria-pressed','true');document.body.appendChild(gh)}
   gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px'});
  const end=e=>{if(!mov)return;gh&&gh.remove();gh=null;mov=false;b._skip=true;setTimeout(()=>b._skip=false,0);
-  const el=document.elementFromPoint(e.clientX,e.clientY),pt=el&&el.closest('.pt');if(pt){tentar(+pt.dataset.n)}else render()};
+  const el=document.elementFromPoint(e.clientX,e.clientY),pt=el&&el.closest('.cx');if(pt){tentar(+pt.dataset.n)}else render()};
  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',()=>{gh&&gh.remove();gh=null;mov=false});
  const oc=b.onclick;b.onclick=e=>{if(b._skip)return;oc&&oc(e)}}
 function estrelas(){const ac=TOTAL/(TOTAL+G.err);return ac>=.9?3:ac>=.7?2:1}
 function fim(){const st=estrelas(),secs=Math.round(((G.tEnd||Date.now())-G.t0)/1000),ac=Math.round(TOTAL/(TOTAL+G.err)*100);
  modal(`<span class="task">Fase 2 concluída</span><h2>Paquímetro montado!</h2><div class="stars">${[1,2,3].map(i=>`<span class="${i<=st?'':'off'}">★</span>`).join('')}</div>
  <div class="stats"><span>Pontos<b>${G.pts}</b></span><span>Acertos de primeira<b>${ac}%</b></span><span>Erros<b>${G.err}</b></span><span>Tempo<b>${Math.floor(secs/60)} min ${secs%60} s</b></span></div>
- <ol class="leg">${PARTES.map(p=>`<li>${esc(p.name)}</li>`).join('')}</ol>
+ <ol class="leg">${PARTES.slice().sort((a,b)=>NB(a.n)-NB(b.n)).map(p=>`<li>${esc(p.name)}</li>`).join('')}</ol>
  <div class="row" style="justify-content:center"><button class="act" onclick="location.href='jogo-metrologia.html'">Voltar ao mapa ▸</button><button class="act ghost" data-act="again">Jogar de novo</button></div>`)}
 function modal(h){$('mcard').innerHTML=h;$('modal').classList.remove('hide');const f=$('mcard').querySelector('input,button');f&&f.focus()}
 function closeModal(){$('modal').classList.add('hide')}
 function nameGate(){modal(`<h2>Quem vai entrar na oficina?</h2><p class="eq">Digite seu nome para começar.</p><input type="text" id="nm" autocomplete="name" placeholder="Seu nome"><button class="act" data-act="name" style="width:100%">Entrar</button>`);$('nm').onkeydown=e=>{if(e.key==='Enter')$('mcard').querySelector('[data-act=name]').click()}}
-function intro(){modal(`<span class="task">Fase 2</span><h2>Monte o Paquímetro</h2><p style="text-align:left">O paquímetro chegou na bancada sem identificação. Cole as <b>14 etiquetas</b> nas partes certas:</p><ol style="text-align:left"><li>Toque numa etiqueta da cartela.</li><li>Toque no ponto laranja da parte certa (ou arraste a etiqueta até o ponto).</li></ol><p style="text-align:left">Acerto de primeira vale 10 pontos. Se errar duas vezes, o jogo mostra onde fica.</p><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
+function intro(){modal(`<span class="task">Fase 2</span><h2>Monte o Paquímetro</h2><p style="text-align:left">O paquímetro chegou na bancada com 14 setas e os espaços em branco. Cole cada uma das <b>14 etiquetas</b> no espaço certo:</p><ol style="text-align:left"><li>Leia a etiqueta que aparece no alto.</li><li>Toque no espaço da seta que aponta para essa parte (ou arraste a etiqueta até o espaço).</li></ol><p style="text-align:left">Acerto de primeira vale 10 pontos. Se errar duas vezes, o jogo mostra o espaço certo.</p><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
  if(a==='name'){const v=$('nm').value.trim();if(!v){$('nm').focus();return}G.nome=v;G.t0=Date.now();save();closeModal();hud();intro()}
  else if(a==='start'){closeModal();G.t0=Date.now();save()}
