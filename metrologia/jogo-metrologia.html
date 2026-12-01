@@ -123,7 +123,8 @@ const PHASES=[
   res:()=>{const s=rd('fp-oficina-3d-v1');return s&&s.escaped?{stars:st3(15/Math.max(s.reads,15)),pts:s.pts}:null}},
  {n:5,t:'Tolerância em milímetro',g:'Controle de Qualidade',d:'Meça os lotes e decida: dentro ou fora da tolerância?',chips:['Nônios de 10, 20 e 50 divisões','Dentro e fora da tolerância'],url:'paquimetro-oficina-3d-fase2.html',
   res:()=>{const s=rd('fp-oficina-3d-f2-v1');return s&&s.escaped?{stars:st3(30/Math.max((s.reads||0)+(s.decs||0),30)),pts:s.pts}:null}},
- {n:6,t:'Polegada milesimal',g:'Linha de Produção',d:'Ajuste o paquímetro na medida pedida antes que a próxima peça chegue.',chips:['Polegada Milesimal (.001")'],url:null},
+ {n:6,t:'Polegada milesimal',g:'Linha de Produção',d:'Ajuste o paquímetro na medida de cada ordem de produção.',chips:['Polegada Milesimal (.001")'],url:'jogo-f6-milesimal.html',
+  res:()=>{const s=rd('fp-jogo-f6-v1');return s&&s.done?{stars:st3(12/(12+(s.err||0))),pts:s.pts}:null}},
  {n:7,t:'Polegada fracionária',g:'Desafio Final',d:'Destrave a máquina com leituras certas e simplificadas.',chips:['Polegada Fracionária (1/128")'],url:null}
 ];
 function render(){let nome='';try{nome=localStorage.getItem(NK)||''}catch(e){}const av=null;let open=true,done=0,stars=0,pts=0;
