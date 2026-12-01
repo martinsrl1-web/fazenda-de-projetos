@@ -86,7 +86,7 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
 .op{display:flex;flex-direction:column;align-items:center;gap:6px;background:#FFF8E8;border:3px solid #E3B866;border-radius:10px;padding:8px;cursor:pointer;font:800 clamp(17px,1.9vw,22px)/1.05 'Big Shoulders Display','Arial Narrow',sans-serif;color:#14202B;min-height:44px;box-shadow:0 3px 0 #c9a250}
 .op small{font:600 13px/1.1 Barlow,Arial,sans-serif;color:#4F5F6C}
-.op svg{width:100%;height:clamp(54px,8.5vh,84px);display:block;border-radius:6px;background:#fff}
+.op svg{width:100%;height:clamp(78px,13vh,124px);display:block;border-radius:6px;background:#fff}
 .op:hover{border-color:#A85400}
 .op.ok{background:#E4F3EA;border-color:#17703F;box-shadow:none}.op.no{background:#FBE3E1;border-color:#B3261E;box-shadow:none;animation:shake .4s}
 .op:disabled{cursor:default}
@@ -118,10 +118,10 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* as quatro partes que medem, com a foto do paquímetro do site e pontos nas partes */
 const OPS={
- ext:{nome:'Bicos',tipo:'medição externa',img:'bicos',w:300,h:260,pts:[[52,184],[209,184]]},
- int:{nome:'Orelhas',tipo:'medição interna',img:'orelhas',w:210,h:160,pts:[[50,55],[128,102]]},
- prof:{nome:'Haste de profundidade',tipo:'medição de profundidade',img:'haste',w:320,h:140,pts:[[256,66]]},
- res:{nome:'Encostos',tipo:'medição de ressalto',img:'encostos',w:320,h:225,pts:[[75,120],[209,166]]}};
+ ext:{nome:'Bicos',tipo:'medição externa',img:'bicos',w:560,h:420,pts:[[92,334],[249,334]]},
+ int:{nome:'Orelhas',tipo:'medição interna',img:'orelhas',w:560,h:330,pts:[[90,55],[168,102]]},
+ prof:{nome:'Haste de profundidade',tipo:'medição de profundidade',img:'haste',w:720,h:320,pts:[[656,146]]},
+ res:{nome:'Encostos',tipo:'medição de ressalto',img:'encostos',w:560,h:420,pts:[[115,235],[249,281]]}};
 const ORD=['ext','int','prof','res'];
 const POR={ext:'Medidas externas, como diâmetro de eixo, largura e espessura, usam os <b>bicos</b>: a peça fica presa entre o bico fixo e o bico móvel.',
  int:'Medidas internas, como diâmetro de furo, largura de rasgo e de canal, usam as <b>orelhas</b>: elas entram na peça e encostam nas paredes de dentro.',
@@ -153,8 +153,16 @@ const PECAS={
  chapa:{t:'ext',txt:'Medir a espessura da chapa',d:()=>IM('chapa')+E([1527,344,1670,344],[1527,454,1670,454])+C(1630,344,1630,454,1630,265)},
  chaveta:{t:'prof',txt:'Medir a profundidade do canal de chaveta',d:()=>IM('canal_chaveta')+C(932,239,932,267,932,165)},
  passante:{t:'int',txt:'Medir o diâmetro do furo passante',d:()=>IM('furo_passante')+C(781,397,1019,397,900,580)},
+ escal_d:{t:'ext',txt:'Medir o diâmetro maior do eixo escalonado',d:()=>IM('eixo_escalonado')+E([272,204,150,204],[272,594,150,594])+C(190,204,190,594,110,400)},
+ rasgo_l:{t:'int',txt:'Medir a largura do rasgo',d:()=>IM('rasgo')+C(829,300,985,300,907,520)},
+ canal_p:{t:'prof',txt:'Medir a profundidade do canal',d:()=>IM('canal')+C(700,124,700,410,800,250)},
+ chav_pos:{t:'res',txt:'Medir a distância da ponta do eixo até o canal de chaveta',d:()=>IM('canal_chaveta')+E([272,239,272,170],[716,266,716,170])+C(272,195,716,195,494,120)},
+ bucha_e:{t:'ext',txt:'Medir o diâmetro externo da bucha',d:()=>IM('bucha')+E([1279,122,1400,122],[1279,677,1400,677])+C(1360,122,1360,677,1450,400)},
+ cego_d:{t:'int',txt:'Medir o diâmetro do furo cego',d:()=>IM('furo_cego')+C(761,320,1044,320,902,410)},
+ bloco_a:{t:'ext',txt:'Medir a altura do bloco',d:()=>IM('bloco')+E([1527,133,1660,133],[1527,665,1660,665])+C(1620,133,1620,665,1710,400)},
+ chav_l:{t:'int',txt:'Medir o comprimento do canal de chaveta',d:()=>IM('canal_chaveta')+E([716,266,716,170],[1148,266,1148,170])+C(716,195,1148,195,932,120)},
  rebaixo:{t:'res',txt:'Medir o comprimento do rebaixo da placa',d:()=>IM('rebaixo')+E([1527,296,1527,225])+C(968,255,1527,255,1248,175)}};
-const SEQ=['eixo','bucha','degrau','cego','canal','bloco','escalonado','rasgo','chapa','chaveta','passante','rebaixo'],TOTAL=SEQ.length;
+const SEQ=['eixo','bucha','degrau','cego','canal','bloco','escalonado','rasgo','chapa','passante','chaveta','rebaixo','escal_d','rasgo_l','canal_p','chav_pos','bucha_e','cego_d','bloco_a','chav_l'],TOTAL=SEQ.length;
 const KEY='fp-jogo-f3-v1',NK='fp-jogo-nome';
 const fresh=()=>({nome:'',step:0,pts:0,err:0,streak:0,best:0,t0:Date.now(),tEnd:0,done:false});
 let G=fresh();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.step!==undefined)G=Object.assign(G,s)}catch(e){}
@@ -163,7 +171,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G));if(G.nome)localS
 let tent=0,estado=null,errados=[];
 function hud(){const sq=Math.min(G.streak,5);
  $('ghud').innerHTML=`<div class="who">Aluno: <b>${esc(G.nome||'—')}</b></div><div>Pedidos <b>${Math.min(G.step,TOTAL)}/${TOTAL}</b></div><div>Pontos: <b>${G.pts}</b></div><div class="opt">Sequência: <span class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<sq?'on':''}"></i>`).join('')}</span></div>`}
-function opSVG(k){const o=OPS[k];return `<svg viewBox="0 0 ${o.w} ${o.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><image href="jogo-f3/${o.img}.jpg" width="${o.w}" height="${o.h}"/>${o.pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${Math.max(o.w,o.h)/22}" fill="#E8650A" stroke="#fff" stroke-width="3"/>`).join('')}</svg>`}
+function opSVG(k){const o=OPS[k];return `<svg viewBox="0 0 ${o.w} ${o.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><image href="jogo-f3/${o.img}.jpg" width="${o.w}" height="${o.h}"/>${o.pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${Math.max(o.w,o.h)/26}" fill="#E8650A" stroke="#fff" stroke-width="3"/>`).join('')}</svg>`}
 function render(){hud();const cur=estado==='ok'?G.step-1:G.step,id=SEQ[Math.min(cur,TOTAL-1)],P=PECAS[id];
  $('ticket').innerHTML=`<div class="n">Pedido ${Math.min(cur+1,TOTAL)} de ${TOTAL} · Qual parte eu uso?</div><div class="t">${P.txt}</div>`+(estado==='ok'?`<div class="s ok">✓ Certo! ${POR[P.t]}</div><div style="margin-top:8px"><button class="act" id="nx">${G.step>=TOTAL?'Ver o resultado da fase':'Próximo pedido ▸'}</button></div>`:estado==='no'?`<div class="s no">✗ Não é essa parte. Olhe onde está a cota laranja: é por fora, por dentro, no fundo ou no degrau? Tente de novo.</div>`:`<div class="s">Olhe a cota laranja no desenho e toque na parte do paquímetro que mede essa medida.</div>`);
  $('sv').innerHTML=defs+P.d();
@@ -183,7 +191,7 @@ function fim(){const st=estrelas(),secs=Math.round(((G.tEnd||Date.now())-G.t0)/1
 function modal(h){$('mcard').innerHTML=h;$('modal').classList.remove('hide');const f=$('mcard').querySelector('input,button');f&&f.focus()}
 function closeModal(){$('modal').classList.add('hide');$('mcard').style.maxWidth=''}
 function nameGate(){modal(`<h2>Quem vai entrar na oficina?</h2><p class="eq">Digite seu nome para começar.</p><input type="text" id="nm" autocomplete="name" placeholder="Seu nome"><button class="act" data-act="name" style="width:100%">Entrar</button>`);$('nm').onkeydown=e=>{if(e.key==='Enter')$('mcard').querySelector('[data-act=name]').click()}}
-function intro(){modal(`<span class="task">Fase 3</span><h2>Qual parte eu uso?</h2><p style="text-align:left">Chegaram <b>12 desenhos</b> de peças. Em cada um, a cota em <b style="color:#E8650A">laranja</b> mostra o que precisa ser medido.</p><p style="text-align:left">Escolha a parte do paquímetro certa: <b>bicos</b>, <b>orelhas</b>, <b>haste de profundidade</b> ou <b>encostos</b>.</p><p style="text-align:left">Acerto de primeira vale 10 pontos; na segunda tentativa, 5.</p><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
+function intro(){modal(`<span class="task">Fase 3</span><h2>Qual parte eu uso?</h2><p style="text-align:left">Chegaram <b>20 pedidos</b> de medição. Em cada um, a cota em <b style="color:#E8650A">laranja</b> mostra o que precisa ser medido.</p><p style="text-align:left">Escolha a parte do paquímetro certa: <b>bicos</b>, <b>orelhas</b>, <b>haste de profundidade</b> ou <b>encostos</b>.</p><p style="text-align:left">Acerto de primeira vale 10 pontos; na segunda tentativa, 5.</p><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
  if(a==='name'){const v=$('nm').value.trim();if(!v){$('nm').focus();return}G.nome=v;G.t0=Date.now();save();closeModal();hud();intro()}
  else if(a==='start'){closeModal();G.t0=Date.now();save()}

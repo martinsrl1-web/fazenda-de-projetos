@@ -118,7 +118,7 @@ const PHASES=[
  {n:2,t:'Partes do paquímetro',g:'Monte o Paquímetro',d:'Cole as etiquetas nas 14 partes do paquímetro, na bancada da oficina.',chips:['As 14 partes'],url:'jogo-f2-partes.html',
   res:()=>{const s=rd('fp-jogo-f2-v1');return s&&s.done?{stars:st3(14/(14+(s.err||0))),pts:s.pts}:null}},
  {n:3,t:'Tipos de medição',g:'Qual parte eu uso?',d:'Escolha bicos, orelhas, haste de profundidade ou encostos para cada cota.',chips:['Externa','Interna','Profundidade','Ressalto'],url:'jogo-f3-medicao.html',
-  res:()=>{const s=rd('fp-jogo-f3-v1');return s&&s.done?{stars:st3(12/(12+(s.err||0))),pts:s.pts}:null}},
+  res:()=>{const s=rd('fp-jogo-f3-v1');return s&&s.done?{stars:st3(20/(20+(s.err||0))),pts:s.pts}:null}},
  {n:4,t:'Paquímetro em milímetro',g:'Oficina 3D',d:'Escape room: meça as peças da bancada e descubra o código da porta.',chips:['Nônio de 10 divisões (0,1 mm)','Nônio de 20 divisões (0,05 mm)','Nônio de 50 divisões (0,02 mm)'],url:'paquimetro-oficina-3d.html',
   res:()=>{const s=rd('fp-oficina-3d-v1');return s&&s.escaped?{stars:st3(15/Math.max(s.reads,15)),pts:s.pts}:null}},
  {n:5,t:'Tolerância em milímetro',g:'Controle de Qualidade',d:'Meça os lotes e decida: dentro ou fora da tolerância?',chips:['Nônios de 10, 20 e 50 divisões','Dentro e fora da tolerância'],url:'paquimetro-oficina-3d-fase2.html',
