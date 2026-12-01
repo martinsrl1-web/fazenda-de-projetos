@@ -81,7 +81,8 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 @media (max-width:700px){.top{grid-template-columns:1fr}.ghud .opt{display:none}input.n{font-size:34px}}
 @media (prefers-reduced-motion:no-preference){.ticket{animation:in .35s ease-out}@keyframes in{from{transform:translateY(-8px);opacity:0}}}
 .mesa{border-radius:10px;overflow:hidden;background:#7a4a22 url(jogo-f1/bancada.webp) center/cover;padding:clamp(6px,1.2vw,14px)}
-.folha{background:#fff;border-radius:8px;box-shadow:0 10px 24px -8px #000a;padding:4px}
+.folha{padding:4px}
+#sv image{filter:drop-shadow(0 8px 8px rgba(0,0,0,.5))}
 #sv{display:block;width:100%;max-height:36vh;height:auto}
 .ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
 .op{display:flex;flex-direction:column;align-items:center;gap:6px;background:#FFF8E8;border:3px solid #E3B866;border-radius:10px;padding:8px;cursor:pointer;font:800 clamp(17px,1.9vw,22px)/1.05 'Big Shoulders Display','Arial Narrow',sans-serif;color:#14202B;min-height:44px;box-shadow:0 3px 0 #c9a250}
@@ -134,13 +135,13 @@ const defs=`<defs><pattern id="hc" width="14" height="14" patternUnits="userSpac
 const pc=(d,h)=>`<path d="${d}" fill="${h?'url(#hc)':PC}" stroke="${ST}" stroke-width="3" stroke-linejoin="round"/>`;
 const ln=(x1,y1,x2,y2,c,w,da)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c||ST}" stroke-width="${w||2}"${da?` stroke-dasharray="${da}"`:''}/>`;
 const eixoC=(x1,x2,y)=>ln(x1-25,y,x2+25,y,'#6B7A88',1.6,'26 8 4 8');
-function cota(x1,y1,x2,y2,lx,ly){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${CT}" stroke-width="4" marker-start="url(#ar)" marker-end="url(#ar)"/><g><circle cx="${lx}" cy="${ly}" r="24" fill="${CT}"/><text x="${lx}" y="${ly+11}" text-anchor="middle" font-family="'Big Shoulders Display',Arial,sans-serif" font-weight="800" font-size="32" fill="#fff">?</text></g>`}
+function cota(x1,y1,x2,y2,lx,ly){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="10" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${CT}" stroke-width="4" marker-start="url(#ar)" marker-end="url(#ar)"/><g><circle cx="${lx}" cy="${ly}" r="24" fill="${CT}" stroke="#fff" stroke-width="4"/><text x="${lx}" y="${ly+11}" text-anchor="middle" font-family="'Big Shoulders Display',Arial,sans-serif" font-weight="800" font-size="32" fill="#fff">?</text></g>`}
 const ext=(pts)=>pts.map(p=>ln(...p,CT,2)).join('');
 /* imagens 1800 x 800 (jogo-f3/), desenhadas a 900 x 400: coordenadas das cotas em pixels da imagem, divididas por 2 */
 const IM=n=>`<image href="jogo-f3/${n}.webp" width="900" height="400"/>`;
 const H=v=>v/2;
 const C=(x1,y1,x2,y2,lx,ly)=>cota(H(x1),H(y1),H(x2),H(y2),H(lx),H(ly));
-const E=(...ls)=>ls.map(([x1,y1,x2,y2])=>ln(H(x1),H(y1),H(x2),H(y2),CT,2)).join('');
+const E=(...ls)=>ls.map(([x1,y1,x2,y2])=>ln(H(x1),H(y1),H(x2),H(y2),'#fff',6)+ln(H(x1),H(y1),H(x2),H(y2),CT,2.5)).join('');
 const PECAS={
  eixo:{t:'ext',txt:'Medir o diâmetro do eixo',d:()=>IM('eixo')+E([1527,255,1670,255],[1527,546,1670,546])+C(1630,255,1630,546,1720,400)},
  bucha:{t:'int',txt:'Medir o diâmetro do furo da bucha',d:()=>IM('bucha')+C(900,226,900,569,1010,400)},
