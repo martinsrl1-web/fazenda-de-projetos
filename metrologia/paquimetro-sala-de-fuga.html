@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Sala de Fuga da Oficina</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Big+Shoulders+Display:wght@700;800&display=swap">
+<style>
+/* VOICE: jogo de oficina, desafio direto, no padrão Fazenda de Projetos
+   IDEA: sala de metrologia trancada; as peças da bancada são as fases
+   PICTURE: a própria sala (bancada, peças, porta com cadeado) e, ao medir, a peça cotada + a escala do paquímetro
+   COLOUR and TYPE: tokens do site (azul de palco, aço, laranja de destaque), Big Shoulders Display + Barlow
+   LAYOUT: cabeçalho do site, sala grande no topo, painel de medição embaixo */
+:root{--bg:#E4EAEF;--panel:#F5F8FA;--ink:#14202B;--muted:#4F5F6C;--line:#B8C4CE;--accent:#A85400;--accent-ink:#fff;--ok:#17703F;--bad:#B3261E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1926;--panel:#132638;--ink:#E8EEF3;--muted:#98AAB9;--line:#2A4258;--accent:#F2A93B;--accent-ink:#1a1204;--ok:#5FD08F;--bad:#FF8A80}}
+:root[data-theme="dark"]{--bg:#0D1926;--panel:#132638;--ink:#E8EEF3;--muted:#98AAB9;--line:#2A4258;--accent:#F2A93B;--accent-ink:#1a1204;--ok:#5FD08F;--bad:#FF8A80}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Barlow,'Arial Narrow',Arial,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+h1{font:800 clamp(34px,7vw,56px)/.95 'Big Shoulders Display','Arial Narrow',Impact,sans-serif;margin:0 0 4px}
+h2{font:800 clamp(26px,4vw,34px)/1 'Big Shoulders Display','Arial Narrow',sans-serif;margin:0}
+.sub{color:var(--muted);margin:0 0 14px;max-width:70ch}
+.hide{display:none!important}
+.fp-in{max-width:1100px;margin-inline:auto;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px 20px;flex-wrap:wrap}
+.fp-brand{font:800 27px/1 'Big Shoulders Display','Arial Narrow',Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;color:var(--ink)}
+.fp-brand b{color:var(--accent);font-weight:800}
+.fp-onde{font:600 13.5px/1.2 Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fp-rule{height:24px;border-block:1px solid var(--line);background-image:linear-gradient(90deg,var(--ink) 0 2px,transparent 2px),linear-gradient(90deg,var(--muted) 0 1px,transparent 1px),linear-gradient(90deg,var(--muted) 0 1px,transparent 1px);background-size:80px 100%,40px 62%,8px 36%;background-repeat:repeat-x;background-position:16px 0}
+.stats{display:flex;gap:10px 26px;flex-wrap:wrap;margin:0 0 12px;color:var(--muted)}
+.stats b{display:block;font:800 28px/1 'Big Shoulders Display',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.room{border-radius:8px;overflow:hidden;background:#16304B;box-shadow:0 14px 34px -14px #0008}
+.room svg{display:block;width:100%;height:auto}
+.piece{cursor:pointer}.piece:focus-visible{outline:none}.piece:focus-visible .ring{stroke:#fff;stroke-width:6}
+.piece.locked{cursor:not-allowed}
+.ring{fill:none;stroke:transparent;stroke-width:5}
+.piece.next .ring{stroke:#F2A93B}
+.piece:hover:not(.locked) .ring{stroke:#F2A93B}
+@media (prefers-reduced-motion:no-preference){.piece.next .ring{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{stroke-opacity:.25}}.door.ready{animation:pulse2 1.2s ease-in-out infinite}@keyframes pulse2{50%{opacity:.55}}}
+.door{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;color:var(--muted);font-size:15px}
+.legend b{color:var(--ink)}
+.toast{margin-top:10px;font-weight:700;color:var(--accent);min-height:1.5em}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pcard{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;align-items:center}
+.pcard svg{width:100%;height:auto;display:block;max-height:240px}
+.task{display:inline-block;font:700 14px/1 Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--bg);padding:5px 8px;border-radius:3px;margin-bottom:8px}
+.dims{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.dims li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:4px;border:1px solid var(--line)}
+.dims li b{font:800 22px/1 'Big Shoulders Display',sans-serif;width:1.2em;text-align:center}
+.dims li.cur{border:2px solid #E07B00;background:color-mix(in srgb,#E07B00 10%,transparent)}
+.dims li.done{color:var(--muted)}.dims li.done::after{content:'✓';margin-left:auto;background:#17703F;color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-weight:800}
+.stage{background:#1D3B5C;border-radius:6px;padding:10px 4px 4px;margin-top:14px}
+.view{overflow-x:auto;border-radius:4px}
+.view svg{display:block;height:auto;margin:0 auto}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;padding:8px 0 4px;color:#BFD3E6;font-size:14px}
+.ctl button{font:700 18px/1 'Big Shoulders Display','Arial Narrow',sans-serif;min-width:62px;min-height:44px;padding:0 10px;border-radius:4px;border:1px solid #4E6E8E;background:#24486E;color:#E8EEF3;cursor:pointer}
+.ctl button[aria-pressed="true"]{background:#F2A93B;color:#1a1204;border-color:#F2A93B}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px;margin-top:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button.act{font:700 19px/1 'Big Shoulders Display','Arial Narrow',sans-serif;letter-spacing:.03em;padding:13px 22px;min-height:48px;border-radius:4px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input.n{font:800 40px/1 'Big Shoulders Display',sans-serif;min-height:54px;padding:4px 8px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink);text-align:right;width:6.5ch}
+input.n.w{width:2.6ch}input.n.f{width:3.2ch;min-height:44px;font-size:30px;text-align:center}
+.fin{display:inline-flex;align-items:center;gap:8px}
+.fin .fstack{display:inline-flex;flex-direction:column;align-items:center;gap:4px}
+.fin .fstack i{display:block;width:100%;height:3px;background:var(--ink);border-radius:2px}
+.unit{font:800 30px/1 'Big Shoulders Display',sans-serif;color:var(--muted)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;font-size:.62em;margin-left:.08em}
+.fr span:first-child{border-bottom:.08em solid currentColor;padding:0 .1em .06em}.fr span:last-child{padding-top:.06em}
+.eq{color:var(--muted);margin:8px 0 0}.eq b{color:var(--ink)}
+.fb{margin-top:12px;padding:14px 16px;border-left:8px solid var(--line);border-radius:0 4px 4px 0;display:flow-root}
+.fb.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,var(--bg))}
+.fb.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.fb.ok::before,.fb.no::before{content:'✓';float:left;width:58px;height:58px;border-radius:50%;background:#17703F;color:#fff;font:800 38px/58px Arial,sans-serif;text-align:center;margin:0 14px 6px 0}
+.fb.no::before{content:'✗';background:#B3261E}
+.fb.ok>strong:first-child{color:#17703F;font-size:24px}.fb.no>strong:first-child{color:#B3261E;font-size:24px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fb.ok>strong:first-child{color:var(--ok)}:root:not([data-theme="light"]) .fb.no>strong:first-child{color:var(--bad)}}
+.fb.warn{border-color:#E07B00;background:color-mix(in srgb,#E07B00 12%,var(--bg))}
+details.how{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;color:var(--muted)}
+details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.modal{position:fixed;inset:0;background:rgba(10,12,20,.62);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px}
+.mcard{background:var(--panel);border-radius:14px;padding:30px 26px;max-width:440px;width:100%;text-align:center;box-shadow:0 24px 60px -12px rgba(0,0,0,.5)}
+.mcard h2{margin-bottom:10px}
+.mcard input[type=text]{width:100%;font:600 18px/1.2 Barlow,Arial,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:center;margin:6px 0 14px}
+.digit{font:800 96px/1 'Big Shoulders Display',sans-serif;color:var(--accent);margin:6px 0}
+.pad{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.pad input{width:54px;height:66px;text-align:center;font:800 38px/1 'Big Shoulders Display',sans-serif;border-radius:6px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+table.res{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+table.res th,table.res td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+table.res td.num{text-align:right;font-variant-numeric:tabular-nums}
+.copied{color:var(--ok);font-weight:700}
+@media (max-width:700px){.pcard{grid-template-columns:1fr}input.n{font-size:34px}.row .act{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1F3F5"/><stop offset=".45" stop-color="#C9CED4"/><stop offset=".75" stop-color="#9CA3AC"/><stop offset="1" stop-color="#C3C8CE"/></linearGradient>
+  <radialGradient id="gFace" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#F4F6F8"/><stop offset=".6" stop-color="#C2C8CF"/><stop offset="1" stop-color="#8C949E"/></radialGradient>
+  <linearGradient id="gBrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3D88C"/><stop offset=".5" stop-color="#CFA347"/><stop offset="1" stop-color="#A57B26"/></linearGradient>
+  <radialGradient id="gBrassF" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#F6E2A6"/><stop offset=".6" stop-color="#CFA347"/><stop offset="1" stop-color="#94701F"/></radialGradient>
+  <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A3756"/><stop offset="1" stop-color="#22466B"/></linearGradient>
+  <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5D6B78"/><stop offset="1" stop-color="#3E4954"/></linearGradient>
+  <linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9844D"/><stop offset="1" stop-color="#8A5A2B"/></linearGradient>
+  <linearGradient id="gLight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6D8" stop-opacity=".38"/><stop offset="1" stop-color="#FFF6D8" stop-opacity="0"/></linearGradient>
+  <pattern id="pPeg" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#C49A66"/><circle cx="11" cy="11" r="2.6" fill="#7A5631"/></pattern>
+</defs></svg>
+
+<header class="fp-top">
+  <div class="fp-in"><a class="fp-brand" href="../index.html">Fazenda <b>de Projetos</b></a><span class="fp-onde">Metrologia · Paquímetro</span></div>
+  <div class="fp-rule" aria-hidden="true"></div>
+</header>
+
+<main>
+<section id="scRoom">
+  <h1>Sala de Fuga da Oficina</h1>
+  <p class="sub">A porta da sala de metrologia trancou. Meça as 5 peças da bancada, da mais fácil para a mais difícil. Cada peça medida revela um número do cadeado. Clique na peça destacada para começar.</p>
+  <div class="stats" id="hudRoom"></div>
+  <div class="room"><svg id="roomSvg" viewBox="0 0 1200 640" role="group" aria-label="Oficina com bancada, cinco peças e a porta trancada"></svg></div>
+  <div class="toast" id="toast" aria-live="polite"></div>
+  <div class="legend" id="legend"></div>
+</section>
+
+<section id="scMeasure" class="hide">
+  <div class="top"><button class="act ghost" id="back">◂ Voltar à oficina</button><div class="stats" id="hudM" style="margin:0"></div></div>
+  <div class="pcard">
+    <div id="pieceDraw"></div>
+    <div><span class="task" id="pSys"></span><h2 id="pName"></h2><ul class="dims" id="dimList"></ul></div>
+  </div>
+  <div class="stage">
+    <div class="view" id="view"></div>
+    <div class="ctl">Zoom: <button data-z="1" aria-pressed="true">1×</button><button data-z="2" aria-pressed="false">2×</button><button data-z="3" aria-pressed="false">3×</button><span>Com zoom, arraste a barra para os lados.</span></div>
+  </div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+</section>
+
+<section id="scEnd" class="hide"><div class="panel" id="endPanel"></div></section>
+</main>
+
+<div class="modal hide" id="modal"><div class="mcard" id="mcard"></div></div>
+
+<script>
+{
+/* ======== sistemas de medição: mesmos nomes e mesma geometria dos simuladores do site ======== */
+const SYS={
+ n10:{nome:'Nônio de 10 divisões (0,1 mm)',FD:10,ND:10,PPU:9,mm:true,dec:1,res:'0,1 mm',lab:k=>k,every:1,plate:'0,1 mm'},
+ n20:{nome:'Nônio de 20 divisões (0,05 mm)',FD:20,ND:20,PPU:3,mm:true,dec:2,res:'0,05 mm',lab:k=>k/2,every:2,plate:'0,05 mm'},
+ n50:{nome:'Nônio de 50 divisões (0,02 mm)',FD:50,ND:50,PPU:.64,mm:true,dec:2,res:'0,02 mm',lab:k=>k/5,every:5,plate:'0,02 mm'},
+ mil:{nome:'Polegada Milesimal (.001")',FD:25,ND:25,PPU:2.4,mil:true,lab:k=>k,every:5,plate:'.001 in'},
+ fr:{nome:'Polegada Fracionária (1/128")',FD:8,ND:8,PPU:7.5,fr:true,lab:k=>k,every:4,plate:'1/128 in'}
+};
+/* peças em ordem de dificuldade; faixas de valores na unidade de resolução de cada sistema */
+const PIECES=[
+ {id:'bucha',nome:'Bucha',sys:'n10',x:70,dims:[['Diâmetro externo',280,420],['Diâmetro interno',120,220],['Comprimento',250,600]]},
+ {id:'parafuso',nome:'Parafuso sextavado',sys:'n20',x:240,dims:[['Comprimento do corpo',600,1600],['Diâmetro da rosca',160,320],['Medida entre faces',260,480]]},
+ {id:'eixo',nome:'Eixo escalonado',sys:'n20',x:410,dims:[['Diâmetro maior',600,1000],['Diâmetro menor',300,560],['Comprimento total',1600,2800]]},
+ {id:'flange',nome:'Flange',sys:'n50',x:580,dims:[['Diâmetro externo',3000,4500],['Diâmetro do furo',750,1500],['Espessura',400,750]]},
+ {id:'engrenagem',nome:'Engrenagem',sys:'n50',x:750,dims:[['Diâmetro externo',2000,3750],['Diâmetro do furo',500,1250],['Largura',500,1000]]}
+];
+const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const KEY='fp-sala-fuga-v1';
+const fresh=()=>({nome:'',code:Array.from({length:5},()=>rnd(0,9)),prog:[0,0,0,0,0],pts:0,streak:0,best:0,err:0,first:0,reads:0,t0:Date.now(),tEnd:0,log:[],escaped:false});
+let G=fresh();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.prog)G=Object.assign(G,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+let cur=0,Q=null,zoom=1;
+
+/* ======== formatação ======== */
+function inTxt(u){const s=(u/1000).toFixed(3);return (u<1000?s.slice(1):s)+'"'}
+function parts(u){const w=Math.floor(u/128);let n=u%128,d=128;if(n){const g=gcd(n,d);n/=g;d/=g}return{w,n,d}}
+function fTxt(u){const {w,n,d}=parts(u);return n?`${w?w+' ':''}${n}/${d}"`:`${w}"`}
+function fHTML(u){const {w,n,d}=parts(u);if(!n)return `${w}"`;return `${w||''}<span class="fr"><span>${n}</span><span>${d}</span></span>"`}
+function fmt(s,u){if(s.mm)return (u/s.FD).toFixed(s.dec).replace('.',',')+' mm';if(s.mil)return inTxt(u);return fTxt(u)}
+function fmtHTML(s,u){return s.fr?fHTML(u):fmt(s,u)}
+function simpChain(n,d){let t=`${n}/${d}`;while(n%2===0&&d>1){n/=2;d/=2;t+=` = ${n}/${d}`}return t}
+function explain(s,u){const n=Math.floor(u/s.FD),r=u%s.FD;
+ if(s.mm)return `<b>${n} mm</b> na escala fixa (traço à esquerda do zero do nônio) + <b>${r}º traço</b> do nônio coincidindo × ${s.res} = <b>${(r*s.FD===0?0:r/s.FD).toFixed(s.dec).replace('.',',')} mm</b>. Leitura: <b>${fmt(s,u)}</b>`;
+ if(s.mil)return `Escala fixa: <b>${n}</b> divisões de .025" = <b>${inTxt(n*25)}</b>. Nônio: ${r?`${r}º traço coincide = <b>${inTxt(r)}</b>`:'o zero coincide, nada a somar'}. Leitura = ${inTxt(n*25)} + ${inTxt(r)} = <b>${inTxt(u)}</b>`;
+ const w=Math.floor(n/16),k=n%16,t=k*8+r;
+ return `Escala fixa: ${w?`<b>${w}"</b> e `:''}<b>${k}</b> divisões de 1/16"${k?` (${k}/16" = ${k*8}/128")`:''}. Nônio: ${r?`${r}º traço = <b>${r}/128"</b>`:'o zero coincide, nada a somar'}. Soma em 128 avos: ${w?w+' ':''}${k*8}/128 + ${r}/128 = ${w?w+' ':''}${t}/128${t&&t%2===0?` → simplificando: ${simpChain(t,128)}`:''} → leitura <b>${fTxt(u)}</b>`}
+
+/* ======== escala do paquímetro (mesmo desenho dos simuladores: escala fixa em aço, nônio claro) ======== */
+const W=2000,LINE=330,BX0=22,BX1=1978;
+function scaleSVG(s,p,opt){
+ const VD=(s.FD-1)*s.PPU,VL=s.ND*VD,ZX=Math.min(380,W-VL-150),cam=p-ZX/s.PPU,z=ZX;
+ const X=u=>(u-cam)*s.PPU;let h='';
+ const first=Math.max(0,Math.floor(cam/s.FD)-1),last=Math.ceil((cam+W/s.PPU)/s.FD)+1;
+ for(let m=first;m<=last;m++){const x=X(m*s.FD);if(x<BX0||x>BX1)continue;let L,lab='',big=true;
+  if(s.mm){L=m%10===0?225:m%5===0?160:100;if(m%10===0)lab=m}
+  else if(s.mil){if(m%40===0){L=225;lab=m/40}else if(m%4===0){L=185;lab=(m%40)/4;big=false}else L=m%2===0?120:85}
+  else{L=m%16===0?225:m%8===0?180:m%4===0?145:m%2===0?112:82;if(m%16===0)lab=m/16}
+  const major=s.mm?m%10===0:s.mil?m%40===0:m%16===0;
+  h+=`<line x1="${x}" x2="${x}" y1="${LINE-L}" y2="${LINE}" stroke="#2A2829" stroke-width="${major?5:3.2}"/>`;
+  const fs=big?(s.mm?58:66):40,half=fs*.32*String(lab).length+4;
+  if(lab!==''&&x-half>BX0+6&&x+half<BX1-6)h+=big?`<text x="${x}" y="${LINE-L-10}" text-anchor="middle" font-size="${fs}" font-weight="900" font-family="'Arial Black',Arial,Helvetica,sans-serif" fill="#14202B">${lab}</text>`
+   :`<text x="${x}" y="${LINE-L-10}" text-anchor="middle" font-size="${fs}" font-style="italic" font-family="Georgia,'Times New Roman',serif" fill="#26303A">${lab}</text>`}
+ /* número grande fora da tela: etiqueta no canto, como nos simuladores */
+ const MJ=s.mm?10*s.FD:s.mil?1000:128,mj=Math.floor(p/MJ),xm=X(mj*MJ);
+ if(xm<BX0+40){const t=s.mm?`◂ ${mj*10}`:`◂ ${mj}"`;h+=`<rect x="${BX0+8}" y="${BX0+8}" width="170" height="54" rx="6" fill="#14202B" opacity=".85"/><text x="${BX0+93}" y="${BX0+46}" text-anchor="middle" font-size="34" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="#F2A93B">${t}</text>`}
+ let pl=`<rect x="${z-110}" y="${LINE}" width="${VL+220}" height="230" fill="#E6E7E8"/><path d="M${z-110} ${LINE} V${LINE+224} Q${z-110} ${LINE+230} ${z-104} ${LINE+230} H${z+VL+104} Q${z+VL+110} ${LINE+230} ${z+VL+110} ${LINE+224} V${LINE}" fill="none" stroke="#373435" stroke-width="5"/>`;
+ for(let k=0;k<=s.ND;k++){const x=z+k*VD,lb=k%s.every===0;
+  pl+=`<line x1="${x}" x2="${x}" y1="${LINE}" y2="${LINE+(lb?120:80)}" stroke="#2A2829" stroke-width="${k===0?5:3.2}"/>`;
+  if(lb)pl+=`<text x="${x}" y="${LINE+170}" text-anchor="middle" font-size="40" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="#2A2829">${s.lab(k)}</text>`}
+ pl+=`<text x="${z+VL+96}" y="${LINE+214}" text-anchor="end" font-size="26" font-family="Arial,Helvetica,sans-serif" fill="#4A4849">${s.plate}</text>`;
+ let g='';const n=Math.floor(p/s.FD),r=p%s.FD;
+ if(opt.full||opt.hint){const x=X(n*s.FD);if(x>BX0&&x<BX1)g+=`<line x1="${x}" x2="${x}" y1="${LINE-240}" y2="${LINE-4}" stroke="#E07B00" stroke-width="7" stroke-dasharray="20 14" opacity=".9"/>`}
+ if(opt.full){const xa=z+r*VD;g+=`<line x1="${xa}" x2="${xa}" y1="${LINE-200}" y2="${LINE+118}" stroke="#E07B00" stroke-width="7" opacity=".6"/><circle cx="${xa}" cy="${LINE+132}" r="11" fill="#E07B00"/>`}
+ return `<svg viewBox="0 0 ${W} 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Escala fixa e nônio do paquímetro"><defs><clipPath id="cb"><rect x="22" y="22" width="1956" height="306"/></clipPath></defs><rect x="20" y="20" width="1960" height="310" rx="6" fill="#C9CBCD" stroke="#373435" stroke-width="5"/><g clip-path="url(#cb)">${h}</g>${pl}<g stroke-linecap="round">${g}</g></svg>`}
+
+/* ======== desenho das peças (caixa 380 × 240), com cotas A, B, C ======== */
+const OR='#E07B00',GR='#7C8A97';
+function arrow(x,y,dx,dy,c){const a=Math.atan2(dy,dx),l=11,w=5,p1=[x-l*Math.cos(a)+w*Math.sin(a),y-l*Math.sin(a)-w*Math.cos(a)],p2=[x-l*Math.cos(a)-w*Math.sin(a),y-l*Math.sin(a)+w*Math.cos(a)];return `<polygon points="${x},${y} ${p1} ${p2}" fill="${c}"/>`}
+function dim(x1,y1,x2,y2,letter,on,lx,ly){const c=on?OR:GR,sw=on?3.5:2;
+ return `<g><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${sw}"/>${arrow(x1,y1,x1-x2,y1-y2,c)}${arrow(x2,y2,x2-x1,y2-y1,c)}<circle cx="${lx}" cy="${ly}" r="${on?14:12}" fill="${on?OR:'#fff'}" stroke="${c}" stroke-width="2"/><text x="${lx}" y="${ly+6}" text-anchor="middle" font-size="${on?18:16}" font-weight="800" font-family="Arial,sans-serif" fill="${on?'#fff':GR}">${letter}</text></g>`}
+const ext=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${GR}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+const ST='stroke="#373435" stroke-width="2.2"';
+function drawPiece(id,hl,showDims){let b='',d='';const on=i=>hl===i;
+ if(id==='bucha'){
+  b=`<rect x="40" y="60" width="190" height="110" rx="4" fill="url(#gSteel)" ${ST}/><line x1="40" y1="88" x2="230" y2="88" stroke="#373435" stroke-width="1.5" stroke-dasharray="8 5"/><line x1="40" y1="142" x2="230" y2="142" stroke="#373435" stroke-width="1.5" stroke-dasharray="8 5"/>
+   <circle cx="305" cy="115" r="55" fill="url(#gFace)" ${ST}/><circle cx="305" cy="115" r="27" fill="#26303A" ${ST}/>`;
+  d=dim(18,60,18,170,'A',on(0),18,40)+dim(278,115,332,115,'B',on(1),305,196)+ext(40,170,40,212)+ext(230,170,230,212)+dim(40,204,230,204,'C',on(2),135,226);
+ }else if(id==='parafuso'){
+  let th='';for(let x=160;x<=300;x+=10)th+=`<line x1="${x}" y1="88" x2="${x+6}" y2="142" stroke="#5B636C" stroke-width="1.6"/>`;
+  b=`<rect x="40" y="50" width="55" height="130" rx="3" fill="url(#gSteel)" ${ST}/><line x1="40" y1="84" x2="95" y2="84" stroke="#373435" stroke-width="1.6"/><line x1="40" y1="146" x2="95" y2="146" stroke="#373435" stroke-width="1.6"/>
+   <path d="M95 88 H300 L312 98 V132 L300 142 H95 Z" fill="url(#gSteel)" ${ST}/>${th}`;
+  d=ext(95,142,95,212)+ext(312,132,312,212)+dim(95,204,312,204,'A',on(0),200,226)+dim(338,88,338,142,'B',on(1),338,68)+ext(312,88,345,88)+ext(312,142,345,142)+dim(18,50,18,180,'C',on(2),18,30);
+ }else if(id==='eixo'){
+  b=`<path d="M40 60 H178 V180 H40 Z" fill="url(#gSteel)" ${ST}/><path d="M178 88 H322 L330 96 V144 L322 152 H178 Z" fill="url(#gSteel)" ${ST}/><line x1="30" y1="120" x2="340" y2="120" stroke="#373435" stroke-width="1.2" stroke-dasharray="18 4 3 4"/>`;
+  d=dim(18,60,18,180,'A',on(0),18,40)+ext(330,96,352,96)+ext(330,144,352,144)+dim(352,88,352,152,'B',on(1),352,68)+ext(40,180,40,216)+ext(330,144,330,216)+dim(40,208,330,208,'C',on(2),185,228);
+ }else if(id==='flange'){
+  let hs='';for(let i=0;i<6;i++){const a=i*Math.PI/3;hs+=`<circle cx="${(125+62*Math.cos(a)).toFixed(1)}" cy="${(112+62*Math.sin(a)).toFixed(1)}" r="9" fill="#26303A" stroke="#373435" stroke-width="1.6"/>`}
+  b=`<circle cx="125" cy="112" r="88" fill="url(#gFace)" ${ST}/>${hs}<circle cx="125" cy="112" r="30" fill="#26303A" ${ST}/><rect x="270" y="24" width="36" height="176" rx="3" fill="url(#gSteel)" ${ST}/>`;
+  d=ext(37,112,37,216)+ext(213,112,213,216)+dim(37,208,213,208,'A',on(0),125,228)+dim(95,112,155,112,'B',on(1),125,74)+ext(270,200,270,226)+ext(306,200,306,226)+dim(270,218,306,218,'C',on(2),340,218);
+ }else{
+  let pts='';const N=18,Ro=92,Ri=78;for(let i=0;i<N;i++){const a0=i*2*Math.PI/N;[[Ri,-.2],[Ro,-.1],[Ro,.1],[Ri,.2]].forEach(([r,o])=>{const a=a0+o*2*Math.PI/N*1.25;pts+=`${(125+r*Math.cos(a)).toFixed(1)},${(112+r*Math.sin(a)).toFixed(1)} `})}
+  let tl='';for(let y=30;y<=196;y+=11)tl+=`<line x1="272" y1="${y}" x2="312" y2="${y}" stroke="#7A5A16" stroke-width="1.4"/>`;
+  b=`<polygon points="${pts}" fill="url(#gBrassF)" stroke="#5E4710" stroke-width="2.2"/><circle cx="125" cy="112" r="46" fill="none" stroke="#7A5A16" stroke-width="1.5" stroke-dasharray="6 4"/><path d="M99 112 A26 26 0 1 0 151 112 A26 26 0 1 0 99 112 Z M119 84 h12 v8 h-12 Z" fill="#26303A" ${ST}/><rect x="272" y="20" width="40" height="184" rx="3" fill="url(#gBrass)" stroke="#5E4710" stroke-width="2.2"/>${tl}`;
+  d=ext(33,112,33,216)+ext(217,112,217,216)+dim(33,208,217,208,'A',on(0),125,228)+dim(99,112,151,112,'B',on(1),125,148)+ext(272,204,272,226)+ext(312,204,312,226)+dim(272,218,312,218,'C',on(2),346,218);
+ }
+ return showDims?b+d:b}
+
+/* ======== sala ======== */
+function roomSVG(){
+ const done=G.prog.filter(x=>x>=3).length,next=G.prog.findIndex(x=>x<3);
+ let s=`<rect width="1200" height="520" fill="url(#gWall)"/><rect y="520" width="1200" height="120" fill="url(#gFloor)"/><line x1="0" y1="520" x2="1200" y2="520" stroke="#0E2135" stroke-width="6"/>`;
+ for(let x=0;x<1200;x+=150)s+=`<line x1="${x}" y1="520" x2="${x-60}" y2="640" stroke="#4D5965" stroke-width="2"/>`;
+ /* painel de ferramentas */
+ s+=`<rect x="70" y="50" width="520" height="220" rx="6" fill="url(#pPeg)" stroke="#5A3D1F" stroke-width="5"/>
+  <g fill="#3F4A55" stroke="#22292F" stroke-width="2"><path d="M110 80 l18 0 l0 20 l-5 6 l0 110 l-8 0 l0 -110 l-5 -6 Z"/><rect x="175" y="78" width="70" height="26" rx="4"/><rect x="204" y="104" width="12" height="120" rx="4"/>
+  <path d="M290 90 a22 22 0 1 1 0 1 Z M286 112 h10 v110 h-10 Z" fill="#56616C"/>
+  <rect x="350" y="96" width="210" height="22" rx="3" fill="#BDBFC1"/><path d="M360 118 v60 l18 0 v-60 Z M420 118 v52 l16 0 v-52 Z" fill="#BDBFC1"/><rect x="408" y="92" width="40" height="34" rx="3" fill="#E6E7E8"/></g>
+  <text x="455" y="215" text-anchor="middle" font-family="'Big Shoulders Display',Arial,sans-serif" font-weight="800" font-size="20" fill="#5A3D1F">FERRAMENTAS</text>`;
+ /* cartaz */
+ s+=`<rect x="650" y="60" width="200" height="200" rx="4" fill="#F5F8FA" stroke="#0E2135" stroke-width="4"/><text x="750" y="112" text-anchor="middle" font-family="'Big Shoulders Display',Arial,sans-serif" font-weight="800" font-size="34" fill="#14202B">METROLOGIA</text>`;
+ for(let i=0;i<=16;i++){const x=670+i*10;s+=`<line x1="${x}" y1="140" x2="${x}" y2="${i%8===0?170:i%4===0?160:150}" stroke="#14202B" stroke-width="${i%8===0?3:1.5}"/>`}
+ s+=`<text x="750" y="205" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-size="20" font-weight="700" fill="#A85400">Medir é comparar.</text><text x="750" y="234" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-size="13" fill="#4F5F6C">Leia a escala fixa, depois o nônio.</text>`;
+ /* luminária e luz */
+ s+=`<line x1="620" y1="0" x2="620" y2="268" stroke="#0E2135" stroke-width="4"/><path d="M580 268 h80 l20 30 h-120 Z" fill="#A85400" stroke="#5A2C00" stroke-width="3"/><polygon points="570,298 670,298 920,380 30,380" fill="url(#gLight)"/>`;
+ /* bancada */
+ s+=`<rect x="30" y="380" width="890" height="26" rx="3" fill="url(#gWood)" stroke="#5A3D1F" stroke-width="3"/><rect x="30" y="406" width="890" height="60" fill="#33404C" stroke="#1C252E" stroke-width="3"/>
+  <rect x="60" y="466" width="22" height="80" fill="#1C252E"/><rect x="868" y="466" width="22" height="80" fill="#1C252E"/>`;
+ PIECES.forEach((p,i)=>{const isDone=G.prog[i]>=3,isNext=i===next,locked=!isDone&&!isNext,cls=isDone?'done':isNext?'next':'locked';
+  const sc=.42,tx=p.x,ty=380-240*sc+6;
+  s+=`<g class="piece ${cls}" data-i="${i}" tabindex="${locked?-1:0}" role="button" aria-label="Peça ${i+1}: ${p.nome}, ${SYS[p.sys].nome}${isDone?', já medida':locked?', bloqueada':''}">
+   <rect class="ring" x="${tx-8}" y="${ty-12}" width="${380*sc+16}" height="${240*sc+14}" rx="10"/>
+   <g transform="translate(${tx} ${ty}) scale(${sc})" opacity="${locked?.45:1}">${drawPiece(p.id,-1,false)}</g>
+   <circle cx="${tx+80}" cy="436" r="20" fill="${isDone?'#17703F':isNext?'#F2A93B':'#56616C'}" stroke="#0E2135" stroke-width="3"/>
+   <text x="${tx+80}" y="444" text-anchor="middle" font-family="'Big Shoulders Display',Arial,sans-serif" font-weight="800" font-size="24" fill="${isNext?'#1a1204':'#fff'}">${isDone?'✓':locked?'🔒︎':i+1}</text>
+   <text x="${tx+80}" y="500" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="700" font-size="17" fill="#E8EEF3">${p.nome}</text></g>`});
+ /* porta com cadeado */
+ const all=done===5;
+ s+=`<g class="door ${all?'ready':''}" id="door" tabindex="0" role="button" aria-label="Porta trancada: cadeado de 5 números">
+  <rect x="955" y="120" width="200" height="400" fill="#0E2135"/><rect x="968" y="132" width="174" height="388" fill="#7D2E2E" stroke="#3E1010" stroke-width="4"/>
+  <rect x="988" y="152" width="134" height="140" rx="4" fill="none" stroke="#5E1C1C" stroke-width="4"/><rect x="988" y="312" width="134" height="190" rx="4" fill="none" stroke="#5E1C1C" stroke-width="4"/>
+  <rect x="975" y="330" width="160" height="72" rx="8" fill="#1C252E" stroke="${all?'#F2A93B':'#56616C'}" stroke-width="4"/>`;
+ for(let i=0;i<5;i++){const x=985+i*29.5,d=G.prog[i]>=3;s+=`<rect x="${x}" y="345" width="24" height="42" rx="3" fill="${d?'#F5F8FA':'#33404C'}"/><text x="${x+12}" y="376" text-anchor="middle" font-family="'Big Shoulders Display',Arial,sans-serif" font-weight="800" font-size="30" fill="${d?'#A85400':'#7C8A97'}">${d?G.code[i]:'?'}</text>`}
+ s+=`<circle cx="1125" cy="430" r="9" fill="#E6E7E8" stroke="#373435" stroke-width="3"/>
+  <rect x="1000" y="72" width="110" height="38" rx="4" fill="#17703F" stroke="#0B3D21" stroke-width="3"/><text x="1055" y="99" text-anchor="middle" font-family="'Big Shoulders Display',Arial,sans-serif" font-weight="800" font-size="26" fill="#fff">SAÍDA</text></g>`;
+ return s}
+
+function hudRoom(){const done=G.prog.filter(x=>x>=3).length;
+ $('hudRoom').innerHTML=`<span>Aluno<b>${esc(G.nome||'—')}</b></span><span>Peças medidas<b>${done}/5</b></span><span>Pontos<b>${G.pts}</b></span><span>Sequência<b>${G.streak}</b></span><span>Maior sequência<b>${G.best}</b></span>`;
+ $('legend').innerHTML=PIECES.map((p,i)=>`<span><b>${i+1}. ${p.nome}</b> · ${SYS[p.sys].nome}</span>`).join('')}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showRoom(){['scRoom','scMeasure','scEnd'].forEach(x=>$(x).classList.toggle('hide',x!=='scRoom'));$('roomSvg').innerHTML=roomSVG();hudRoom();$('toast').textContent='';
+ if(G.escaped){showEnd();return}}
+function toast(t){$('toast').textContent=t}
+
+/* ======== medição ======== */
+function genValue(p){const s=SYS[p.sys],[nm,lo,hi]=p.dims[G.prog[cur]];let u,t=0;do{u=rnd(lo,hi);t++}while(t<300&&((u%s.FD===0&&Math.random()<.85)||(Q&&u===Q.p)));return u}
+function openPiece(i){cur=i;zoom=1;Q=null;newRead();['scRoom','scMeasure','scEnd'].forEach(x=>$(x).classList.toggle('hide',x!=='scMeasure'));window.scrollTo(0,0)}
+function newRead(){const p=PIECES[cur];Q={p:genValue(p),answered:false,hint:false,last:null,tries:0};render()}
+function render(){const p=PIECES[cur],s=SYS[p.sys],di=Math.min(G.prog[cur],2);
+ $('pSys').textContent=s.nome;$('pName').textContent=`Peça ${cur+1} · ${p.nome}`;
+ $('pieceDraw').innerHTML=`<svg viewBox="0 0 380 240" role="img" aria-label="Desenho da peça com as cotas A, B e C">${drawPiece(p.id,di,true)}</svg>`;
+ $('dimList').innerHTML=p.dims.map((d,i)=>`<li class="${i<G.prog[cur]?'done':i===di?'cur':''}"><b>${'ABC'[i]}</b>${d[0]}</li>`).join('');
+ $('hudM').innerHTML=`<span>Pontos<b>${G.pts}</b></span><span>Sequência<b>${G.streak}</b></span><span>Medida<b>${di+1}/3</b></span>`;
+ drawView();panel()}
+function drawView(){const v=$('view'),sl=v.scrollLeft,s=SYS[PIECES[cur].sys];v.innerHTML=scaleSVG(s,Q.p,{full:Q.answered,hint:Q.hint});
+ const svg=v.querySelector('svg'),w=(v.clientWidth||1000)*zoom;svg.style.width=w+'px';
+ if(zoom>1&&!Q.keep){const VD=(s.FD-1)*s.PPU,ZX=Math.min(380,W-s.ND*VD-150);v.scrollLeft=Math.max(0,ZX/W*w-v.clientWidth*.15)}else v.scrollLeft=sl}
+const howTo=s=>s.mm?`<details class="how"><summary>Como ler (passo a passo)</summary><ol><li>Na escala fixa, leia os milímetros inteiros até o zero do nônio (traço à esquerda do zero).</li><li>Ache o traço do nônio que coincide com um traço da escala fixa. Cada traço vale ${s.res}.</li><li>Some as duas leituras.</li></ol></details>`
+ :s.mil?`<details class="how"><summary>Como ler (passo a passo)</summary><ol><li>Leia a escala fixa até o zero do nônio: polegada inteira (número grande), décimos (números pequenos, cada um vale .100") e quantos tracinhos de .025" passaram depois do último número.</li><li>Ache o traço do nônio que coincide com um traço da escala fixa. Cada traço do nônio vale .001".</li><li>Some as duas leituras. Ex.: 1.700" + .021" = 1.721".</li></ol></details>`
+ :`<details class="how"><summary>Como ler (passo a passo)</summary><ol><li>Escala fixa: veja a última polegada inteira e conte as divisões de 1/16" até o zero do nônio.</li><li>Nônio: ache o traço que coincide com um traço da escala fixa. Cada traço vale 1/128".</li><li>Passe a escala fixa para 128 avos (multiplique as divisões por 8, porque 1/16 = 8/128) e some com o nônio.</li><li>Simplifique: divida em cima e embaixo por 2 enquanto der.</li></ol></details>`;
+function inputHTML(s){
+ if(s.mm)return `<span class="fin"><input class="n" id="am" inputmode="decimal" autocomplete="off" aria-label="Leitura em milímetros" placeholder="0,${'0'.repeat(s.dec)}"><span class="unit">mm</span></span>`;
+ if(s.mil)return `<span class="fin"><input class="n" id="am" inputmode="decimal" autocomplete="off" aria-label="Leitura em polegadas" placeholder=".000"><span class="unit">"</span></span>`;
+ return `<span class="fin"><input class="n w" id="aw" inputmode="numeric" autocomplete="off" aria-label="Polegadas inteiras"><span class="fstack"><input class="n f" id="an" inputmode="numeric" autocomplete="off" aria-label="Numerador"><i></i><input class="n f" id="ad" inputmode="numeric" autocomplete="off" aria-label="Denominador"></span><span class="unit">"</span></span>`}
+function readAns(s){
+ if(s.fr){const g=id=>{const x=($(id).value||'').trim();return x===''?null:x},w=g('aw'),n=g('an'),d=g('ad');if(w===null&&n===null)return null;
+  const Wv=w===null?0:parseInt(w,10),N=n===null?0:parseInt(n,10),D=n===null?1:parseInt(d===null?'':d,10);
+  if([Wv,N].some(x=>isNaN(x)||x<0)||isNaN(D)||D<=0||!/^\d*$/.test((w||'')+(n||'')+(d||'')))return{bad:true};
+  return{u:(Wv*D+N)*128/D,simp:N===0||(gcd(N,D)===1&&N<D),txt:(Wv?Wv+(N?' ':''):'')+(N?N+'/'+D:'')+'"'}}
+ const raw=($('am').value||'').trim().replace(',','.').replace(/"$/,'').replace(/\s*mm$/i,'');if(raw===''||!/^\d*\.?\d*$/.test(raw)||raw==='.')return raw===''?null:{bad:true};
+ const v=parseFloat(raw);if(s.mm)return{u:v*s.FD,simp:true,txt:(v.toFixed(s.dec)).replace('.',',')+' mm'};return{u:v*1000,simp:true,txt:inTxt(Math.round(v*1000))}}
+function panel(){const p=PIECES[cur],s=SYS[p.sys],di=Math.min(G.prog[cur],2),l=Q.last;let h='';
+ h+=`<span class="task">Medida ${'ABC'[di]} · ${p.dims[di][0]}</span><p style="margin:0 0 6px">O paquímetro está medindo a cota <b>${'ABC'[di]}</b> da peça. Qual é a leitura?</p>`;
+ if(!Q.answered){h+=`<div class="row">${inputHTML(s)}<button class="act" id="ok">Conferir</button><button class="act ghost" id="hint" ${Q.hint?'disabled':''}>Dica (−3)</button></div>`;
+  if(Q.hint)h+=`<p class="eq">Dica: a escala fixa marca <b>${fmt(s,Math.floor(Q.p/s.FD)*s.FD)}</b> (linha tracejada). Falta achar o traço do nônio que coincide.</p>`;
+  if(l&&l.warn)h+=`<div class="fb warn"><strong>Quase lá.</strong><br>${l.warn}</div>`}
+ else{const ok=l.exact,pieceDone=G.prog[cur]>=3;
+  h+=`<div class="fb ${ok?'ok':'no'}"><strong>${ok?'Certo!':l.pts?'Quase.':'Não foi dessa vez.'} +${l.pts}</strong><br>Você respondeu <b>${esc(l.txt)}</b>.${ok?'':` O correto era <b>${fmtHTML(s,Q.p)}</b>.`}<br><span class="eq">${explain(s,Q.p)}</span></div>
+  <div class="row"><button class="act" id="next">${ok?(pieceDone?'Ver o número do cadeado':'Próxima medida'):'Tentar outra leitura'}</button></div>`}
+ h+=howTo(s);$('panel').innerHTML=h;
+ const ok=$('ok');if(ok){ok.onclick=check;$('panel').querySelectorAll('input.n').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')ok.click()});const f=$('panel').querySelector('input.n');if(f)f.focus({preventScroll:true})}
+ if($('hint'))$('hint').onclick=()=>{Q.hint=true;Q.keep=true;drawView();Q.keep=false;panel()};
+ if($('next'))$('next').onclick=()=>{if(G.prog[cur]>=3)pieceDone();else newRead()}}
+function check(){const s=SYS[PIECES[cur].sys],a=readAns(s);
+ if(!a){const f=$('panel').querySelector('input.n');f&&f.focus();return}
+ if(a.bad){Q.last={warn:'Não entendi o número. Confira o que você digitou.'};panel();return}
+ const d=Math.abs(a.u-Q.p),exact=d<1e-6;
+ if(exact&&!a.simp){Q.last={warn:'O valor está certo, mas a fração não está simplificada. Divida em cima e embaixo por 2 enquanto der e confira de novo.'};panel();const n=$('an');n&&n.focus();return}
+ const near=!exact&&d<=1+1e-6;let pts=exact?10:near?3:0;if(Q.hint&&pts)pts=Math.max(0,pts-3);
+ Q.answered=true;Q.last={exact,txt:a.txt,pts};G.pts+=pts;G.reads++;
+ const first=Q.tries===0;Q.tries++;
+ if(exact){G.streak++;G.best=Math.max(G.best,G.streak);if(first)G.first++;G.log.push([cur,G.prog[cur],true]);G.prog[cur]++}
+ else{G.streak=0;G.err++;G.log.push([cur,G.prog[cur],false])}
+ save();Q.keep=true;render();Q.keep=false;const n=$('next');n&&n.focus()}
+function pieceDone(){const i=cur;modal(`<h2>Peça ${i+1} medida!</h2><p>Você mediu as 3 cotas da peça <b>${PIECES[i].nome}</b>. O ${i+1}º número do cadeado é:</p><div class="digit">${G.code[i]}</div><p class="eq">Ele já aparece no cadeado da porta.</p><div class="row" style="justify-content:center"><button class="act" data-act="room">Voltar à oficina</button></div>`)}
+
+/* ======== cadeado e final ======== */
+function tryDoor(){const done=G.prog.filter(x=>x>=3).length;
+ if(done<5){toast(`A porta está trancada. Faltam ${5-done} peça${5-done>1?'s':''} para descobrir todos os números.`);return}
+ modal(`<h2>Cadeado da porta</h2><p>Digite os 5 números na ordem das peças.</p><div class="pad">${[0,1,2,3,4].map(i=>`<input inputmode="numeric" maxlength="1" id="c${i}" aria-label="Número ${i+1}">`).join('')}</div><p id="padMsg" class="eq"></p><div class="row" style="justify-content:center"><button class="act" data-act="open">Abrir</button><button class="act ghost" data-act="close">Fechar</button></div>`)}
+function showEnd(){['scRoom','scMeasure','scEnd'].forEach(x=>$(x).classList.toggle('hide',x!=='scEnd'));
+ const secs=Math.round(((G.tEnd||Date.now())-G.t0)/1000),tm=`${Math.floor(secs/60)} min ${secs%60} s`,ac=G.reads?Math.round(15/G.reads*100):0;
+ const rows=PIECES.map((p,i)=>{const e=G.log.filter(x=>x[0]===i&&!x[2]).length;return `<tr><td>${i+1}. ${p.nome}</td><td>${SYS[p.sys].nome}</td><td class="num">${e}</td></tr>`}).join('');
+ $('endPanel').innerHTML=`<h1>Você saiu da oficina!</h1><p class="sub">Parabéns, <b>${esc(G.nome)}</b>. Você mediu as 5 peças e abriu o cadeado.</p>
+  <div class="stats"><span>Pontos<b>${G.pts}</b></span><span>Leituras feitas<b>${G.reads}</b></span><span>Aproveitamento<b>${ac}%</b></span><span>Maior sequência<b>${G.best}</b></span><span>Tempo<b>${tm}</b></span></div>
+  <table class="res"><thead><tr><th>Peça</th><th>Sistema de medição</th><th style="text-align:right">Erros</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="row"><button class="act" id="copy">Copiar resultado</button><button class="act ghost" id="again">Jogar de novo</button><span id="copied" class="copied"></span></div>`;
+ $('copy').onclick=()=>{const t=`Sala de Fuga da Oficina — ${G.nome}: ${G.pts} pontos — ${G.reads} leituras, ${G.err} erros (${ac}% de aproveitamento) — maior sequência ${G.best} — ${tm} — ${new Date().toLocaleDateString('pt-BR')}`;
+  (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()}).finally(()=>{$('copied').textContent='Copiado!';setTimeout(()=>$('copied').textContent='',1800)})};
+ $('again').onclick=()=>modal(`<h2>Jogar de novo?</h2><p>Seu progresso volta para o início e o cadeado ganha números novos.</p><div class="row" style="justify-content:center"><button class="act" data-act="reset">Sim, recomeçar</button><button class="act ghost" data-act="close">Cancelar</button></div>`)}
+
+function modal(h){$('mcard').innerHTML=h;$('modal').classList.remove('hide');const f=$('mcard').querySelector('input,button');f&&f.focus()}
+function closeModal(){$('modal').classList.add('hide')}
+function nameGate(){modal(`<h2>Quem vai entrar na oficina?</h2><p class="eq">Digite seu nome para começar.</p><input type="text" id="nm" autocomplete="name" placeholder="Seu nome"><button class="act" data-act="name" style="width:100%">Entrar</button>`);$('nm').onkeydown=e=>{if(e.key==='Enter')$('mcard').querySelector('[data-act=name]').click()}}
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
+ if(a==='close')closeModal();
+ else if(a==='room'){closeModal();showRoom()}
+ else if(a==='name'){const v=$('nm').value.trim();if(!v){$('nm').focus();return}G.nome=v;G.t0=Date.now();save();closeModal();showRoom()}
+ else if(a==='open'){const c=[0,1,2,3,4].map(i=>$('c'+i).value).join('');if(c===G.code.join('')){G.escaped=true;G.tEnd=Date.now();save();closeModal();showEnd()}else $('padMsg').textContent='Código errado. Confira os números na ordem das peças.'}
+ else if(a==='reset'){G=fresh();save();closeModal();nameGate();showRoom()}});
+document.addEventListener('input',e=>{const m=/^c([0-3])$/.exec(e.target.id);if(m&&e.target.value)$('c'+(+m[1]+1)).focus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nm')===null)closeModal()});
+function roomAct(el){if(!el)return;if(el.id==='door'){tryDoor();return}const i=+el.dataset.i;
+ if(el.classList.contains('locked')){const nx=G.prog.findIndex(x=>x<3);toast(`Essa peça ainda está bloqueada. Meça primeiro a peça ${nx+1}: ${PIECES[nx].nome}.`);return}
+ if(el.classList.contains('done')){toast(`A peça ${i+1} já foi medida. O número dela é ${G.code[i]}.`);return}
+ openPiece(i)}
+$('roomSvg').addEventListener('click',e=>roomAct(e.target.closest('.piece,#door')));
+$('roomSvg').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();roomAct(e.target.closest('.piece,#door'))}});
+$('back').onclick=showRoom;
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{zoom=+b.dataset.z;document.querySelectorAll('[data-z]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawView()});
+const ro=new ResizeObserver(()=>{if(Q&&!$('scMeasure').classList.contains('hide')){Q.keep=true;drawView();Q.keep=false}});ro.observe($('view'));
+showRoom();if(!G.nome)nameGate();
+}
+</script>
+</body>
+</html>
