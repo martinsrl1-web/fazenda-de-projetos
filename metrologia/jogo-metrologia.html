@@ -125,14 +125,14 @@ const PHASES=[
   res:()=>{const s=rd('fp-oficina-3d-f2-v1');return s&&s.escaped?{stars:st3(30/Math.max((s.reads||0)+(s.decs||0),30)),pts:s.pts}:null}},
  {n:6,t:'Polegada milesimal',g:'Linha de Produção',d:'Ajuste o paquímetro na medida de cada ordem de produção.',chips:['Polegada Milesimal (.001")'],url:'jogo-f6-milesimal.html',
   res:()=>{const s=rd('fp-jogo-f6-v1');return s&&s.done?{stars:st3(12/(12+(s.err||0))),pts:s.pts}:null}},
- {n:7,t:'Polegada fracionária',g:'Desafio Final',d:'Destrave a máquina com leituras certas e simplificadas.',chips:['Polegada Fracionária (1/128")'],url:null}
+ {n:7,t:'Polegada fracionária',g:'Desafio Final',d:'Destrave a máquina com leituras certas e simplificadas.',chips:['Polegada Fracionária (1/128")'],url:'jogo-f7-fracionaria.html',
+  res:()=>{const s=rd('fp-jogo-f7-v1');return s&&s.done?{stars:st3(12/(12+(s.err||0)+(s.meio||0)/2)),pts:s.pts}:null}}
 ];
 function render(){let nome='';try{nome=localStorage.getItem(NK)||''}catch(e){}const av=null;let open=true,done=0,stars=0,pts=0;
  const items=PHASES.map(p=>{const r=p.res?p.res():null;let cls,side;
   if(!p.url){cls='soon';side=`<span class="tag">Em construção</span>`}
   else if(r){cls='done';done++;stars+=r.stars;pts+=r.pts||0;side=`<div class="stars" aria-label="${r.stars} de 3 estrelas">${[1,2,3].map(i=>`<span class="${i<=r.stars?'':'off'}">★</span>`).join('')}</div><a class="btn ghost" href="${p.url}">Jogar de novo</a>`}
-  else if(open){cls='open';open=false;side=`<a class="btn" href="${p.url}">Jogar ▸</a>`}
-  else{cls='lock';side=`<span class="tag">🔒︎ Termine a fase anterior</span>`}
+  else{cls='open';side=`<a class="btn" href="${p.url}">Jogar ▸</a>`}
   return `<li class="st ${cls}"><div class="badge">${cls==='done'?'✓':p.n}</div><div class="card"><div><div class="kick">Fase ${p.n} · ${p.g}</div><h2>${p.t}</h2><p>${p.d}</p><div class="chips">${p.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div></div><div class="side">${side}</div></div></li>`});
  $('trail').innerHTML=items.join('');
  $('who').innerHTML=`<span>Aluno: <b>${esc(nome||'—')}</b></span><span class="btns"><button id="swap">${nome?'Trocar de aluno':'Entrar'}</button></span>`;
