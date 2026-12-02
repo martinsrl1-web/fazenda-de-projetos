@@ -94,9 +94,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .codes .cr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-top:1px solid #ffffff22}
 .codes .cr span{font:600 14px Barlow,Arial,sans-serif}.codes .cr small{display:block;opacity:.7;font-size:12px}
 .codes .cr b{font:900 22px/1 'Big Shoulders Display',Arial,sans-serif;color:#F2A93B;letter-spacing:.04em;user-select:all}
+.codes{text-align:center}.codes .cbig{font:900 clamp(44px,9vw,72px)/1 'Big Shoulders Display',Arial,sans-serif;color:#F2A93B;letter-spacing:.06em;margin:4px 0 8px;user-select:all}.codes .btn{margin-top:10px}
 .codes .cn{font:500 13px/1.3 Barlow,Arial,sans-serif;opacity:.85;margin-top:6px}
 </style>
-<script src="jogo-placar.js?v=3" data-fase="0"></script>
+<script src="jogo-placar.js?v=4" data-fase="0"></script>
 </head>
 <body>
 <header class="fp-top">
@@ -139,15 +140,15 @@ const PHASES=[
 function render(){let nome='';try{nome=localStorage.getItem(NK)||''}catch(e){}const av=null;let open=true,done=0,stars=0,pts=0;
  const items=PHASES.map(p=>{const r=p.res?p.res():null;let cls,side;
   if(!p.url){cls='soon';side=`<span class="tag">Em construção</span>`}
-  else if(r){cls='done';done++;stars+=r.stars;pts+=r.pts||0;side=`<div class="stars" aria-label="${r.stars} de 3 estrelas">${[1,2,3].map(i=>`<span class="${i<=r.stars?'':'off'}">★</span>`).join('')}</div><a class="btn ghost" href="${p.url}?v=20261202d">Jogar de novo</a>`}
-  else if(open||(window.FPPlacar&&FPPlacar.liberado)){cls='open';open=false;side=`<a class="btn" href="${p.url}?v=20261202d">Jogar ▸</a>`}
+  else if(r){cls='done';done++;stars+=r.stars;pts+=r.pts||0;side=`<div class="stars" aria-label="${r.stars} de 3 estrelas">${[1,2,3].map(i=>`<span class="${i<=r.stars?'':'off'}">★</span>`).join('')}</div><a class="btn ghost" href="${p.url}?v=20261202e">Jogar de novo</a>`}
+  else if(open||(window.FPPlacar&&FPPlacar.liberado)){cls='open';open=false;side=`<a class="btn" href="${p.url}?v=20261202e">Jogar ▸</a>`}
   else{cls='lock';side=`<span class="tag">🔒︎ Termine a fase anterior</span>`}
   return `<li class="st ${cls}"><div class="badge">${cls==='done'?'✓':p.n}</div><div class="card"><div><div class="kick">Fase ${p.n} · ${p.g}</div><h2>${p.t}</h2><p>${p.d}</p><div class="chips">${p.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div></div><div class="side">${side}</div></div></li>`});
  $('trail').innerHTML=items.join('');
  $('who').innerHTML=`<span>Aluno: <b>${esc(nome||'—')}</b></span><span class="btns"><button id="swap">${nome?'Trocar de aluno':'Entrar'}</button></span>`;
  $('swap').onclick=nome?swap:nameGate;
- $('codes').innerHTML='';if(nome&&window.FPPlacar&&FPPlacar.codigos){const L=FPPlacar.codigos();
-  $('codes').innerHTML=`<div class="codes"><div class="ck">⚔️ Seus códigos de desafio</div>${L.length?L.map(c=>`<div class="cr"><span>${c.fase==='T'?'🏁 Jogo todo':'Fase '+c.fase}<small>${c.txt}</small></span><b>${c.cod}</b></div>`).join('')+'<div class="cn">Passe o código ao colega. Ele toca em “⚔️ Aceitar desafio” e digita.</div>':'<div class="cn">Termine uma fase para ganhar o seu código e desafiar um colega.</div>'}</div>`}
+ $('codes').innerHTML='';if(nome&&window.FPPlacar&&FPPlacar.meuCodigo){const c=FPPlacar.meuCodigo();
+  $('codes').innerHTML=`<div class="codes"><div class="ck">⚔️ Seu código de desafio</div><div class="cbig">${c}</div><div class="cn">Para duelar: os dois tocam em <b>“⚔️ Desafiar colega”</b>, digitam o código um do outro e escolhem a mesma fase (ou o jogo todo). Quem terminar em menos tempo vence.</div><button class="btn" id="desaf">⚔️ Desafiar colega</button></div>`;$('desaf').onclick=FPPlacar.desafiar}
  $('sum').innerHTML=`<span>Fases <b>${done}/7</b></span><span>Estrelas <b>${stars}/21</b></span><span>Pontos <b>${pts}</b></span>`;
  if(window.FPPlacar){const P=window.FPPlacar,m=()=>{const mo=P.modo(),pe=P.pendentes();$('sum').innerHTML+=`<span>Modo <b>${mo==='competicao'?'🏆 Competição':'Prática'}</b></span>`+(P.configurado?(pe?`<span>Enviando <b>${pe}</b> resultado(s)…</span>`:''):'')};P.buscaModo().then(()=>{if(!$('sum').textContent.includes('Modo'))m()})}
  const all=done===7;$('cert').innerHTML=all?`<div class="kick">Certificado</div><div class="big">Metrologista da Oficina</div><p>${esc(nome)} concluiu as 7 fases do Jogo de Metrologia com ${stars} estrelas e ${pts} pontos.</p>`
@@ -157,7 +158,7 @@ function nameGate(){modal(`<h2>Quem vai jogar?</h2><input id="nm" autocomplete="
  const go=()=>{const v=$('nm').value.trim();if(!v){$('nm').focus();return}try{localStorage.setItem(NK,v)}catch(e){}$('modal').classList.add('hide');render()};$('go').onclick=go;$('nm').onkeydown=e=>{if(e.key==='Enter')go()}}
 function swap(){modal(`<h2>Trocar de aluno?</h2><p>Isso apaga o progresso de todas as fases neste aparelho, para outro aluno começar do zero.</p><div class="row"><button class="btn" id="yes">Sim, trocar</button><button class="btn ghost" id="no">Cancelar</button></div>`);
  $('no').onclick=()=>$('modal').classList.add('hide');
- $('yes').onclick=()=>{try{[NK,'fp-jogo-f1-v1','fp-jogo-f2-v1','fp-jogo-f3-v1','fp-jogo-f4-v2','fp-jogo-f5-v3','fp-jogo-f6-sala-v1','fp-jogo-f7-v3','fp-placar-enviados'].forEach(k=>localStorage.removeItem(k))}catch(e){}$('modal').classList.add('hide');render();nameGate()}}
+ $('yes').onclick=()=>{try{[NK,'fp-jogo-f1-v1','fp-jogo-f2-v1','fp-jogo-f3-v1','fp-jogo-f4-v2','fp-jogo-f5-v3','fp-jogo-f6-sala-v1','fp-jogo-f7-v3','fp-placar-enviados','fp-jogo-codigo','fp-desafio','fp-desafio-total'].forEach(k=>localStorage.removeItem(k))}catch(e){}$('modal').classList.add('hide');render();nameGate()}}
 render();let has=false;try{has=!!localStorage.getItem(NK)}catch(e){}if(!has)nameGate();
 }
 </script>
