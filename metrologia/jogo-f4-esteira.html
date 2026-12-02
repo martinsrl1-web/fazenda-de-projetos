@@ -85,12 +85,16 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .top{margin-bottom:10px}.ticket{padding:8px 14px}.ghud{margin-bottom:10px}
 .ticket .t{font-size:clamp(24px,3vw,34px)}.ticket .t b{color:#A85400;font-size:1.25em}
 .ticket .s.ok{color:#17703F;font-weight:700}.ticket .s.no{color:#B3261E;font-weight:700}
-.esteira{position:relative;height:clamp(320px,50vh,440px);border-radius:12px;overflow:hidden;background:#14304D;touch-action:manipulation}
-.cinta{position:absolute;left:0;right:0;bottom:22px;height:78%;background:repeating-linear-gradient(90deg,#3A4550 0 3px,#4A5662 3px 46px);border-block:6px solid #222A33;box-shadow:inset 0 10px 18px #0007}
+.esteira{position:relative;height:clamp(420px,62vh,560px);border-radius:12px;overflow:hidden;background:#14304D;touch-action:manipulation}
+.zt,.zb{position:absolute;left:0;right:0;height:17%;display:flex;align-items:center;justify-content:center;gap:10px;font:800 clamp(18px,2.2vw,24px)/1 'Big Shoulders Display',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;z-index:0}
+.zt{top:0;background:linear-gradient(#17703F,#17703F99)}.zb{bottom:0;background:linear-gradient(#B3261E99,#B3261E)}
+.zt.hot{background:#22A55B}.zb.hot{background:#E0443A}
+.cinta{position:absolute;left:0;right:0;bottom:calc(17% + 18px);height:calc(66% - 18px);background:repeating-linear-gradient(90deg,#3A4550 0 3px,#4A5662 3px 46px);border-block:6px solid #222A33;box-shadow:inset 0 10px 18px #0007}
 .cinta.anda{animation:cinta 1.6s linear infinite}@keyframes cinta{to{background-position:-46px 0}}
-.rolos{position:absolute;left:0;right:0;bottom:0;height:22px;background:radial-gradient(circle at 50% 40%,#9AA6B2 0 7px,#3A4550 8px 11px,transparent 12px) 0 0/46px 22px repeat-x}
-.carta{position:absolute;bottom:34px;width:clamp(340px,46vw,540px);background:#fff;border-radius:12px;box-shadow:0 10px 18px -6px #000c;padding:8px 8px 4px;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .15s}
-.carta:active{transform:scale(.98)}
+.rolos{position:absolute;left:0;right:0;bottom:17%;height:22px;background:radial-gradient(circle at 50% 40%,#9AA6B2 0 7px,#3A4550 8px 11px,transparent 12px) 0 0/46px 22px repeat-x}
+.carta{position:absolute;top:50%;margin-top:-4px;transform:translateY(-50%);touch-action:none;z-index:2;width:clamp(340px,46vw,540px);background:#fff;border-radius:12px;box-shadow:0 10px 18px -6px #000c;padding:8px 8px 4px;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .15s}
+.carta.arr{transition:none;box-shadow:0 18px 30px -8px #000e}
+.carta.voa{transition:top .35s ease-in,opacity .35s}
 .carta .cab{display:flex;align-items:center;gap:8px;font:700 15px/1.1 Barlow,sans-serif;color:#14202B}
 .carta .cab{font-size:17px}.carta .cab img{height:42px;width:auto;max-width:42%;object-fit:contain;filter:drop-shadow(0 3px 3px #0006)}
 .carta svg{display:block;width:100%;height:auto;margin-top:4px}
@@ -119,7 +123,7 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
   <div class="game">
     <div class="ghud" id="ghud"></div>
     <div class="top"><div class="ticket" id="ticket"></div><div class="prog"><span>Rodadas</span><div class="row2" id="prog"></div></div></div>
-    <div class="esteira" id="est"><div class="cinta" id="cinta"></div><div class="rolos"></div></div>
+    <div class="esteira" id="est"><div class="zt" id="zt">▲ Arraste para cima: medida certa</div><div class="cinta" id="cinta"></div><div class="rolos"></div><div class="zb" id="zb">▼ Arraste para baixo: medida errada</div></div>
     <div class="ctl2"><button id="bP">⏸ Pausar</button><button id="bV">🐢 Mais devagar</button></div>
   </div>
   <section class="panel" id="panel" aria-live="polite"></section>
@@ -166,43 +170,50 @@ function hud(){const sq=Math.min(G.streak,5);
  $('ghud').innerHTML=`<div class="who">Aluno: <b>${esc(G.nome||'—')}</b></div><div>Rodada <b>${Math.min(G.r+1,NR)}/${NR}</b></div><div>Pontos: <b>${G.pts}</b></div><div class="opt">Sequência: <span class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<sq?'on':''}"></i>`).join('')}</span></div>`;
  $('prog').innerHTML=[...Array(NR)].map((_,i)=>`<i class="${i<G.r?((G.hist[i]&&G.hist[i].err)?'no':'ok'):i===G.r?'cur':''}"></i>`).join('')}
 function ticket(){if(!R)return;const sep=R.itens.filter(x=>x.st==='ok').length;
- $('ticket').innerHTML=`<div class="n">Esteira de produção · rodada ${G.r+1} de ${NR} · ${R.S.nome}</div><div class="t">Separe as peças de <b>${mmTxt(R.S,R.t)}</b></div>`+(MSG?`<div class="s ${MSG[0]}">${MSG[1]}</div>`:`<div class="s">Toque só nas peças em que o paquímetro marca ${mmTxt(R.S,R.t)}. Separadas: ${sep} de ${NCERTA}.</div>`)}
+ $('ticket').innerHTML=`<div class="n">Esteira de produção · rodada ${G.r+1} de ${NR} · ${R.S.nome}</div><div class="t">Separe as peças de <b>${mmTxt(R.S,R.t)}</b></div>`+(MSG?`<div class="s ${MSG[0]}">${MSG[1]}</div>`:`<div class="s">Arraste para cima as peças de ${mmTxt(R.S,R.t)} e para baixo as outras. Peças certas: ${R.itens.filter(x=>x.st==='ok').length} de ${NPEC}.</div>`)}
 function largura(){return est.clientWidth}
 function iniciar(){R=rodada(G.r);MSG=null;est.querySelectorAll('.carta,.fim').forEach(e=>e.remove());const W=largura();
  R.itens.forEach((it,k)=>{const d=document.createElement('div');d.className='carta';d.innerHTML=`<div class="cab"><img src="${PECAS[it.p][0]}" alt=""><span>${PECAS[it.p][1]}</span></div>${mini(R.S,it.u)}`;
-  d.onpointerdown=e=>{e.preventDefault();tocar(it,d)};est.appendChild(d);it.el=d});
+  arrasto(it,d);est.appendChild(d);it.el=d});
  const cw=R.itens[0].el.offsetWidth,gap=cw*.22;R.itens.forEach((it,k)=>{it.x=W*.42+k*(cw+gap);it.el.style.left=it.x+'px'});
  hud();ticket();$('panel').innerHTML='';run=true;pausa=false;$('bP').textContent='⏸ Pausar';$('cinta').classList.add('anda');last=performance.now();requestAnimationFrame(passo)}
 function passo(t){if(!run)return;const dt=Math.min(.05,(t-last)/1000);last=t;
- if(!pausa&&hold<=0){const v=(lento?34:52)*Math.max(.7,largura()/1100);R.itens.forEach(it=>{it.x-=v*dt;it.el.style.left=it.x+'px';
-   if(!it.st&&it.x+it.el.offsetWidth<0){it.st=it.u===R.t?'perdeu':'passou';if(it.st==='perdeu'){G.err++;G.perdidas++;G.streak=0;MSG=['no',`✗ Deixou passar uma peça de ${mmTxt(R.S,R.t)}!`];save();hud();ticket()}}})}
+ if(!pausa&&hold<=0){const v=(lento?55:85)*Math.max(.7,largura()/1100);R.itens.forEach(it=>{it.x-=v*dt;it.el.style.left=it.x+'px';
+   if(!it.st&&it.x+it.el.offsetWidth<0){it.st='perdeu';G.err++;G.perdidas++;G.streak=0;MSG=['no',`✗ Uma peça passou sem ser arrastada! (${mmTxt(R.S,it.u)})`];save();hud();ticket()}})}
  else hold-=dt;
- if(R.itens.every(it=>it.st)&&R.itens.every(it=>it.x+it.el.offsetWidth<0||it.st==='ok'||it.st==='no')){fimRodada();return}
+ if(R.itens.every(it=>it.st)){setTimeout(fimRodada,500);run=false;return}
  if(R.itens.every(it=>it.x+it.el.offsetWidth<0)){fimRodada();return}
  requestAnimationFrame(passo)}
 function selo(d,cls,html){const s=document.createElement('div');s.className='selo '+cls;s.innerHTML=html;d.appendChild(s)}
-function tocar(it,d){if(!run||pausa||it.st)return;
- if(it.u===R.t){it.st='ok';G.pts+=10;G.acertos++;G.streak++;G.best=Math.max(G.best,G.streak);selo(d,'ok','<i>✓</i> CERTO!');MSG=['ok',`✓ Certo! Essa peça está em ${mmTxt(R.S,R.t)}. +10`]}
- else{it.st='no';G.err++;G.streak=0;selo(d,'no',`<i>✗</i> ERRADO`);MSG=['no',`✗ Essa peça está em ${mmTxt(R.S,it.u)}, não em ${mmTxt(R.S,R.t)}.`]}
- hold=.7;save();hud();ticket()}
+function arrasto(it,d){let y0=0,dy=0,on=false;const lim=()=>Math.max(50,est.clientHeight*.14);
+ d.onpointerdown=e=>{if(!run||pausa||it.st)return;e.preventDefault();on=true;y0=e.clientY;dy=0;d.setPointerCapture(e.pointerId);d.classList.add('arr');hold=99};
+ d.onpointermove=e=>{if(!on)return;dy=e.clientY-y0;d.style.transform=`translateY(calc(-50% + ${dy}px)) rotate(${dy/40}deg)`;$('zt').classList.toggle('hot',dy<-lim());$('zb').classList.toggle('hot',dy>lim())};
+ const solta=()=>{if(!on)return;on=false;d.classList.remove('arr');$('zt').classList.remove('hot');$('zb').classList.remove('hot');hold=0;
+  if(dy<-lim())classificar(it,d,'up');else if(dy>lim())classificar(it,d,'down');else d.style.transform=''};
+ d.onpointerup=solta;d.onpointercancel=solta}
+function classificar(it,d,dir){if(!run||it.st)return;const certa=it.u===R.t,ok=(dir==='up')===certa;it.dir=dir;
+ if(ok){it.st='ok';G.pts+=10;G.acertos++;G.streak++;G.best=Math.max(G.best,G.streak);selo(d,'ok','<i>✓</i> CERTO!');MSG=['ok',certa?`✓ Certo! Essa peça está em ${mmTxt(R.S,R.t)}: vai para cima. +10`:`✓ Certo! Essa peça está em ${mmTxt(R.S,it.u)}, não é a medida pedida: vai para baixo. +10`]}
+ else{it.st='no';G.err++;G.streak=0;selo(d,'no','<i>✗</i> ERRADO');MSG=['no',certa?`✗ Essa peça ERA de ${mmTxt(R.S,R.t)}: devia ir para cima.`:`✗ Essa peça está em ${mmTxt(R.S,it.u)}, não em ${mmTxt(R.S,R.t)}: devia ir para baixo.`]}
+ d.style.transform='';d.classList.add('voa');d.style.top=dir==='up'?'-40%':'140%';d.style.opacity='.0';
+ setTimeout(()=>{d.style.visibility='hidden'},420);hold=.45;save();hud();ticket()}
 function fimRodada(){run=false;$('cinta').classList.remove('anda');
- const certas=R.itens.filter(x=>x.u===R.t),ok=certas.filter(x=>x.st==='ok').length,erradas=R.itens.filter(x=>x.st==='no').length;
- G.hist.push({t:R.t,ok,err:erradas+(NCERTA-ok)});G.r++;if(G.r>=NR){G.done=true;G.tEnd=Date.now()}save();hud();
- const li=R.itens.map(x=>`<li><b>${PECAS[x.p][1]} · ${mmTxt(R.S,x.u)}</b> ${x.u===R.t?(x.st==='ok'?'<span class="m ok">✓ separada</span>':'<span class="m no">✗ passou sem separar</span>'):(x.st==='no'?'<span class="m no">✗ separada por engano</span>':'<span class="m ne">não era dessa medida</span>')}</li>`).join('');
- $('panel').innerHTML=`<div class="fb ${ok===NCERTA&&!erradas?'ok':'no'}"><strong>${ok===NCERTA&&!erradas?'Rodada perfeita!':'Fim da rodada'}</strong><br>Você separou <b>${ok} de ${NCERTA}</b> peças de ${mmTxt(R.S,R.t)}${erradas?` e separou <b>${erradas}</b> por engano`:''}.<ul class="resumo">${li}</ul></div>`;
+ const ok=R.itens.filter(x=>x.st==='ok').length,erradas=NPEC-ok;
+ G.hist.push({t:R.t,ok,err:erradas});G.r++;if(G.r>=NR){G.done=true;G.tEnd=Date.now()}save();hud();
+ const li=R.itens.map(x=>{const c=x.u===R.t;return `<li><b>${PECAS[x.p][1]} · ${mmTxt(R.S,x.u)}</b> <span class="m ne">${c?'medida certa ▲':'medida errada ▼'}</span> ${x.st==='ok'?'<span class="m ok">✓ você acertou</span>':x.st==='no'?`<span class="m no">✗ você arrastou para ${x.dir==='up'?'cima':'baixo'}</span>`:'<span class="m no">✗ passou sem arrastar</span>'}</li>`}).join('');
+ $('panel').innerHTML=`<div class="fb ${!erradas?'ok':'no'}"><strong>${!erradas?'Rodada perfeita!':'Fim da rodada'}</strong><br>Você acertou <b>${ok} de ${NPEC}</b> peças nesta rodada (medida pedida: ${mmTxt(R.S,R.t)}).<ul class="resumo">${li}</ul></div>`;
  const f=document.createElement('div');f.className='fim';f.innerHTML=`<div>${G.done?'Todas as rodadas terminaram.':`Rodada ${G.r} terminada.`}<div class="row" style="justify-content:center;margin-top:10px"><button class="act" id="nx">${G.done?'Ver o resultado':'Próxima rodada ▸'}</button></div></div>`;est.appendChild(f);
  $('nx').onclick=()=>{if(G.done)fim();else iniciar()}}
 $('bP').onclick=()=>{if(!run)return;pausa=!pausa;$('bP').textContent=pausa?'▶ Continuar':'⏸ Pausar';$('bP').classList.toggle('on',pausa);$('cinta').classList.toggle('anda',!pausa)};
 $('bV').onclick=()=>{lento=!lento;$('bV').classList.toggle('on',lento);$('bV').textContent=lento?'🐢 Devagar (ligado)':'🐢 Mais devagar'};
-function estrelas(){const tot=NR*NCERTA,ac=tot/(tot+G.err);return ac>=.9?3:ac>=.7?2:1}
+function estrelas(){const ac=G.acertos/(NR*NPEC);return ac>=.9?3:ac>=.7?2:1}
 function fim(){const st=estrelas(),secs=Math.round(((G.tEnd||Date.now())-G.t0)/1000);
  modal(`<span class="task">Fase 4 concluída</span><h2>Esteira organizada!</h2><div class="stars">${[1,2,3].map(i=>`<span class="${i<=st?'':'off'}">★</span>`).join('')}</div>
- <div class="stats"><span>Pontos<b>${G.pts}</b></span><span>Peças separadas<b>${G.acertos} de ${NR*NCERTA}</b></span><span>Erros<b>${G.err}</b></span><span>Tempo<b>${Math.floor(secs/60)} min ${secs%60} s</b></span></div>
+ <div class="stats"><span>Pontos<b>${G.pts}</b></span><span>Peças certas<b>${G.acertos} de ${NR*NPEC}</b></span><span>Erros<b>${G.err}</b></span><span>Tempo<b>${Math.floor(secs/60)} min ${secs%60} s</b></span></div>
  <div class="row" style="justify-content:center"><button class="act" onclick="location.href='jogo-metrologia.html'">Voltar ao mapa ▸</button><button class="act ghost" data-act="again">Jogar de novo</button></div>`)}
 function modal(h){$('mcard').innerHTML=h;$('modal').classList.remove('hide');const f=$('mcard').querySelector('input,button');f&&f.focus()}
 function closeModal(){$('modal').classList.add('hide')}
 function nameGate(){modal(`<h2>Quem vai entrar na oficina?</h2><p class="eq">Digite seu nome para começar.</p><input type="text" id="nm" autocomplete="name" placeholder="Seu nome"><button class="act" data-act="name" style="width:100%">Entrar</button>`);$('nm').onkeydown=e=>{if(e.key==='Enter')$('mcard').querySelector('[data-act=name]').click()}}
-function intro(){modal(`<span class="task">Fase 4</span><h2>Esteira de Produção</h2><p style="text-align:left">As peças passam na esteira, cada uma com o paquímetro em <b>milímetro</b> mostrando a leitura.</p><ul style="text-align:left"><li>No alto aparece a medida pedida, por exemplo <b>42,5 mm</b>.</li><li>Toque <b>só</b> nas peças em que o paquímetro marca essa medida, antes que elas saiam da esteira.</li><li>Cuidado: passam peças com medidas parecidas. São <b>3 rodadas</b>: Nônio de 10 divisões (0,1 mm), de 20 divisões (0,05 mm) e de 50 divisões (0,02 mm). Em cada uma há 3 peças certas.</li></ul><p style="text-align:left">Se precisar, use <b>Pausar</b> ou <b>Mais devagar</b>.</p><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
+function intro(){modal(`<span class="task">Fase 4</span><h2>Esteira de Produção</h2><p style="text-align:left">As peças passam na esteira, cada uma com o paquímetro em <b>milímetro</b> mostrando a leitura.</p><ul style="text-align:left"><li>No alto aparece a medida pedida, por exemplo <b>42,5 mm</b>.</li><li>Leia o paquímetro de cada peça e <b>arraste para cima</b> se for a medida pedida, ou <b>para baixo</b> se for outra medida, antes que a peça saia da esteira.</li><li>Cuidado: passam peças com medidas parecidas. São <b>3 rodadas</b>: Nônio de 10 divisões (0,1 mm), de 20 divisões (0,05 mm) e de 50 divisões (0,02 mm). Em cada uma passam 8 peças, e 3 têm a medida pedida.</li></ul><p style="text-align:left">Se precisar, use <b>Pausar</b> ou <b>Mais devagar</b>.</p><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
  if(a==='name'){const v=$('nm').value.trim();if(!v){$('nm').focus();return}G.nome=v;G.t0=Date.now();save();closeModal();hud();intro()}
  else if(a==='start'){closeModal();G.t0=Date.now();save();iniciar()}
