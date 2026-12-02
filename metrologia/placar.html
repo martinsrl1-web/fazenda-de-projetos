@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Placar · Jogo de Metrologia</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Big+Shoulders+Display:wght@700;800&display=swap">
+<style>
+/* VOICE: mapa de jogo, animado e claro, padrão Fazenda de Projetos
+   IDEA: a trilha da oficina: sete estações de trabalho que o aluno destrava uma a uma
+   PICTURE: a própria trilha, com os marcos numerados ligados por uma linha de régua
+   COLOUR and TYPE: tokens do site (azul de palco, laranja, verde de acerto), Big Shoulders Display + Barlow
+   LAYOUT: título e aluno, trilha das 7 fases, certificado no fim */
+:root{--bg:#E4EAEF;--panel:#F5F8FA;--ink:#14202B;--muted:#4F5F6C;--line:#B8C4CE;--accent:#A85400;--accent-ink:#fff;--ok:#17703F}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1926;--panel:#132638;--ink:#E8EEF3;--muted:#98AAB9;--line:#2A4258;--accent:#F2A93B;--accent-ink:#1a1204;--ok:#5FD08F}}
+:root[data-theme="dark"]{--bg:#0D1926;--panel:#132638;--ink:#E8EEF3;--muted:#98AAB9;--line:#2A4258;--accent:#F2A93B;--accent-ink:#1a1204;--ok:#5FD08F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Barlow,'Arial Narrow',Arial,sans-serif;overflow-x:clip}
+h1{font:800 clamp(34px,6vw,54px)/.95 'Big Shoulders Display','Arial Narrow',Impact,sans-serif;margin:0}
+h2{font:800 clamp(22px,3vw,28px)/1.05 'Big Shoulders Display','Arial Narrow',sans-serif;margin:0}
+.hide{display:none!important}
+.fp-in{max-width:1100px;margin-inline:auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px 20px;flex-wrap:wrap}
+.fp-brand{font:800 27px/1 'Big Shoulders Display','Arial Narrow',Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;color:var(--ink)}
+.fp-brand b{color:var(--accent);font-weight:800}
+.fp-onde{font:600 13.5px/1.2 Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fp-rule{height:24px;border-block:1px solid var(--line);background-image:linear-gradient(90deg,var(--ink) 0 2px,transparent 2px),linear-gradient(90deg,var(--muted) 0 1px,transparent 1px),linear-gradient(90deg,var(--muted) 0 1px,transparent 1px);background-size:80px 100%,40px 62%,8px 36%;background-repeat:repeat-x;background-position:16px 0}
+.hero{background:#1D3B5C;color:#fff;border-bottom:4px solid #F2A93B}
+.hero .in{max-width:1100px;margin:0 auto;padding:22px 16px 20px;display:flex;flex-wrap:wrap;gap:14px 30px;align-items:end;justify-content:space-between}
+.hero p{margin:6px 0 0;color:#BFD3E6;max-width:60ch}
+.who{display:flex;align-items:center;gap:12px;background:#14304D;border:3px solid #F2A93B;border-radius:999px;padding:6px 8px 6px 16px;font:700 20px/1 'Big Shoulders Display',sans-serif}
+.who b{color:#F2A93B}
+.who button{font:700 14px/1 Barlow,sans-serif;background:transparent;color:#BFD3E6;border:1px solid #4E6E8E;border-radius:999px;padding:8px 12px;cursor:pointer;min-height:36px}
+.sum{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font:700 18px/1 'Big Shoulders Display',sans-serif;color:#BFD3E6}
+.sum b{color:#F2A93B;font-size:24px}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 48px}
+.trail{list-style:none;margin:0;padding:0;position:relative}
+.trail::before{content:'';position:absolute;left:38px;top:20px;bottom:20px;width:8px;border-radius:4px;background:repeating-linear-gradient(180deg,#F2A93B 0 10px,#E07B00 10px 12px)}
+.st{position:relative;display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;margin-bottom:16px;align-items:center}
+.badge{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:800 40px/1 'Big Shoulders Display',sans-serif;border:5px solid #fff;box-shadow:0 6px 16px #0003;position:relative;z-index:1}
+.st.done .badge{background:#17703F;color:#fff}.st.open .badge{background:#E8650A;color:#fff;box-shadow:0 0 0 8px #F2A93B55,0 6px 16px #0003}
+.st.lock .badge{background:#56616C;color:#E8EEF3}.st.soon .badge{background:var(--panel);color:var(--muted);border:4px dashed var(--line)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+.st.open .card{border:2px solid #E8650A}
+.kick{font:700 13px/1 Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.card p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font:600 13px/1 Barlow,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.stars{font-size:28px;letter-spacing:3px;color:#F2C230;line-height:1}.stars .off{color:var(--line)}
+.btn{font:700 19px/1 'Big Shoulders Display','Arial Narrow',sans-serif;letter-spacing:.03em;padding:13px 22px;min-height:48px;border-radius:8px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.tag{font:700 14px/1 Barlow,sans-serif;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:8px 12px;white-space:nowrap}
+.cert{margin-top:26px;border:4px double #E07B00;border-radius:16px;padding:20px;text-align:center;background:var(--panel)}
+.cert .big{font:800 clamp(28px,5vw,44px)/1 'Big Shoulders Display',sans-serif;margin:6px 0}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;max-width:420px;margin:12px auto 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#E07B00,#F2C230)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.modal{position:fixed;inset:0;background:rgba(10,12,20,.62);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px}
+.mcard{background:var(--panel);border-radius:14px;padding:28px 24px;max-width:440px;width:100%;text-align:center}
+.mcard input{width:100%;font:600 18px/1.2 Barlow,Arial,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:center;margin:10px 0 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.who .av{width:58px;height:58px;flex:none;margin:-4px 0 -4px -8px}.who .av svg{width:100%;height:100%;display:block}
+.who .btns{display:flex;flex-direction:column;gap:4px}
+.here{position:absolute;left:58px;top:-18px;width:52px;height:52px;z-index:2;filter:drop-shadow(0 3px 6px #0006)}.here svg{width:100%;height:100%}
+@media (prefers-reduced-motion:no-preference){.here{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px)}}}
+.cert .avbig{width:150px;margin:8px auto}.cert .avbig svg{width:100%;display:block}
+.mcard.wide{max-width:900px;text-align:left;max-height:92vh;overflow:auto}
+.ed{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:20px;align-items:start}
+.prev svg{width:100%;display:block;border-radius:24px;box-shadow:0 10px 24px #0003}
+.seg{display:flex;gap:6px;margin-top:10px;justify-content:center}
+.seg button,.opt button{font:700 15px/1.1 Barlow,sans-serif;min-height:42px;padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"],.opt button[aria-pressed="true"]{border-color:#E07B00;background:color-mix(in srgb,#E07B00 16%,var(--bg))}
+.opt{margin-bottom:12px}.opt h3{font:700 13px/1 Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.opt .l{display:flex;flex-wrap:wrap;gap:6px}
+.opt button.sw{width:42px;min-height:42px;padding:0;border-radius:50%;border:3px solid var(--line)}
+.opt button.sw[aria-pressed="true"]{border-color:#E07B00;box-shadow:0 0 0 3px #F2A93B88}
+@media (max-width:700px){.ed{grid-template-columns:1fr}.prev{max-width:220px;margin:0 auto}.prev.tall svg{max-height:40vh}}
+.tabs{justify-content:flex-start;margin:0 0 14px}
+.prev.tall svg{max-height:62vh;width:auto;margin:0 auto;box-shadow:none}
+@media (min-width:701px){.ed>div:first-child{position:sticky;top:0}}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pick button{padding:4px;border-radius:50%;border:3px solid var(--line);background:var(--bg);cursor:pointer;aspect-ratio:1}
+.pick button svg{width:100%;height:100%;display:block}
+.pick button[aria-pressed="true"]{border-color:#E07B00;box-shadow:0 0 0 4px #F2A93B88}
+.note{color:var(--muted);font-size:15px}
+.pk{display:inline-flex;align-items:center;gap:6px;font:700 14px/1 Barlow,sans-serif;border:2px dashed var(--line);border-radius:999px;padding:3px 10px 3px 4px;cursor:pointer;min-height:42px}
+.pk input{width:34px;height:34px;border:0;padding:0;background:none;cursor:pointer}
+.cert .avbig svg{max-height:320px;width:auto;margin:0 auto}
+@media (max-width:640px){.st{grid-template-columns:60px minmax(0,1fr)}.badge{width:60px;height:60px;font-size:30px;border-width:4px}.trail::before{left:26px}.card{grid-template-columns:1fr}.side{align-items:flex-start;flex-direction:row;flex-wrap:wrap}}
+.thl{gap:6px}.opt button.th{width:58px;height:58px;padding:4px;border-radius:10px;background:#fff;display:inline-flex;align-items:center;justify-content:center}.th img{max-width:100%;max-height:100%;object-fit:contain}.th span{font-size:12px;color:#14202B}.opt button.th[aria-pressed=true]{border-color:#E07B00;background:#FFF3E3}
+.fsb{font:700 14px/1 Barlow,Arial,sans-serif;padding:9px 14px;border-radius:10px;border:2px solid var(--accent,#A85400);background:transparent;color:inherit;cursor:pointer}.fsb:hover{background:var(--accent,#A85400);color:#fff}
+
+.pl{max-width:1200px;margin:0 auto;padding:16px}
+.pl h1{font:800 clamp(30px,4vw,44px)/1 'Big Shoulders Display',sans-serif;margin:8px 0 4px}
+.pl .sub{color:var(--muted);margin:0 0 14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tabs button{font:700 17px/1 Barlow,sans-serif;padding:11px 16px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:#14202B;color:#F2A93B;border-color:#14202B}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0;overflow-x:auto}
+.box h2{font:800 24px/1 'Big Shoulders Display',sans-serif;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font:700 13px/1.1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+td.pos{font:800 22px/1 'Big Shoulders Display',sans-serif}
+.tudo{background:#17703F;color:#fff;border-radius:12px;padding:2px 9px;font-size:13px;font-weight:700;margin-left:6px}
+.cel{display:inline-block;min-width:96px;border-radius:8px;padding:4px 7px;font:600 13px/1.2 Barlow,sans-serif}
+.cel b{display:block;font-size:15px}.s3{background:#DDF1E4;color:#0F5A31}.s2{background:#FFF1D6;color:#7A4A00}.s1{background:#FBE3E1;color:#8E1A14}.s0{background:transparent;color:var(--muted)}
+.aviso{background:#FFF3E3;border:2px solid #E07B00;border-radius:10px;padding:14px;color:#14202B}
+.barra{height:10px;background:var(--line);border-radius:6px;overflow:hidden;min-width:90px}.barra i{display:block;height:100%;background:#17703F}
+.dif{color:#B3261E;font-weight:700}
+.mini{font-size:13px;color:var(--muted)}
+</style>
+<script src="jogo-placar.js?v=1" data-fase="0"></script>
+</head>
+<body>
+<header class="fp-top">
+  <div class="fp-in"><a class="fp-brand" href="../index.html">Fazenda <b>de Projetos</b></a><span class="fp-onde">Metrologia · Placar do professor</span></div>
+  <div class="fp-rule" aria-hidden="true"></div>
+</header>
+<div class="pl">
+  <h1>Placar do Jogo de Metrologia</h1>
+  <p class="sub" id="sub">Carregando…</p>
+  <div class="tabs" id="tMode"><button data-m="pratica">Prática</button><button data-m="competicao">🏆 Competição</button></div>
+  <div class="tabs" id="tDia"><button data-d="hoje">Só hoje</button><button data-d="todos">Todos os dias</button></div>
+  <div id="out"></div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P=window.FPPlacar||{},URL=P.url,NF=7,NOMES=Object.fromEntries(Object.entries(P.FASES||{}).map(([k,v])=>[k,v.nome]));
+let MODO='pratica',DIA='hoje',DADOS=null;
+const tm=s=>{s=Math.round(+s||0);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const chave=n=>String(n||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ');
+const mesmoDia=d=>{const a=new Date(d),b=new Date();return a.toDateString()===b.toDateString()};
+function tabs(){$('tMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODO));$('tDia').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===DIA))}
+$('tMode').onclick=e=>{const b=e.target.closest('button');if(b){MODO=b.dataset.m;tabs();desenha()}};
+$('tDia').onclick=e=>{const b=e.target.closest('button');if(b){DIA=b.dataset.d;tabs();desenha()}};
+function desenha(){if(!DADOS)return;
+ const ls=DADOS.linhas.filter(r=>r.modo===MODO&&(DIA==='todos'||mesmoDia(r.quando))).sort((a,b)=>new Date(a.quando)-new Date(b.quando));
+ /* competição: vale a 1ª vez que o aluno concluiu a fase; prática: vale o melhor resultado */
+ const al={};ls.forEach(r=>{const k=chave(r.nome);if(!k)return;const a=al[k]||(al[k]={nome:r.nome,f:{},tent:{},ult:r.quando});a.ult=r.quando;a.tent[r.fase]=(a.tent[r.fase]||0)+1;
+  const atual=a.f[r.fase];if(!atual||(MODO==='pratica'&&(+r.pontos>+atual.pontos||(+r.pontos===+atual.pontos&&+r.tempo<+atual.tempo))))a.f[r.fase]=r});
+ const lista=Object.values(al).map(a=>{const fs=Object.values(a.f);return{...a,fases:fs.length,pontos:fs.reduce((s,r)=>s+(+r.pontos||0),0),estrelas:fs.reduce((s,r)=>s+(+r.estrelas||0),0),tempo:fs.reduce((s,r)=>s+(+r.tempo||0),0),erros:fs.reduce((s,r)=>s+(+r.erros||0),0)}})
+  .sort((a,b)=>b.fases-a.fases||b.pontos-a.pontos||a.tempo-b.tempo);
+ const tudo=lista.filter(a=>a.fases>=NF);
+ $('sub').innerHTML=`${MODO==='competicao'?'🏆 Competição':'Prática'} · ${DIA==='hoje'?'hoje':'todos os dias'} · <b>${lista.length}</b> aluno(s) · <b>${tudo.length}</b> fizeram as 7 fases · modo atual do jogo: <b>${DADOS.modo==='competicao'?'Competição':'Prática'}</b> · atualiza sozinho a cada 20 s`;
+ if(!lista.length){$('out').innerHTML=`<div class="box"><p>Nenhum resultado ${MODO==='competicao'?'de competição':'de prática'} ${DIA==='hoje'?'hoje':''} ainda.</p></div>`;return}
+ const med=['🥇','🥈','🥉'];
+ let h=`<div class="box"><h2>Ranking</h2><table><thead><tr><th>#</th><th>Aluno</th><th>Fases</th><th>Pontos</th><th>Estrelas</th><th>Erros</th><th>Tempo total</th><th>Último envio</th></tr></thead><tbody>`+
+  lista.map((a,i)=>`<tr><td class="pos">${med[i]||i+1+'º'}</td><td><b>${esc(a.nome)}</b>${a.fases>=NF?'<span class="tudo">✓ fez tudo</span>':''}</td><td>${a.fases}/${NF}</td><td><b>${a.pontos}</b></td><td>${a.estrelas}/21</td><td>${a.erros}</td><td>${tm(a.tempo)}</td><td class="mini">${new Date(a.ult).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</td></tr>`).join('')+`</tbody></table>
+  <p class="mini">Ordem: mais fases concluídas, depois mais pontos, depois menor tempo. ${MODO==='competicao'?'Na competição vale a primeira vez que o aluno concluiu cada fase.':'Na prática vale o melhor resultado de cada fase.'}</p></div>`;
+ /* desempenho de cada aluno em cada fase */
+ h+=`<div class="box"><h2>Desempenho por aluno e fase</h2><table><thead><tr><th>Aluno</th>${[1,2,3,4,5,6,7].map(n=>`<th>F${n}<br><span class="mini">${esc(NOMES[n]||'')}</span></th>`).join('')}</tr></thead><tbody>`+
+  lista.map(a=>`<tr><td><b>${esc(a.nome)}</b></td>${[1,2,3,4,5,6,7].map(n=>{const r=a.f[n];if(!r)return '<td><span class="cel s0">—</span></td>';const ac=(+r.acertos)/Math.max(1,(+r.acertos)+(+r.erros));
+   return `<td><span class="cel s${+r.estrelas||1}"><b>${'★'.repeat(+r.estrelas||0)}${'☆'.repeat(3-(+r.estrelas||0))}</b>${r.pontos} pts · ${Math.round(ac*100)}%<br>${r.erros} erro(s) · ${tm(r.tempo)}${a.tent[n]>1?`<br>${a.tent[n]} vezes`:''}</span></td>`}).join('')}</tr>`).join('')+`</tbody></table>
+  <p class="mini">% = acertos ÷ (acertos + erros) na fase. Verde: 3 estrelas · amarelo: 2 · vermelho: 1.</p></div>`;
+ /* resumo da turma por fase */
+ const rs=[1,2,3,4,5,6,7].map(n=>{const rr=lista.map(a=>a.f[n]).filter(Boolean),k=rr.length,m=f=>k?rr.reduce((s,r)=>s+(+f(r)||0),0)/k:0;
+  return{n,k,est:m(r=>r.estrelas),err:m(r=>r.erros),tempo:m(r=>r.tempo),ac:k?m(r=>(+r.acertos)/Math.max(1,(+r.acertos)+(+r.erros))):0}});
+ const comDados=rs.filter(r=>r.k),pior=comDados.length?comDados.reduce((a,b)=>b.ac<a.ac?b:a):null;
+ h+=`<div class="box"><h2>Resumo da turma por fase</h2><table><thead><tr><th>Fase</th><th>Concluíram</th><th>Acerto médio</th><th>Estrelas (média)</th><th>Erros (média)</th><th>Tempo médio</th></tr></thead><tbody>`+
+  rs.map(r=>`<tr><td><b>F${r.n}</b> ${esc(NOMES[r.n]||'')}${pior&&pior.n===r.n&&r.k?' <span class="dif">← mais difícil</span>':''}</td><td>${r.k}/${lista.length}</td><td>${r.k?`<div class="barra"><i style="width:${Math.round(r.ac*100)}%"></i></div>${Math.round(r.ac*100)}%`:'—'}</td><td>${r.k?r.est.toFixed(1):'—'}</td><td>${r.k?r.err.toFixed(1):'—'}</td><td>${r.k?tm(r.tempo):'—'}</td></tr>`).join('')+`</tbody></table></div>`;
+ $('out').innerHTML=h}
+function carrega(){if(!URL){$('sub').textContent='';$('out').innerHTML=`<div class="aviso"><b>A planilha do placar ainda não foi ligada.</b><br>Os resultados estão sendo guardados nos tablets e serão enviados assim que o endereço da planilha for colocado no jogo.</div>`;return}
+ fetch(URL+'?acao=dados&t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{DADOS=j;if(!carrega.uma){MODO=j.modo||'pratica';carrega.uma=1;tabs()}desenha()}).catch(()=>{$('sub').textContent='Não consegui ler a planilha agora. Tentando de novo…'})}
+tabs();carrega();setInterval(carrega,20000);
+})();
+</script>
+</body>
+</html>
