@@ -167,6 +167,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 <script src="../tccs/nuvem.js"></script>
 <script src="../tccs/revisor.js"></script>
 <script src="../tccs/slides.js"></script>
+<script src="../tccs/correcao.js"></script>
 <script src="../vendor/docx.iife.js" defer></script>
 <script src="gerar-docx.js" defer></script>
 <script src="importar.js" defer></script>
@@ -175,7 +176,8 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 /* =====================================================================
    ESTADO, SALVAMENTO E IMAGENS
    ===================================================================== */
-const CHAVE = 'tcc-mecanica-v1';
+const MODO_CORRECAO = !!(window.CorrecaoTCC && CorrecaoTCC.ativo);
+const CHAVE = 'tcc-mecanica-v1' + (MODO_CORRECAO ? '-correcao' : '');
 const ANO = '2026';
 // termos típicos de cada tipo de equipamento (uso interno: avisa quando o texto parece ser de outro trabalho)
 const TEMAS = [['macaco', 'cilindro hidráulico', 'jacaré'], ['cana-de-açúcar', 'moenda', 'caldo de cana', 'moedor'], ['serra fita', 'serra de fita', 'mdf'],
@@ -223,7 +225,7 @@ function salvar() {
 const IDB = (() => {
   let dbp = null;
   const abrir = () => dbp || (dbp = new Promise((res, rej) => {
-    const r = indexedDB.open('tcc-mecanica-img', 1);
+    const r = indexedDB.open('tcc-mecanica-img' + (MODO_CORRECAO ? '-correcao' : ''), 1);
     r.onupgradeneeded = () => r.result.createObjectStore('img');
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   }));
@@ -753,6 +755,7 @@ sec({ id: 'apendices', grp: 'Final', nome: 'Apêndices e siglas',
 });
 sec({ id: 'entrega', grp: 'Final', nome: 'Gerar o TCC', entrega: true });
 sec({ id: 'slides', grp: 'Final', nome: 'Apresentação (slides)', entrega: true, slides: true });
+if (MODO_CORRECAO) sec({ id: 'avaliacao', grp: 'Correção', nome: 'Avaliação e parecer', entrega: true, avaliacao: true });
 
 /* =====================================================================
    STATUS
@@ -828,6 +831,7 @@ function desenharSug() {
     if (!st.erros) h += '<p class="small muted" style="margin-top:10px">Sem nada obrigatório: os avisos são para revisar.</p>';
   }
   box.innerHTML = h;
+  if (MODO_CORRECAO) CorrecaoTCC.caixa(s, st, box);
 }
 let atT = null;
 function mudou() { salvar(); clearTimeout(atT); atT = setTimeout(() => { desenharSug(); desenharNav(); }, 350); }
@@ -946,6 +950,7 @@ function desenhar() {
   const i = SEC.indexOf(s);
   const ant = SEC[i - 1], prox = SEC[i + 1];
   const navb = `<div class="navbtns">${ant ? `<button data-ir="${ant.id}">← ${esc(ant.nome)}</button>` : '<span></span>'}${prox ? `<button class="primary" data-ir="${prox.id}">${esc(prox.nome)} →</button>` : ''}</div>`;
+  if (s.avaliacao) { CorrecaoTCC.desenhar($('#main'), navb); return; }
   if (s.slides && window.SlidesTCC) { SlidesTCC.desenhar($('#main'), navb); return; }
   if (s.entrega) { $('#main').innerHTML = entregaHTML() + navb; return; }
   $('#main').innerHTML = `<div class="cols"><div class="panel">
@@ -1192,6 +1197,11 @@ $('#bNovo').onclick = async () => {
   S = estadoInicial(); atual = SEC[0].id; salvar(); desenhar();
 };
 
+/* ---------- modo correção do professor (?correcao) ---------- */
+if (MODO_CORRECAO) CorrecaoTCC.iniciar({ curso: 'mec', S: () => S, SEC, status, ir, dialogo, toast,
+  aplicarCopia, importar: importarArquivo,
+  limpar: async () => { await IDB.clear().catch(() => {}); S = estadoInicial(); Object.keys(urlCache).forEach(k => delete urlCache[k]); salvar(); desenhar(); } });
+
 /* ---------- apresentação (slides) ---------- */
 if (window.SlidesTCC) SlidesTCC.iniciar({ curso: 'mec', S: () => S,
   lerImagem: async id => { const v = await IDB.get(id).catch(() => null); return v ? { w: v.w, h: v.h, type: v.type, b64: ab2b64(v.data) } : null; } });
@@ -1200,7 +1210,7 @@ if (window.SlidesTCC) SlidesTCC.iniciar({ curso: 'mec', S: () => S,
 if (window.RevisorTCC) RevisorTCC.iniciar({ main: document.getElementById('main') });
 
 /* ---------- nuvem da equipe (código + senha) ---------- */
-if (window.NuvemTCC) NuvemTCC.iniciar({
+if (window.NuvemTCC && !MODO_CORRECAO) NuvemTCC.iniciar({
   app: 'tcc-mecanica-ceep', prefixo: 'MEC', url: urlEnvio,
   botao: () => $('#bNuvem'), elStatus: () => $('#nuvemSt'),
   trabalho: () => S,
