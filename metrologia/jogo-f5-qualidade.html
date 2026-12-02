@@ -100,6 +100,19 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .tb{border-collapse:separate;border-spacing:0 6px;width:100%;font-variant-numeric:tabular-nums}.tb thead th{font:700 13px/1 Barlow,sans-serif;color:#4F5F6C;text-transform:uppercase;letter-spacing:.06em;padding:0 6px}
 .tb tbody th{background:#14202B;color:#F2A93B;font:800 clamp(15px,1.7vw,19px)/1.1 'Big Shoulders Display',sans-serif;text-align:left;padding:6px 10px;border-radius:8px 0 0 8px}.tb tbody th small{display:block;color:#C9D2DA;font:600 12px/1.2 Barlow,sans-serif}
 .tb td{background:#F4F6F8;border-block:2px solid #C9D2DA;font:800 clamp(19px,2.2vw,25px)/1 'Big Shoulders Display',sans-serif;color:#14202B;text-align:center;padding:6px 8px;white-space:nowrap}.tb td.med{background:#FFF3E3;border:2px solid #E07B00;color:#A85400}.tb tr td.med:last-child{border-radius:0 8px 8px 0}
+.flash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;color:#fff;text-align:center;cursor:pointer;padding:20px}
+.flash.hide{display:none}
+.flash.ok{background:radial-gradient(circle,#22A55B 0%,#17703F 70%)}.flash.no{background:radial-gradient(circle,#E0443A 0%,#8E1A14 70%)}
+.flash .big{width:min(38vh,46vw);height:min(38vh,46vw);border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font:900 min(28vh,34vw)/1 Arial,sans-serif;box-shadow:0 0 0 18px #ffffff40,0 20px 50px #0006;animation:bate .55s cubic-bezier(.2,1.6,.4,1)}
+.flash.ok .big{color:#17703F}.flash.no .big{color:#B3261E}
+.flash h2{margin:0;font:900 min(14vh,16vw)/.95 'Big Shoulders Display',Impact,sans-serif;letter-spacing:.04em;text-shadow:0 6px 18px #0006;animation:bate .55s .08s cubic-bezier(.2,1.6,.4,1) both}
+.flash p{margin:0;font:800 min(4.2vh,5vw)/1.2 Barlow,sans-serif;max-width:900px;background:#00000033;padding:10px 20px;border-radius:12px}
+.flash small{font:600 18px/1 Barlow,sans-serif;opacity:.85}
+.flash.no .big{animation:bate .55s cubic-bezier(.2,1.6,.4,1),treme .5s .55s}
+@keyframes bate{from{transform:scale(.2);opacity:0}}
+@keyframes treme{20%,60%{transform:translateX(-22px)}40%,80%{transform:translateX(22px)}}
+.game.pisca-ok{animation:pok 1.2s 3}.game.pisca-no{animation:pno 1.2s 3}
+@keyframes pok{50%{box-shadow:0 0 0 10px #3DDC84,0 0 40px #3DDC84}}@keyframes pno{50%{box-shadow:0 0 0 10px #FF4D40,0 0 40px #FF4D40}}
 .veredito{display:flex;align-items:center;gap:16px;width:100%;border-radius:12px;padding:12px 16px;color:#fff;animation:pop .25s ease-out}
 .veredito.ok{background:#17703F}.veredito.no{background:#B3261E}
 .veredito .ic{flex:none;width:clamp(64px,9vh,88px);height:clamp(64px,9vh,88px);border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font:900 clamp(44px,6vh,62px)/1 Arial,sans-serif}
@@ -147,6 +160,7 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
   </div>
   <section class="panel" id="panel" aria-live="polite"></section>
 </main>
+<div class="flash hide" id="flash" role="alert" aria-live="assertive"></div>
 <div class="modal hide" id="modal"><div class="mcard" id="mcard"></div></div>
 <script>
 (function(){
@@ -194,8 +208,14 @@ function render(){hud();pilha();const q=Q(),p=PEC[q.i];$('zB').classList.toggle(
  $('prox').innerHTML=resp?`<button class="act" id="nx">${G.step>=TOTAL?'Ver o resultado':'Próxima peça ▸'}</button>`:'';
  if($('nx'))$('nx').onclick=()=>{resp=null;$('panel').innerHTML='';if(G.step>=TOTAL)fim();else render()};
  if($('pc'))arrastar($('pc'))}
+let AC=null;function som(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,n=ok?[523,659,784,1047]:[300,220];n.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.12);g.gain.exponentialRampToValueAtTime(.25,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.12+(ok?.25:.35));o.connect(g).connect(AC.destination);o.start(t+i*.12);o.stop(t+i*.12+.4)})}catch(e){}}
+function flash(ok,c){const f=$('flash');f.className='flash '+(ok?'ok':'no');
+ f.innerHTML=`<div class="big">${ok?'✓':'✗'}</div><h2>${ok?'CERTO!':'ERRADO!'}</h2><p>${c?'A peça está CONFORME: lugar dela é na BANCADA.':'A peça está NÃO CONFORME: lugar dela é no LIXO.'}</p><small>Toque para continuar</small>`;
+ som(ok);try{navigator.vibrate&&navigator.vibrate(ok?80:[120,80,120])}catch(e){}
+ const g=document.querySelector('.game');g.classList.remove('pisca-ok','pisca-no');void g.offsetWidth;g.classList.add(ok?'pisca-ok':'pisca-no');
+ clearTimeout(flash.t);const fecha=()=>{f.classList.add('hide');clearTimeout(flash.t)};f.onclick=fecha;flash.t=setTimeout(fecha,2600)}
 function decidir(c){if(resp||G.done)return;const q=G.lote[G.step],ok=c===conf(q);
- resp={ok};G.hist.push(ok?1:0);if(ok){G.pts+=10;G.streak++;G.best=Math.max(G.best,G.streak)}else{G.err++;G.streak=0}
+ resp={ok};flash(ok,conf(q));G.hist.push(ok?1:0);if(ok){G.pts+=10;G.streak++;G.best=Math.max(G.best,G.streak)}else{G.err++;G.streak=0}
  G.step++;if(G.step>=TOTAL){G.done=true;G.tEnd=Date.now()}save();
  const p=PEC[q.i],lin=q.m.map((m,j)=>{const min=m.nom+m.inf,max=m.nom+m.sup,o=okM(m);return `<li><b>Medição ${j+1} (${esc(p[2][j][0])})</b>: limites ${mmT(min)} a ${mmT(max)} mm, medida ${mmT(m.med)} mm → ${o?'<b style="color:#17703F">✓ dentro</b>':`<b style="color:#B3261E">✗ ${m.med>max?'acima do máximo':'abaixo do mínimo'}</b>`}${faixa(m)}</li>`}).join('');
  $('panel').innerHTML=`<div class="fb ${ok?'ok':'no'}"><strong>${ok?'Certo! +10':'Não foi dessa vez.'}</strong><br>${conf(q)?'As duas medidas estão dentro da tolerância (o limite também vale): peça <b>conforme</b>.':'Pelo menos uma medida está fora da tolerância: peça <b>não conforme</b>.'}<ul style="margin:6px 0 0;padding-left:1.1em">${lin}</ul></div>`;
