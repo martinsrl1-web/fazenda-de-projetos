@@ -89,8 +89,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 @media (max-width:640px){.st{grid-template-columns:60px minmax(0,1fr)}.badge{width:60px;height:60px;font-size:30px;border-width:4px}.trail::before{left:26px}.card{grid-template-columns:1fr}.side{align-items:flex-start;flex-direction:row;flex-wrap:wrap}}
 .thl{gap:6px}.opt button.th{width:58px;height:58px;padding:4px;border-radius:10px;background:#fff;display:inline-flex;align-items:center;justify-content:center}.th img{max-width:100%;max-height:100%;object-fit:contain}.th span{font-size:12px;color:#14202B}.opt button.th[aria-pressed=true]{border-color:#E07B00;background:#FFF3E3}
 .fsb{font:700 14px/1 Barlow,Arial,sans-serif;padding:9px 14px;border-radius:10px;border:2px solid var(--accent,#A85400);background:transparent;color:inherit;cursor:pointer}.fsb:hover{background:var(--accent,#A85400);color:#fff}
+.codes{max-width:620px;margin:0 auto 18px;background:#14202B;color:#fff;border:3px solid #F2A93B;border-radius:12px;padding:10px 12px;text-align:left}
+.codes .ck{font:900 20px/1.1 'Big Shoulders Display',Arial,sans-serif;color:#F2A93B;margin-bottom:6px}
+.codes .cr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-top:1px solid #ffffff22}
+.codes .cr span{font:600 14px Barlow,Arial,sans-serif}.codes .cr small{display:block;opacity:.7;font-size:12px}
+.codes .cr b{font:900 22px/1 'Big Shoulders Display',Arial,sans-serif;color:#F2A93B;letter-spacing:.04em;user-select:all}
+.codes .cn{font:500 13px/1.3 Barlow,Arial,sans-serif;opacity:.85;margin-top:6px}
 </style>
-<script src="jogo-placar.js?v=2" data-fase="0"></script>
+<script src="jogo-placar.js?v=3" data-fase="0"></script>
 </head>
 <body>
 <header class="fp-top">
@@ -102,6 +108,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <div class="who" id="who"></div>
 </div></section>
 <main>
+  <section id="codes"></section>
   <ol class="trail" id="trail"></ol>
   <section class="cert" id="cert"></section>
 </main>
@@ -132,13 +139,15 @@ const PHASES=[
 function render(){let nome='';try{nome=localStorage.getItem(NK)||''}catch(e){}const av=null;let open=true,done=0,stars=0,pts=0;
  const items=PHASES.map(p=>{const r=p.res?p.res():null;let cls,side;
   if(!p.url){cls='soon';side=`<span class="tag">Em construção</span>`}
-  else if(r){cls='done';done++;stars+=r.stars;pts+=r.pts||0;side=`<div class="stars" aria-label="${r.stars} de 3 estrelas">${[1,2,3].map(i=>`<span class="${i<=r.stars?'':'off'}">★</span>`).join('')}</div><a class="btn ghost" href="${p.url}?v=20261202c">Jogar de novo</a>`}
-  else if(open||(window.FPPlacar&&FPPlacar.liberado)){cls='open';open=false;side=`<a class="btn" href="${p.url}?v=20261202c">Jogar ▸</a>`}
+  else if(r){cls='done';done++;stars+=r.stars;pts+=r.pts||0;side=`<div class="stars" aria-label="${r.stars} de 3 estrelas">${[1,2,3].map(i=>`<span class="${i<=r.stars?'':'off'}">★</span>`).join('')}</div><a class="btn ghost" href="${p.url}?v=20261202d">Jogar de novo</a>`}
+  else if(open||(window.FPPlacar&&FPPlacar.liberado)){cls='open';open=false;side=`<a class="btn" href="${p.url}?v=20261202d">Jogar ▸</a>`}
   else{cls='lock';side=`<span class="tag">🔒︎ Termine a fase anterior</span>`}
   return `<li class="st ${cls}"><div class="badge">${cls==='done'?'✓':p.n}</div><div class="card"><div><div class="kick">Fase ${p.n} · ${p.g}</div><h2>${p.t}</h2><p>${p.d}</p><div class="chips">${p.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div></div><div class="side">${side}</div></div></li>`});
  $('trail').innerHTML=items.join('');
  $('who').innerHTML=`<span>Aluno: <b>${esc(nome||'—')}</b></span><span class="btns"><button id="swap">${nome?'Trocar de aluno':'Entrar'}</button></span>`;
  $('swap').onclick=nome?swap:nameGate;
+ $('codes').innerHTML='';if(nome&&window.FPPlacar&&FPPlacar.codigos){const L=FPPlacar.codigos();
+  $('codes').innerHTML=`<div class="codes"><div class="ck">⚔️ Seus códigos de desafio</div>${L.length?L.map(c=>`<div class="cr"><span>${c.fase==='T'?'🏁 Jogo todo':'Fase '+c.fase}<small>${c.txt}</small></span><b>${c.cod}</b></div>`).join('')+'<div class="cn">Passe o código ao colega. Ele toca em “⚔️ Aceitar desafio” e digita.</div>':'<div class="cn">Termine uma fase para ganhar o seu código e desafiar um colega.</div>'}</div>`}
  $('sum').innerHTML=`<span>Fases <b>${done}/7</b></span><span>Estrelas <b>${stars}/21</b></span><span>Pontos <b>${pts}</b></span>`;
  if(window.FPPlacar){const P=window.FPPlacar,m=()=>{const mo=P.modo(),pe=P.pendentes();$('sum').innerHTML+=`<span>Modo <b>${mo==='competicao'?'🏆 Competição':'Prática'}</b></span>`+(P.configurado?(pe?`<span>Enviando <b>${pe}</b> resultado(s)…</span>`:''):'')};P.buscaModo().then(()=>{if(!$('sum').textContent.includes('Modo'))m()})}
  const all=done===7;$('cert').innerHTML=all?`<div class="kick">Certificado</div><div class="big">Metrologista da Oficina</div><p>${esc(nome)} concluiu as 7 fases do Jogo de Metrologia com ${stars} estrelas e ${pts} pontos.</p>`

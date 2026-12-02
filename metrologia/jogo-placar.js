@@ -78,7 +78,10 @@ if(!LIBERADO&&fase>1&&!concluida(fase-1)){document.documentElement.style.overflo
  const bloqueio=()=>{const d=document.createElement('div');d.setAttribute('role','alertdialog');d.style.cssText='position:fixed;inset:0;z-index:9999;background:#14202BF2;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;font:600 20px/1.3 Barlow,Arial,sans-serif';
   d.innerHTML=`<div style="font-size:64px">🔒</div><div style="font:800 34px/1.1 'Big Shoulders Display',Arial,sans-serif;color:#F2A93B">Fase ${fase} trancada</div><div>Termine primeiro a <b>Fase ${fase-1} · ${FASES[fase-1].nome}</b>.</div><a href="jogo-metrologia.html" style="background:#E07B00;color:#fff;text-decoration:none;padding:14px 26px;border-radius:10px;font-weight:800">◂ Voltar ao mapa de fases</a>`;document.body.appendChild(d)};
  if(document.body)bloqueio();else document.addEventListener('DOMContentLoaded',bloqueio)}
-window.FPPlacar={liberado:LIBERADO,url:URL_PLANILHA,FASES,concluida,modo:modoCache,buscaModo,configurado:!!URL_PLANILHA,pendentes:()=>(rd(FILA)||[]).length,envia};
+function codigos(){const nome=nomeAtual(),L=[];let T=0,P=0,k=0;
+ for(const n in FASES){const st=rd(FASES[n].key);if(st&&FASES[n].ok(st)){const t=seg(st),p=st.pts||0;T+=t;P+=p;k++;L.push({fase:+n,nome:FASES[n].nome,tempo:t,txt:fmtT(t),cod:gera(nome,+n,t,p)})}}
+ if(k===7)L.push({fase:'T',nome:'Jogo todo',tempo:T,txt:fmtT(T),cod:gera(nome,'T',T,P)});return L}
+window.FPPlacar={liberado:LIBERADO,codigos,url:URL_PLANILHA,FASES,concluida,modo:modoCache,buscaModo,configurado:!!URL_PLANILHA,pendentes:()=>(rd(FILA)||[]).length,envia};
 /* tenta mandar o que ficou guardado */
 window.addEventListener('online',envia);
 const pronto=()=>{faixaDesafio();if(fase===0)botaoMapa()};if(document.body)pronto();else document.addEventListener('DOMContentLoaded',pronto);setTimeout(envia,1500);
