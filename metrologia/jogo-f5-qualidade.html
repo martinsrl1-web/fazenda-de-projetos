@@ -84,7 +84,7 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .top{margin-bottom:10px}.ticket{padding:8px 14px}.ghud{margin-bottom:10px}
 .ticket .t{font-size:clamp(22px,2.7vw,30px)}
 .ticket .s.ok{color:#17703F;font-weight:700}.ticket .s.no{color:#B3261E;font-weight:700}
-.cena{display:grid;grid-template-columns:1.15fr 1.3fr .9fr;gap:12px;align-items:stretch}
+.cena{display:grid;grid-template-columns:.95fr 1.6fr .8fr;gap:12px;align-items:stretch}
 .zona{position:relative;border-radius:12px;min-height:clamp(200px,34vh,300px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:10px;cursor:pointer;border:4px dashed transparent;transition:border-color .15s,transform .15s}
 .zona h3{margin:0;font:800 clamp(20px,2.4vw,26px)/1 'Big Shoulders Display',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#fff;text-shadow:0 2px 4px #0008}
 .zona small{color:#fff;font:600 14px/1.2 Barlow,sans-serif;text-shadow:0 1px 3px #000a}
@@ -96,10 +96,13 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .lixo{background:linear-gradient(#24486E,#1D3B5C)}
 .lixo svg{width:min(100%,190px);height:auto;margin-bottom:6px}
 .peca{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#fff;border-radius:12px;padding:10px;box-shadow:0 8px 20px -8px #000a}
-.peca .pc{width:100%;max-height:clamp(110px,20vh,190px);object-fit:contain;cursor:grab;touch-action:none;filter:drop-shadow(0 6px 6px #0006)}
-.etq{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.peca .pc{width:100%;max-height:clamp(80px,14vh,140px);object-fit:contain;cursor:grab;touch-action:none;filter:drop-shadow(0 6px 6px #0006)}
+.tb{border-collapse:separate;border-spacing:0 6px;width:100%;font-variant-numeric:tabular-nums}.tb thead th{font:700 13px/1 Barlow,sans-serif;color:#4F5F6C;text-transform:uppercase;letter-spacing:.06em;padding:0 6px}
+.tb tbody th{background:#14202B;color:#F2A93B;font:800 clamp(15px,1.7vw,19px)/1.1 'Big Shoulders Display',sans-serif;text-align:left;padding:6px 10px;border-radius:8px 0 0 8px}.tb tbody th small{display:block;color:#C9D2DA;font:600 12px/1.2 Barlow,sans-serif}
+.tb td{background:#F4F6F8;border-block:2px solid #C9D2DA;font:800 clamp(19px,2.2vw,25px)/1 'Big Shoulders Display',sans-serif;color:#14202B;text-align:center;padding:6px 8px;white-space:nowrap}.tb td.med{background:#FFF3E3;border:2px solid #E07B00;border-radius:0 8px 8px 0;color:#A85400}
+.etq{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:stretch}.etq+.etq{margin-top:2px}.etq .mlab{background:#14202B;color:#E8EEF3;border-color:#14202B}.etq .mlab b{color:#F2A93B;font-size:clamp(16px,1.8vw,20px)}
 .etq span{font:600 15px/1.15 Barlow,sans-serif;background:#F4F6F8;border:2px solid #C9D2DA;border-radius:8px;padding:6px 10px;text-align:center}
-.etq b{display:block;font:800 clamp(22px,2.6vw,30px)/1 'Big Shoulders Display',sans-serif;color:#14202B;font-variant-numeric:tabular-nums}
+.etq b{display:block;font:800 clamp(19px,2.2vw,25px)/1 'Big Shoulders Display',sans-serif;color:#14202B;font-variant-numeric:tabular-nums}
 .etq .med{border-color:#E07B00;background:#FFF3E3}.etq .med b{color:#A85400}
 .bts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .bts button{font:800 clamp(20px,2.4vw,26px)/1.1 'Big Shoulders Display',sans-serif;min-height:58px;border-radius:10px;border:3px solid;cursor:pointer;color:#fff}
@@ -109,7 +112,7 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .voar{animation:voa .45s ease-in forwards}@keyframes voa{to{transform:scale(.3);opacity:0}}
 #prox{display:flex;justify-content:center;margin-top:10px}
 .faixa{display:block;width:100%;max-width:560px;margin:8px 0 0}
-@media (max-width:760px){.cena{grid-template-columns:1fr 1fr}.peca{grid-column:1/-1;order:-1}}
+@media (max-width:900px){.cena{grid-template-columns:1fr 1fr}.peca{grid-column:1/-1;order:-1}.zona{min-height:180px}}
 </style>
 </head>
 <body>
@@ -140,36 +143,43 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)];
 const mmT=(v,c=2)=>v.toFixed(c).replace('.',',');
-/* peças: imagem, nome, o que foi medido, faixa da medida nominal */
-const PEC=[['jogo-f3/eixo.webp','Eixo','diâmetro','Ø',[12,40]],['jogo-f3/bucha.webp','Bucha','diâmetro do furo','Ø',[10,30]],['jogo-f3/bloco.webp','Bloco','largura','',[40,90]],['jogo-f3/chapa.webp','Chapa','espessura','',[3,12]],['jogo-f3/canal.webp','Bloco com canal','largura do canal','',[16,40]],['jogo-f3/degrau.webp','Bloco com degrau','comprimento do degrau','',[20,60]],['jogo-f3/eixo_escalonado.webp','Eixo escalonado','diâmetro maior','Ø',[20,45]],['jogo-f3/furo_passante.webp','Placa com furo','diâmetro do furo','Ø',[12,35]],['jogo-f1/pino.webp','Pino','comprimento','',[40,120]],['jogo-f1/tubo.webp','Tubo','comprimento','',[60,140]]];
+/* 5 peças, 2 medições em cada (10 medições): imagem, nome, [o que mede, símbolo, faixa nominal] x 2 */
+const PEC=[['jogo-f3/eixo.webp','Eixo',[['diâmetro','Ø',[15,40]],['comprimento','',[60,120]]]],
+ ['jogo-f3/bucha.webp','Bucha',[['diâmetro do furo','Ø',[10,22]],['diâmetro externo','Ø',[28,45]]]],
+ ['jogo-f3/bloco.webp','Bloco',[['largura','',[60,100]],['altura','',[25,45]]]],
+ ['jogo-f3/eixo_escalonado.webp','Eixo escalonado',[['diâmetro maior','Ø',[25,40]],['diâmetro menor','Ø',[12,22]]]],
+ ['jogo-f3/furo_passante.webp','Placa com furo',[['diâmetro do furo','Ø',[12,25]],['largura da placa','',[40,70]]]],
+ ['jogo-f3/canal.webp','Bloco com canal',[['largura do canal','',[16,30]],['profundidade do canal','',[8,15]]]],
+ ['jogo-f3/degrau.webp','Bloco com degrau',[['comprimento do degrau','',[20,45]],['altura total','',[30,50]]]]];
 const TOL=[[.05,-.05],[.1,-.1],[.02,-.02],[.1,0],[0,-.1],[.05,0],[0,-.05],[.2,-.1]];
 function tolTxt(s,i){return s===-i?`± ${mmT(s)}`:`${s>0?'+'+mmT(s):s<0?'−'+mmT(-s):'0'} / ${i>0?'+'+mmT(i):i<0?'−'+mmT(-i):'0'}`}
-const TOTAL=10,KEY='fp-jogo-f5-v1',NK='fp-jogo-nome';
-function gerar(){const ordem=PEC.slice().sort(()=>Math.random()-.5),res=[1,1,1,1,1,0,0,0,0,0].sort(()=>Math.random()-.5),out=[];
- for(let k=0;k<TOTAL;k++){const p=ordem[k],t=pick(TOL),nom=rnd(p[4][0],p[4][1]),sup=t[0],inf=t[1],max=nom+sup,min=nom+inf;let med;
-  if(res[k]){const r=Math.random();med=r<.2?max:r<.4?min:min+Math.round(Math.random()*(max-min)*100)/100}
-  else{const fora=Math.random()<.5,d=pick([.01,.02,.03,.05,.08,.12]);med=fora?max+d:min-d}
-  out.push({i:PEC.indexOf(p),nom,sup,inf,med:Math.round(med*100)/100})}
- return out}
+const TOTAL=5,KEY='fp-jogo-f5-v2',NK='fp-jogo-nome';
+function medida(dentro,nom,sup,inf){const max=nom+sup,min=nom+inf;let v;
+ if(dentro){const r=Math.random();v=r<.15?max:r<.3?min:min+Math.round(Math.random()*(max-min)*100)/100}
+ else{const d=pick([.01,.02,.03,.05,.08,.12]);v=Math.random()<.5?max+d:min-d}return Math.round(v*100)/100}
+function gerar(){const ordem=PEC.slice().sort(()=>Math.random()-.5),nc=rnd(2,3),res=[...Array(TOTAL)].map((_,k)=>k<TOTAL-nc).sort(()=>Math.random()-.5);
+ return ordem.slice(0,TOTAL).map((p,k)=>{const fora=res[k]?[]:pick([[0],[1],[0,1],[0],[1]]);
+  return{i:PEC.indexOf(p),m:p[2].map((c,j)=>{const t=pick(TOL),nom=rnd(c[2][0],c[2][1]);return{nom,sup:t[0],inf:t[1],med:medida(!fora.includes(j),nom,t[0],t[1])}})}})}
 const fresh=()=>({nome:'',step:0,pts:0,err:0,streak:0,best:0,t0:Date.now(),tEnd:0,done:false,lote:gerar(),hist:[]});
 let G=fresh();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.lote)G=Object.assign(G,s)}catch(e){}
 try{G.nome=G.nome||localStorage.getItem(NK)||''}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G));if(G.nome)localStorage.setItem(NK,G.nome)}catch(e){}};
 let resp=null;
 const Q=()=>G.lote[Math.min(G.step-(resp?1:0),TOTAL-1)];
-const conf=q=>q.med>=q.nom+q.inf-1e-9&&q.med<=q.nom+q.sup+1e-9;
+const okM=m=>m.med>=m.nom+m.inf-1e-9&&m.med<=m.nom+m.sup+1e-9,conf=q=>q.m.every(okM);
 function hud(){const sq=Math.min(G.streak,5);
  $('ghud').innerHTML=`<div class="who">Aluno: <b>${esc(G.nome||'—')}</b></div><div>Peças <b>${Math.min(G.step,TOTAL)}/${TOTAL}</b></div><div>Pontos: <b>${G.pts}</b></div><div class="opt">Sequência: <span class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<sq?'on':''}"></i>`).join('')}</span></div>`;
  $('prog').innerHTML=G.lote.map((_,i)=>`<i class="${i<G.hist.length?(G.hist[i]?'ok':'no'):i===G.step?'cur':''}"></i>`).join('')}
-function pilha(){const f=G.lote.slice(0,G.hist.length);$('pilha').innerHTML=f.map(q=>conf(q)?`<img src="${PEC[q.i][0]}" alt="">`:'').join('');$('pilhaL').innerHTML=f.map(q=>conf(q)?'':`<img src="${PEC[q.i][0]}" alt="" style="transform:rotate(${(q.nom*37)%40-20}deg)">`).join('')}
-function faixa(q){const min=q.nom+q.inf,max=q.nom+q.sup,span=Math.max(max-min,.04),lo=min-span*.8,hi=max+span*.8,mv=Math.min(hi,Math.max(lo,q.med)),X=v=>20+(v-lo)/(hi-lo)*520,ok=conf(q);
- return `<svg class="faixa" viewBox="0 0 560 92" role="img" aria-label="Faixa da tolerância"><rect x="20" y="34" width="520" height="18" rx="4" fill="#F2C2BD"/><rect x="${X(min)}" y="34" width="${X(max)-X(min)}" height="18" fill="#9ED7B2"/>
+function pilha(){const f=G.lote.slice(0,G.hist.length);$('pilha').innerHTML=f.map(q=>conf(q)?`<img src="${PEC[q.i][0]}" alt="">`:'').join('');$('pilhaL').innerHTML=f.map(q=>conf(q)?'':`<img src="${PEC[q.i][0]}" alt="" style="transform:rotate(${(q.m[0].nom*37)%40-20}deg)">`).join('')}
+function faixa(q,tit){const min=q.nom+q.inf,max=q.nom+q.sup,span=Math.max(max-min,.04),lo=min-span*.8,hi=max+span*.8,mv=Math.min(hi,Math.max(lo,q.med)),X=v=>20+(v-lo)/(hi-lo)*520,ok=okM(q);
+ return `<svg class="faixa" viewBox="0 0 560 92" role="img" aria-label="Faixa da tolerância"><text x="20" y="12" font-family="Barlow,Arial" font-weight="700" font-size="14" fill="#4F5F6C">${tit||''}</text><rect x="20" y="34" width="520" height="18" rx="4" fill="#F2C2BD"/><rect x="${X(min)}" y="34" width="${X(max)-X(min)}" height="18" fill="#9ED7B2"/>
  <line x1="${X(min)}" x2="${X(min)}" y1="26" y2="60" stroke="#14202B" stroke-width="3"/><line x1="${X(max)}" x2="${X(max)}" y1="26" y2="60" stroke="#14202B" stroke-width="3"/>
  <text x="${X(min)}" y="80" text-anchor="middle" font-family="Barlow,Arial" font-weight="700" font-size="16" fill="#14202B">mín ${mmT(min)}</text><text x="${X(max)}" y="80" text-anchor="middle" font-family="Barlow,Arial" font-weight="700" font-size="16" fill="#14202B">máx ${mmT(max)}</text>
  <path d="M${X(mv)} 30 l-9 -16 h18z" fill="${ok?'#17703F':'#B3261E'}"/><text x="${X(mv)}" y="12" text-anchor="middle" font-family="Barlow,Arial" font-weight="800" font-size="15" fill="${ok?'#17703F':'#B3261E'}">medida ${mmT(q.med)}</text></svg>`}
-function render(){hud();pilha();const q=Q(),p=PEC[q.i],n=Math.min(G.step+(resp?0:1),TOTAL);
- $('ticket').innerHTML=`<div class="n">Peça ${resp?G.step:G.step+1} de ${TOTAL} · Controle de Qualidade</div><div class="t">${p[1]}: a peça está conforme?</div>`+(resp?`<div class="s ${resp.ok?'ok':'no'}">${resp.ok?'✓ Certo!':'✗ Decisão errada.'} A peça está ${conf(q)?'<b>conforme</b>: vai para a bancada':'<b>não conforme</b>: vai para o lixo'}.</div>`:`<div class="s">Compare a medida com a cota e a tolerância. Arraste a peça ou use os botões.</div>`);
- $('peca').innerHTML=resp?`<div class="etq"><span>${esc(p[2])}<b>${p[3]}${q.nom} mm</b></span><span>Tolerância<b>${tolTxt(q.sup,q.inf)}</b></span><span class="med">Medida<b>${mmT(q.med)} mm</b></span></div>`:`<img class="pc" id="pc" src="${p[0]}" alt="${esc(p[1])}"><div class="etq"><span>Cota (${esc(p[2])})<b>${p[3]}${q.nom} mm</b></span><span>Tolerância<b>${tolTxt(q.sup,q.inf)}</b></span><span class="med">Medida<b>${mmT(q.med)} mm</b></span></div>`;
+function etqs(q,p){return `<table class="tb"><thead><tr><th></th><th>Cota</th><th>Tolerância</th><th class="med">Medida</th></tr></thead><tbody>${q.m.map((m,j)=>`<tr><th><small>Medição ${j+1}</small>${esc(p[2][j][0])}</th><td>${p[2][j][1]}${m.nom} mm</td><td>${tolTxt(m.sup,m.inf)}</td><td class="med">${mmT(m.med)} mm</td></tr>`).join('')}</tbody></table>`}
+function render(){hud();pilha();const q=Q(),p=PEC[q.i];
+ $('ticket').innerHTML=`<div class="n">Peça ${resp?G.step:G.step+1} de ${TOTAL} · 2 medições · Controle de Qualidade</div><div class="t">${p[1]}: a peça está conforme?</div>`+(resp?`<div class="s ${resp.ok?'ok':'no'}">${resp.ok?'✓ Certo!':'✗ Decisão errada.'} ${conf(q)?'Peça <b>conforme</b>: vai para a bancada':'Peça <b>não conforme</b>: vai para o lixo'}.</div>`:`<div class="s">A peça só é conforme se as <b>duas</b> medidas estiverem dentro da tolerância.</div>`);
+ $('peca').innerHTML=(resp?'':`<img class="pc" id="pc" src="${p[0]}" alt="${esc(p[1])}">`)+etqs(q,p);
  $('bC').disabled=$('bN').disabled=!!resp;
  $('prox').innerHTML=resp?`<button class="act" id="nx">${G.step>=TOTAL?'Ver o resultado':'Próxima peça ▸'}</button>`:'';
  if($('nx'))$('nx').onclick=()=>{resp=null;$('panel').innerHTML='';if(G.step>=TOTAL)fim();else render()};
@@ -177,8 +187,8 @@ function render(){hud();pilha();const q=Q(),p=PEC[q.i],n=Math.min(G.step+(resp?0
 function decidir(c){if(resp||G.done)return;const q=G.lote[G.step],ok=c===conf(q);
  resp={ok};G.hist.push(ok?1:0);if(ok){G.pts+=10;G.streak++;G.best=Math.max(G.best,G.streak)}else{G.err++;G.streak=0}
  G.step++;if(G.step>=TOTAL){G.done=true;G.tEnd=Date.now()}save();
- const min=q.nom+q.inf,max=q.nom+q.sup;
- $('panel').innerHTML=`<div class="fb ${ok?'ok':'no'}"><strong>${ok?'Certo! +10':'Não foi dessa vez.'}</strong><br>Limites: mínimo ${q.nom} ${q.inf<0?'− '+mmT(-q.inf):'+ '+mmT(q.inf)} = <b>${mmT(min)} mm</b> · máximo ${q.nom} ${q.sup<0?'− '+mmT(-q.sup):'+ '+mmT(q.sup)} = <b>${mmT(max)} mm</b>. A medida <b>${mmT(q.med)} mm</b> ${conf(q)?'está dentro dos limites (o limite também vale): <b>conforme</b>.':(q.med>max?'passou do máximo':'ficou abaixo do mínimo')+': <b>não conforme</b>.'}${faixa(q)}</div>`;
+ const p=PEC[q.i],lin=q.m.map((m,j)=>{const min=m.nom+m.inf,max=m.nom+m.sup,o=okM(m);return `<li><b>Medição ${j+1} (${esc(p[2][j][0])})</b>: limites ${mmT(min)} a ${mmT(max)} mm, medida ${mmT(m.med)} mm → ${o?'<b style="color:#17703F">✓ dentro</b>':`<b style="color:#B3261E">✗ ${m.med>max?'acima do máximo':'abaixo do mínimo'}</b>`}${faixa(m)}</li>`}).join('');
+ $('panel').innerHTML=`<div class="fb ${ok?'ok':'no'}"><strong>${ok?'Certo! +10':'Não foi dessa vez.'}</strong><br>${conf(q)?'As duas medidas estão dentro da tolerância (o limite também vale): peça <b>conforme</b>.':'Pelo menos uma medida está fora da tolerância: peça <b>não conforme</b>.'}<ul style="margin:6px 0 0;padding-left:1.1em">${lin}</ul></div>`;
  render()}
 $('bC').onclick=()=>decidir(true);$('bN').onclick=()=>decidir(false);
 $('zB').onclick=()=>decidir(true);$('zL').onclick=()=>decidir(false);
@@ -193,12 +203,12 @@ function arrastar(el){let gh=null;el.ondragstart=e=>e.preventDefault();
 function estrelas(){const ac=(TOTAL-G.err)/TOTAL;return ac>=.9?3:ac>=.7?2:1}
 function fim(){const st=estrelas(),secs=Math.round(((G.tEnd||Date.now())-G.t0)/1000);
  modal(`<span class="task">Fase 5 concluída</span><h2>Lote inspecionado!</h2><div class="stars">${[1,2,3].map(i=>`<span class="${i<=st?'':'off'}">★</span>`).join('')}</div>
- <div class="stats"><span>Pontos<b>${G.pts}</b></span><span>Decisões certas<b>${TOTAL-G.err} de ${TOTAL}</b></span><span>Tempo<b>${Math.floor(secs/60)} min ${secs%60} s</b></span></div>
+ <div class="stats"><span>Pontos<b>${G.pts}</b></span><span>Peças certas<b>${TOTAL-G.err} de ${TOTAL}</b></span><span>Medições analisadas<b>${TOTAL*2}</b></span><span>Tempo<b>${Math.floor(secs/60)} min ${secs%60} s</b></span></div>
  <div class="row" style="justify-content:center"><button class="act" onclick="location.href='jogo-metrologia.html'">Voltar ao mapa ▸</button><button class="act ghost" data-act="again">Jogar de novo</button></div>`)}
 function modal(h){$('mcard').innerHTML=h;$('modal').classList.remove('hide');const f=$('mcard').querySelector('input,button');f&&f.focus()}
 function closeModal(){$('modal').classList.add('hide')}
 function nameGate(){modal(`<h2>Quem vai entrar na oficina?</h2><p class="eq">Digite seu nome para começar.</p><input type="text" id="nm" autocomplete="name" placeholder="Seu nome"><button class="act" data-act="name" style="width:100%">Entrar</button>`);$('nm').onkeydown=e=>{if(e.key==='Enter')$('mcard').querySelector('[data-act=name]').click()}}
-function intro(){modal(`<span class="task">Fase 5</span><h2>Controle de Qualidade</h2><p style="text-align:left">Chegaram <b>10 peças</b> já medidas. Cada uma mostra a cota, a tolerância e a medida.</p><ul style="text-align:left"><li><b>Conforme</b> (dentro da tolerância): coloque na <b>bancada</b>.</li><li><b>Não conforme</b> (fora da tolerância): jogue no <b>lixo</b>.</li></ul><p style="text-align:left">Arraste a peça ou use os botões. A medida exatamente no limite ainda é conforme.</p><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
+function intro(){modal(`<span class="task">Fase 5</span><h2>Controle de Qualidade</h2><p style="text-align:left">Chegaram <b>5 peças</b>, e cada uma foi medida <b>2 vezes</b> em cotas diferentes: são <b>10 medições</b>.</p><ul style="text-align:left"><li>As duas medidas dentro da tolerância: peça <b>conforme</b>, vai para a <b>bancada</b>.</li><li>Pelo menos uma fora: peça <b>não conforme</b>, vai para o <b>lixo</b>.</li></ul><p style="text-align:left">Arraste a peça ou use os botões. A medida exatamente no limite ainda está dentro.</p><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
  if(a==='name'){const v=$('nm').value.trim();if(!v){$('nm').focus();return}G.nome=v;G.t0=Date.now();save();closeModal();hud();intro()}
  else if(a==='start'){closeModal();G.t0=Date.now();save()}
