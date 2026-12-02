@@ -123,8 +123,8 @@ const PHASES=[
   res:()=>{const s=rd('fp-oficina-3d-v1');return s&&s.escaped?{stars:st3(15/Math.max(s.reads,15)),pts:s.pts}:null}},
  {n:5,t:'Tolerância em milímetro',g:'Controle de Qualidade',d:'10 peças com 2 medições cada: conforme vai para a bancada; não conforme vai para o lixo.',chips:['Conforme e não conforme','10 peças'],url:'jogo-f5-qualidade.html',
   res:()=>{const s=rd('fp-jogo-f5-v3');return s&&s.done?{stars:st3((10-(s.err||0))/10),pts:s.pts}:null}},
- {n:6,t:'Polegada milesimal',g:'Linha de Produção',d:'Ajuste o paquímetro na medida de cada ordem de produção.',chips:['Polegada Milesimal (.001")'],url:'jogo-f6-milesimal.html',
-  res:()=>{const s=rd('fp-jogo-f6-v1');return s&&s.done?{stars:st3(12/(12+(s.err||0))),pts:s.pts}:null}},
+ {n:6,t:'Polegada milesimal',g:'Esteira de Produção',d:'Separe na esteira as peças em que o paquímetro marca a medida pedida.',chips:['Polegada Milesimal (.001")'],url:'jogo-f6-milesimal.html',
+  res:()=>{const s=rd('fp-jogo-f6-v2');return s&&s.done?{stars:st3(9/(9+(s.err||0))),pts:s.pts}:null}},
  {n:7,t:'Polegada fracionária',g:'Desafio Final',d:'Destrave a máquina com leituras certas e simplificadas.',chips:['Polegada Fracionária (1/128")'],url:'jogo-f7-fracionaria.html',
   res:()=>{const s=rd('fp-jogo-f7-v1');return s&&s.done?{stars:st3(12/(12+(s.err||0)+(s.meio||0)/2)),pts:s.pts}:null}}
 ];
