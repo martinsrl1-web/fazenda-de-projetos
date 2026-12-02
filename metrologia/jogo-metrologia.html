@@ -125,8 +125,8 @@ const PHASES=[
   res:()=>{const s=rd('fp-jogo-f5-v3');return s&&s.done?{stars:st3((10-(s.err||0))/10),pts:s.pts}:null}},
  {n:6,t:'Polegada milesimal',g:'Sala 3D',d:'Escape room: meça as 5 peças da sala e descubra o código da porta.',chips:['Polegada Milesimal (.001")','5 medições'],url:'jogo-f6-sala.html',
   res:()=>{const s=rd('fp-jogo-f6-sala-v1');return s&&s.escaped?{stars:st3(5/Math.max(s.reads,5)),pts:s.pts}:null}},
- {n:7,t:'Polegada fracionária',g:'Desafio Final',d:'Destrave a máquina com leituras certas e simplificadas.',chips:['Polegada Fracionária (1/128")'],url:'jogo-f7-fracionaria.html',
-  res:()=>{const s=rd('fp-jogo-f7-v1');return s&&s.done?{stars:st3(12/(12+(s.err||0)+(s.meio||0)/2)),pts:s.pts}:null}}
+ {n:7,t:'Polegada fracionária',g:'Caça ao Erro',d:'Confira as leituras anotadas pelo colega e marque as erradas.',chips:['Polegada Fracionária (1/128")'],url:'jogo-f7-fracionaria.html',
+  res:()=>{const s=rd('fp-jogo-f7-v2');return s&&s.done?{stars:st3((s.ok||0)/18),pts:s.pts}:null}}
 ];
 function render(){let nome='';try{nome=localStorage.getItem(NK)||''}catch(e){}const av=null;let open=true,done=0,stars=0,pts=0;
  const items=PHASES.map(p=>{const r=p.res?p.res():null;let cls,side;

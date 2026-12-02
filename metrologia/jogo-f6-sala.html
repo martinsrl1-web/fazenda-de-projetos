@@ -341,7 +341,7 @@ function tryDoor(){const dc=doneCount();
 function showEnd(){$('endSheet').classList.remove('hide');
  const secs=Math.round(((G.tEnd||Date.now())-G.t0)/1000),tm=`${Math.floor(secs/60)} min ${secs%60} s`,ac=G.reads?Math.round(5/G.reads*100):0;
  const rows=PIECES.map((p,i)=>`<tr><td>${i+1}. ${p.nome}</td><td>${SYS[p.sys].nome}</td><td class="num">${G.log.filter(x=>x[0]===i&&!x[1]).length}</td></tr>`).join('');
- $('endPanel').innerHTML=`<span class="task">Fase 6 concluída</span><h1>Você saiu da sala!</h1><p class="eq">Parabéns, <b>${esc(G.nome)}</b>. Você mediu as 5 peças e abriu o cadeado. Agora vem o <b>Desafio Final</b>, em Polegada Fracionária (1/128").</p>
+ $('endPanel').innerHTML=`<span class="task">Fase 6 concluída</span><h1>Você saiu da sala!</h1><p class="eq">Parabéns, <b>${esc(G.nome)}</b>. Você mediu as 5 peças e abriu o cadeado. Agora vem o <b>Desafio Final</b>: Caça ao Erro em Polegada Fracionária (1/128").</p>
   <div class="stats" style="margin-top:12px"><span>Pontos<b>${G.pts}</b></span><span>Leituras feitas<b>${G.reads}</b></span><span>Aproveitamento<b>${ac}%</b></span><span>Maior sequência<b>${G.best}</b></span><span>Tempo<b>${tm}</b></span></div>
   <table class="res"><thead><tr><th>Peça</th><th>Sistema de medição</th><th style="text-align:right">Erros</th></tr></thead><tbody>${rows}</tbody></table>
   <div class="row"><button class="act" id="goF2">Ir para a Fase 7 · Desafio Final ▸</button><button class="act ghost" id="copy">Copiar resultado</button><button class="act ghost" id="again">Jogar de novo</button><button class="act ghost" onclick="location.href='jogo-metrologia.html'">◂ Mapa de fases</button><span id="copied" class="copied"></span></div>`;

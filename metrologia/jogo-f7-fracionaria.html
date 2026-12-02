@@ -7,11 +7,11 @@
 <title>Fase 7 · Polegada Fracionária</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Big+Shoulders+Display:wght@700;800&display=swap">
 <style>
-/* VOICE: jogo de oficina, ordens curtas e diretas, padrão Fazenda de Projetos
-   IDEA: desafio final: a máquina só destrava com 12 leituras certas e simplificadas em polegada fracionária
-   PICTURE: escala fixa e nônio iguais aos do simulador "Paquímetro Polegada Fracionária" do site, num painel azul
+/* VOICE: jogo de oficina, curto e direto, padrão Fazenda de Projetos
+   IDEA: caça ao erro: o colega anotou as leituras em polegada fracionária; o aluno confere cada paquímetro e marca as anotações erradas
+   PICTURE: prancheta com 6 fichas, cada uma com a peça, o paquímetro (escala fixa e nônio iguais aos do site) e a anotação do colega
    COLOUR and TYPE: tokens do site (azul de palco, aço, laranja), Big Shoulders Display + Barlow
-   LAYOUT: barra do jogo, ficha do desafio com os cadeados, escala ampliada, resposta em fração e correção */
+   LAYOUT: barra do jogo, ordem, grade de 6 fichas, botão conferir, correção */
 :root{--bg:#E4EAEF;--panel:#F5F8FA;--ink:#14202B;--muted:#4F5F6C;--line:#B8C4CE;--accent:#A85400;--accent-ink:#fff;--ok:#17703F;--bad:#B3261E}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1926;--panel:#132638;--ink:#E8EEF3;--muted:#98AAB9;--line:#2A4258;--accent:#F2A93B;--accent-ink:#1a1204;--ok:#5FD08F;--bad:#FF8A80}}
 :root[data-theme="dark"]{--bg:#0D1926;--panel:#132638;--ink:#E8EEF3;--muted:#98AAB9;--line:#2A4258;--accent:#F2A93B;--accent-ink:#1a1204;--ok:#5FD08F;--bad:#FF8A80}
@@ -81,29 +81,37 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 @media (max-width:700px){.top{grid-template-columns:1fr}.ghud .opt{display:none}input.n{font-size:34px}}
 @media (prefers-reduced-motion:no-preference){.ticket{animation:in .35s ease-out}@keyframes in{from{transform:translateY(-8px);opacity:0}}}
 
-.stage{background:#14304D;border-radius:10px;padding:8px 4px 4px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-.stage svg{display:block;width:100%;height:auto;margin:0 auto}
-#zoom{cursor:grab;max-height:46vh}#zoom.fixed{cursor:default}#zoom.drag{cursor:grabbing}
-.ctl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;padding:8px 0 4px}
-.ctl button{font:700 18px/1 'Big Shoulders Display','Arial Narrow',sans-serif;min-width:62px;min-height:46px;padding:0 8px;border-radius:6px;border:1px solid #4E6E8E;background:#24486E;color:#E8EEF3;cursor:pointer;font-variant-numeric:tabular-nums}
-.ctl button:disabled{opacity:.35;cursor:default}
-.ctl i{width:12px}
-.ctl #acao button{background:#E07B00;border:2px solid #F2A93B;color:#fff;font-size:20px;padding:0 18px;min-height:48px}
 .top{margin-bottom:10px}.ticket{padding:8px 14px}.ghud{margin-bottom:10px}
-.ticket .t{font-size:clamp(24px,3vw,34px)}
-.ord{display:flex;align-items:center;justify-content:space-between;gap:14px}
-.ticket .s.ok{color:#17703F;font-weight:700}.ticket .s.no{color:#B3261E;font-weight:700}
-.ctl #acao{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}.ctl .fin .unit{color:#fff}.ctl .fin .fstack i{background:#fff}
-.lk{font-size:clamp(34px,5vh,52px);line-height:1}
-.resp{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
-input.n{font:800 40px/1 'Big Shoulders Display',sans-serif;min-height:54px;padding:4px 8px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:#14202B;text-align:center}
-.fin{display:inline-flex;align-items:center;gap:8px}.fin .unit{font:800 40px/1 'Big Shoulders Display',sans-serif}
-.fin .fstack{display:inline-flex;flex-direction:column;align-items:center;gap:4px}.fin .fstack i{display:block;width:100%;height:3px;background:var(--ink);border-radius:2px}
-input.n.w{width:2.6ch}input.n.f{width:3.2ch;font-size:30px;min-height:44px}
-.ord .fr,.fb .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.62em;line-height:1;margin:0 .08em}.fr span:first-child{border-bottom:2px solid currentColor;padding:0 .12em}
-.fb{margin-top:10px}
-.prog .row2 i.no{background:#B3261E}
-@media (max-width:700px){.ctl button{min-width:54px;font-size:16px}.ctl i{display:none}}
+.ticket .t{font-size:clamp(22px,2.7vw,30px)}.ticket .s.ok{color:#17703F;font-weight:700}.ticket .s.no{color:#B3261E;font-weight:700}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ficha{position:relative;background:#FFFDF6;border:3px solid #D9C9A0;border-radius:10px;padding:8px;cursor:pointer;user-select:none;-webkit-user-select:none;box-shadow:0 4px 0 #C9B88A;transition:transform .1s}
+.ficha:active{transform:scale(.98)}
+.ficha .cab{display:flex;align-items:center;gap:8px;font:700 15px/1.1 Barlow,sans-serif;color:#14202B}.ficha .cab img{height:30px;width:auto;max-width:40%;object-fit:contain}
+.ficha svg{display:block;width:100%;height:auto;margin:6px 0}
+.anot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:2px dashed #D9C9A0;padding-top:6px}
+.anot span{font:600 13px/1.1 Barlow,sans-serif;color:#4F5F6C}
+.anot b{font:800 clamp(24px,2.8vw,32px)/1 'Comic Sans MS','Segoe Print','Bradley Hand',cursive;color:#1D3B8C}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.62em;line-height:1;margin:0 .06em}.fr span:first-child{border-bottom:2px solid currentColor;padding:0 .12em}
+.ficha.marc{border-color:#B3261E;background:#FFF1EF;box-shadow:0 4px 0 #8E1A14}
+.ficha.marc::after{content:'✗ ERRADA';position:absolute;top:8px;right:8px;background:#B3261E;color:#fff;font:800 15px/1 'Big Shoulders Display',sans-serif;padding:5px 9px;border-radius:6px;transform:rotate(6deg)}
+.ficha .res{position:absolute;inset:0;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;text-align:center;padding:8px;font:700 15px/1.2 Barlow,sans-serif}
+.ficha .res b{font:900 clamp(26px,3vw,36px)/1 'Big Shoulders Display',sans-serif}
+.ficha .res.ok{background:#17703FE0}.ficha .res.no{background:#B3261EE6}
+.ficha.fim{cursor:default}
+.acoes{display:flex;justify-content:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.acoes .act{font-size:20px;min-height:52px;padding:0 24px}
+@media (max-width:900px){.grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.flash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;color:#fff;text-align:center;cursor:pointer;padding:20px}
+.flash.hide{display:none}
+.flash.ok{background:radial-gradient(circle,#22A55B 0%,#17703F 70%)}.flash.no{background:radial-gradient(circle,#E0443A 0%,#8E1A14 70%)}
+.flash .big{width:min(38vh,46vw);height:min(38vh,46vw);border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font:900 min(28vh,34vw)/1 Arial,sans-serif;box-shadow:0 0 0 18px #ffffff40,0 20px 50px #0006;animation:bate .55s cubic-bezier(.2,1.6,.4,1)}
+.flash.ok .big{color:#17703F}.flash.no .big{color:#B3261E}
+.flash h2{margin:0;font:900 min(14vh,16vw)/.95 'Big Shoulders Display',Impact,sans-serif;letter-spacing:.04em;text-shadow:0 6px 18px #0006;animation:bate .55s .08s cubic-bezier(.2,1.6,.4,1) both}
+.flash p{margin:0;font:800 min(4.2vh,5vw)/1.2 Barlow,sans-serif;max-width:900px;background:#00000033;padding:10px 20px;border-radius:12px}
+.flash small{font:600 18px/1 Barlow,sans-serif;opacity:.85}
+.flash.no .big{animation:bate .55s cubic-bezier(.2,1.6,.4,1),treme .5s .55s}
+@keyframes bate{from{transform:scale(.2);opacity:0}}
+@keyframes treme{20%,60%{transform:translateX(-22px)}40%,80%{transform:translateX(22px)}}
 </style>
 </head>
 <body>
@@ -115,97 +123,78 @@ input.n.w{width:2.6ch}input.n.f{width:3.2ch;font-size:30px;min-height:44px}
 <main>
   <div class="game">
     <div class="ghud" id="ghud"></div>
-    <div class="top"><div class="ticket" id="ticket"></div><div class="prog"><span>Cadeados da máquina</span><div class="row2" id="prog"></div></div></div>
-    <div class="stage">
-      <svg id="zoom" viewBox="0 0 2000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Escala fixa e nônio do paquímetro">
-        <defs><clipPath id="cb"><rect x="22" y="22" width="1956" height="306"/></clipPath></defs>
-        <rect x="20" y="20" width="1960" height="310" rx="6" fill="#C9CBCD" stroke="#373435" stroke-width="5"/>
-        <g id="beam" clip-path="url(#cb)"></g><g id="plate"></g><g id="guide" stroke-linecap="round"></g>
-      </svg>
-      <div class="ctl" id="ctl"><span id="acao"></span></div>
-    </div>
+    <div class="top"><div class="ticket" id="ticket"></div><div class="prog"><span>Pranchetas</span><div class="row2" id="prog"></div></div></div>
+    <div class="grade" id="grade"></div>
+    <div class="acoes" id="acoes"></div>
   </div>
   <section class="panel" id="panel" aria-live="polite"></section>
 </main>
+<div class="flash hide" id="flash" role="alert" aria-live="assertive"></div>
 <div class="modal hide" id="modal"><div class="mcard" id="mcard"></div></div>
 <script>
 (function(){
-/* Polegada milesimal: escala fixa .025" (25 milésimos), nônio de 25 divisões, resolução .001" (igual ao simulador do site). */
-const FD=8,ND=8,PPU=7.5,MAX=704,ZX=640,MARG=150,LINE=330,W=2000,BX0=22,BX1=1978;
-const $=id=>document.getElementById(id),Z=$('zoom'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
-function parts(u,den=128){const w=Math.floor(u/den);let n=u%den,d=den;if(n){const g=gcd(n,d);n/=g;d/=g}return{w,n,d}}
+/* Polegada Fracionária (1/128"): escala fixa em 1/16", nônio de 8 divisões (igual ao simulador do site). u = 1/128". */
+const FD=8,ND=8,PPU=7.5,LINE=300,Z0=150,VD=(FD-1)*PPU,VL=ND*VD,VW=Z0+VL+120;
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)],gcd=(a,b)=>b?gcd(b,a%b):a;
+function parts(u){const w=Math.floor(u/128);let n=u%128,d=128;if(n){const g=gcd(n,d);n/=g;d/=g}return{w,n,d}}
 function fTxt(u){const {w,n,d}=parts(u);return n?`${w?w+' ':''}${n}/${d}"`:`${w}"`}
 function fHTML(u){const {w,n,d}=parts(u);if(!n)return `${w}"`;return `${w?w:''}<span class="fr"><span>${n}</span><span>${d}</span></span>"`}
-function simpChain(n,d){let s=`${n}/${d}`;while(n%2===0&&d>1){n/=2;d/=2;s+=` = ${n}/${d}`}return s}
-/* 12 leituras: 4 abaixo de 1", 4 entre 1" e 3", 4 entre 3" e 5" (u em 1/128") */
-const FAIXA=[[9,126],[9,126],[9,126],[9,126],[130,382],[130,382],[130,382],[130,382],[386,638],[386,638],[386,638],[386,638]];
-const TOTAL=FAIXA.length,KEY='fp-jogo-f7-v1',NK='fp-jogo-nome';
-const fresh=()=>({nome:'',step:0,pts:0,err:0,meio:0,streak:0,best:0,t0:Date.now(),tEnd:0,done:false});
-let G=fresh();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.step!==undefined)G=Object.assign(G,s)}catch(e){}
+function simp(n,d){let s=`${n}/${d}`;while(n%2===0&&d>1){n/=2;d/=2;s+=` = ${n}/${d}`}return s}
+function explain(u){const n=Math.floor(u/FD),r=u%FD,w=Math.floor(n/16),k=n%16,tot=k*8+r;
+ return `Escala fixa: ${w?w+'" e ':''}${k} divisões de 1/16" (${k*8}/128). Nônio: ${r?r+'º traço = '+r+'/128':'zero'}. ${w?w+'" + ':''}${tot}/128${tot&&tot%2===0?' → '+simp(tot,128):''} = <b>${fTxt(u)}</b>`}
+function mini(u){const cam=u-Z0/PPU;let h=`<rect x="4" y="20" width="${VW-8}" height="${LINE-20}" rx="6" fill="#C9CBCD" stroke="#373435" stroke-width="5"/>`;
+ const first=Math.max(0,Math.floor(cam/FD)-1),last=Math.ceil((cam+VW/PPU)/FD)+1;
+ for(let m=first;m<=last;m++){const x=(m*FD-cam)*PPU;if(x<10||x>VW-10)continue;const L=m%16===0?215:m%8===0?175:m%4===0?140:m%2===0?108:78;
+  h+=`<line x1="${x}" x2="${x}" y1="${LINE-L}" y2="${LINE}" stroke="#1A1819" stroke-width="${m%16===0?6:4}"/>`;
+  if(m%16===0&&x>30&&x<VW-30)h+=`<text x="${x}" y="${LINE-L-8}" text-anchor="middle" font-size="52" font-weight="900" font-family="'Arial Black',Arial,sans-serif" fill="#14202B">${m/16}</text>`}
+ const inch=Math.floor(u/128),xi=(inch*128-cam)*PPU;if(xi<30)h+=`<rect x="12" y="26" width="120" height="58" rx="7" fill="#14202B"/><text x="72" y="70" text-anchor="middle" font-size="40" font-weight="800" font-family="Arial,sans-serif" fill="#F2A93B">◂ ${inch}"</text>`;
+ const z=Z0,yb=LINE+230;h+=`<rect x="${z-50}" y="${LINE}" width="${VL+100}" height="230" fill="#E6E7E8" stroke="#373435" stroke-width="5"/>`;
+ for(let k=0;k<=ND;k++){const x=z+k*VD,lb=k%4===0;h+=`<line x1="${x}" x2="${x}" y1="${LINE}" y2="${LINE+(lb?120:80)}" stroke="#1A1819" stroke-width="${k===0?6:4}"/>`;if(lb)h+=`<text x="${x}" y="${LINE+195}" text-anchor="middle" font-size="52" font-weight="700" font-family="Arial,sans-serif" fill="#1A1819">${k}</text>`}
+ return `<svg viewBox="0 0 ${VW} ${yb+6}" aria-hidden="true">${h}</svg>`}
+const PECAS=[['jogo-f3/eixo.webp','Eixo'],['jogo-f3/bucha.webp','Bucha'],['jogo-f3/bloco.webp','Bloco'],['jogo-f3/eixo_escalonado.webp','Eixo escalonado'],['jogo-f3/furo_passante.webp','Placa'],['jogo-f3/canal.webp','Bloco com canal'],['jogo-f1/pino.webp','Pino'],['jogo-f3/degrau.webp','Bloco com degrau']];
+/* 3 pranchetas: abaixo de 1", de 1" a 3", de 3" a 5"; 6 fichas em cada, 2 ou 3 com a anotação errada */
+const FAIXA=[[9,126],[130,382],[386,638]],NR=3,NF=6,KEY='fp-jogo-f7-v2',NK='fp-jogo-nome';
+function errada(u,r){const c=[u+1,u-1,u+2,u-2,u+8,u-8,u+16,u-16].concat(r?[u+128,u-128]:[]).filter(v=>v>4&&v!==u&&v%128!==0&&(r||v<128));return pick(c)}
+function prancheta(r){const [a,b]=FAIXA[r],ne=rnd(2,3),err=[...Array(NF)].map((_,i)=>i<ne).sort(()=>Math.random()-.5),ps=PECAS.slice().sort(()=>Math.random()-.5);
+ return err.map((e,i)=>{let u;do{u=rnd(a,b)}while(u%8===0);return{u,anot:e?errada(u,r):u,p:PECAS.indexOf(ps[i]),m:false}})}
+const fresh=()=>({nome:'',r:0,pts:0,err:0,ok:0,t0:Date.now(),tEnd:0,done:false,hist:[]});
+let G=fresh();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.r!==undefined)G=Object.assign(G,s)}catch(e){}
 try{G.nome=G.nome||localStorage.getItem(NK)||''}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G));if(G.nome)localStorage.setItem(NK,G.nome)}catch(e){}};
-const S={p:0,cam:0,answered:false,last:null};
-const VD=(FD-1)*PPU,VL=ND*VD,zeroX=()=>(S.p-S.cam)*PPU;
-const centerCam=()=>{S.cam=Math.min(S.p-ZX/PPU,Math.floor(S.p/128)*128-80/PPU)};
-function drawBeam(){let h='';const first=Math.max(0,Math.floor(S.cam/FD)-1),last=Math.ceil((S.cam+W/PPU)/FD)+1,maxm=6.5*16;
- for(let m=first;m<=Math.min(last,maxm);m++){const x=(m*FD-S.cam)*PPU;if(x<BX0||x>BX1)continue;const L=m%16===0?225:m%8===0?180:m%4===0?145:m%2===0?112:82;
-  h+=`<line x1="${x}" x2="${x}" y1="${LINE-L}" y2="${LINE}" stroke="#2A2829" stroke-width="${m%16===0?5:3.4}"/>`;
-  if(m%16===0){const lab=m/16,half=66*0.32*String(lab).length+4;if(x-half>BX0+6&&x+half<BX1-6)h+=`<text x="${x}" y="${LINE-L-10}" text-anchor="middle" font-size="66" font-weight="900" font-family="'Arial Black',Arial,Helvetica,sans-serif" fill="#14202B">${lab}</text>`}}
- const inch=Math.floor(S.p/128),xi=(inch*128-S.cam)*PPU;
- if(S.cam>0&&xi<BX0+40)h+=`<rect x="${BX0+8}" y="${BX0+8}" width="150" height="54" rx="6" fill="#14202B" opacity=".85"/><text x="${BX0+83}" y="${BX0+46}" text-anchor="middle" font-size="34" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="#F2A93B">◂ ${inch}"</text>`;
- $('beam').innerHTML=h}
-function drawPlate(){const z=zeroX(),x0=z-110,x1=z+VL+110,yb=LINE+230;
- let h=`<rect x="${x0}" y="${LINE}" width="${x1-x0}" height="230" fill="#E6E7E8"/><path d="M${x0} ${LINE} V${yb-6} Q${x0} ${yb} ${x0+6} ${yb} H${x1-6} Q${x1} ${yb} ${x1} ${yb-6} V${LINE}" fill="none" stroke="#373435" stroke-width="5"/>`;
- for(let k=0;k<=ND;k++){const x=z+k*VD,lab=k%4===0;h+=`<line x1="${x}" x2="${x}" y1="${LINE}" y2="${LINE+(lab?120:80)}" stroke="#2A2829" stroke-width="${k===0?5:3.4}"/>`;if(lab)h+=`<text x="${x}" y="${LINE+170}" text-anchor="middle" font-size="40" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="#2A2829">${k}</text>`}
- h+=`<text x="${x1-14}" y="${LINE+214}" text-anchor="end" font-size="26" font-family="Arial,Helvetica,sans-serif" fill="#4A4849">1/128 in</text>`;$('plate').innerHTML=h}
-function drawGuide(){let g='';if(S.answered){const n=Math.floor(S.p/FD),r=S.p%FD,z=zeroX(),xm=(n*FD-S.cam)*PPU;
-  if(xm>BX0&&xm<BX1)g+=`<line x1="${xm}" x2="${xm}" y1="${LINE-240}" y2="${LINE-4}" stroke="#E07B00" stroke-width="7" stroke-dasharray="20 14" opacity=".85"/>`;
-  const xa=z+r*VD;g+=`<line x1="${xa}" x2="${xa}" y1="${LINE-200}" y2="${LINE+118}" stroke="#E07B00" stroke-width="7" opacity=".6"/><circle cx="${xa}" cy="${LINE+132}" r="11" fill="#E07B00"/>`}
- $('guide').innerHTML=g}
-function draw(){drawBeam();drawPlate();drawGuide()}
-function explain(u){const n=Math.floor(u/FD),r=u%FD,w=Math.floor(n/16),k=n%16;
- const tot=k*8+r;return `Escala fixa: ${w?`<b>${w}"</b> e `:''}<b>${k}</b> divisões de 1/16"${k?` = ${k*8}/128"`:''}. Nônio: ${r?`<b>${r}º</b> traço = <b>${r}/128"</b>`:'o zero coincide, nada a somar'}. Soma: ${w?w+'" + ':''}${k*8}/128 + ${r}/128 = ${w?w+' ':''}${tot}/128${tot&&tot%2===0?` → simplificando: ${simpChain(tot,128)}`:''} → leitura <b>${fTxt(u)}</b>.`}
-const val=id=>{const x=($(id)?.value||'').trim();return x===''?null:x};
-function readFrac(){const w=val('aw'),n=val('an'),d=val('ad');if(w===null&&n===null)return null;
- const Wv=w===null?0:parseInt(w,10),N=n===null?0:parseInt(n,10),D=n===null?1:parseInt(d===null?'':d,10);
- if([Wv,N].some(x=>isNaN(x)||x<0)||isNaN(D)||D<=0)return{bad:true};
- return{u:(Wv*D+N)*128/D,simp:N===0||(gcd(N,D)===1&&N<D),txt:(Wv?Wv+(N?' ':''):'')+(N?N+'/'+D:'')+'"'}}
-function hud(){const sq=Math.min(G.streak,5);
- $('ghud').innerHTML=`<div class="who">Aluno: <b>${esc(G.nome||'—')}</b></div><div>Cadeados <b>${Math.min(G.step,TOTAL)}/${TOTAL}</b></div><div>Pontos: <b>${G.pts}</b></div><div class="opt">Sequência: <span class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<sq?'on':''}"></i>`).join('')}</span></div>`;
- $('prog').innerHTML=FAIXA.map((_,i)=>`<i class="${i<G.step?'ok':i===G.step?'cur':''}"></i>`).join('')}
-function nova(){const [a,b]=FAIXA[Math.min(G.step,TOTAL-1)];let t;do{t=rnd(a,b)}while(t%8===0||t===S.p);S.p=t;centerCam();S.answered=false;S.last=null;render()}
-function render(){hud();const ok=S.answered&&S.last&&S.last.ok;
- $('ticket').innerHTML=`<div class="n">Desafio final · cadeado ${ok?G.step:Math.min(G.step+1,TOTAL)} de ${TOTAL} · Polegada Fracionária (1/128")</div><div class="ord"><div><div class="t">Qual é a leitura?</div>${S.answered?`<div class="s ${S.last.ok?'ok':'no'}">${S.last.ok?(S.last.simp?'✓ Certo! Cadeado aberto. +10':`✓ Valor certo, mas faltou simplificar: o certo é ${fTxt(S.p)}. +5`):`✗ Você escreveu ${esc(S.last.txt)}. Veja a correção abaixo.`}</div>`:`<div class="s">Leia a escala fixa e o nônio e escreva a fração <b>simplificada</b>.</div>`}</div><span class="lk" aria-hidden="true">${ok?'🔓':'🔒'}</span></div>`;
- draw();panel()}
-function panel(){let h='';const last=G.step>=TOTAL;
- const INP=`<span class="fin"><input class="n w" id="aw" inputmode="numeric" autocomplete="off" aria-label="Polegadas inteiras"><span class="fstack"><input class="n f" id="an" inputmode="numeric" autocomplete="off" aria-label="Numerador"><i></i><input class="n f" id="ad" inputmode="numeric" autocomplete="off" aria-label="Denominador"></span><span class="unit">"</span></span>`;
- $('acao').innerHTML=!S.answered?`${INP}<button class="act" id="ok">Conferir a leitura</button>`:`<button class="act" id="nx">${S.last.ok?(last?'Ver o resultado':'Próximo cadeado ▸'):'Outra leitura parecida ▸'}</button>`;
- if(!S.answered)h=`<span class="task">Como escrever</span><div class="resp"><span class="eq" style="margin:0">Polegadas inteiras à esquerda (deixe vazio se for menor que 1") e a fração à direita. Ex.: 1 <span class="fr"><span>5</span><span>32</span></span>"</span></div>`;
- else{const l=S.last;h=`<div class="fb ${l.ok?'ok':'no'}"><strong>${l.ok?(l.simp?'Certo! +10':'Quase! +5'):'Não foi dessa vez.'}</strong><br>A leitura é <b>${fHTML(S.p)}</b>. <span class="eq">${explain(S.p)}</span></div>`}
- $('panel').innerHTML=h;
- if($('ok'))$('ok').onclick=conferir;if($('nx'))$('nx').onclick=()=>{if(G.step>=TOTAL)fim();else nova()};
- $('acao').querySelectorAll('input.n').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')conferir()})}
-function conferir(){if(S.answered)return;const r=readFrac();if(!r||r.bad){$('aw')&&$('an').focus();return}
- const ok=Math.abs(r.u-S.p)<1e-9;S.last={ok,simp:r.simp,txt:r.txt};
- if(ok){G.pts+=r.simp?10:5;if(!r.simp)G.meio++;G.streak=r.simp?G.streak+1:0;G.best=Math.max(G.best,G.streak);G.step++;if(G.step>=TOTAL){G.done=true;G.tEnd=Date.now()}}
- else{G.err++;G.streak=0}
- S.answered=true;save();render()}
-function estrelas(){const ac=TOTAL/(TOTAL+G.err+(G.meio||0)/2);return ac>=.9?3:ac>=.7?2:1}
-function fim(){const st=estrelas(),secs=Math.round(((G.tEnd||Date.now())-G.t0)/1000),ac=Math.round(TOTAL/(TOTAL+G.err)*100);
- modal(`<span class="task">Fase 7 concluída</span><h2>Máquina destravada!</h2><p>Você terminou o Jogo de Metrologia.</p><div class="stars">${[1,2,3].map(i=>`<span class="${i<=st?'':'off'}">★</span>`).join('')}</div>
- <div class="stats"><span>Pontos<b>${G.pts}</b></span><span>Acertos de primeira<b>${ac}%</b></span><span>Erros<b>${G.err}</b></span><span>Sem simplificar<b>${G.meio||0}</b></span><span>Tempo<b>${Math.floor(secs/60)} min ${secs%60} s</b></span></div>
+let F=null,conferido=false;
+function hud(){$('ghud').innerHTML=`<div class="who">Aluno: <b>${esc(G.nome||'—')}</b></div><div>Prancheta <b>${Math.min(G.r+1,NR)}/${NR}</b></div><div>Pontos: <b>${G.pts}</b></div>`;
+ $('prog').innerHTML=[...Array(NR)].map((_,i)=>`<i class="${i<G.r?'ok':i===G.r?'cur':''}"></i>`).join('')}
+function render(){hud();const marc=F.filter(x=>x.m).length;
+ $('ticket').innerHTML=`<div class="n">Caça ao erro · prancheta ${G.r+1} de ${NR} · Polegada Fracionária (1/128")</div><div class="t">O colega anotou as leituras. Quais estão erradas?</div><div class="s">${conferido?'Veja a correção de cada ficha.':`Leia cada paquímetro e toque nas fichas com a anotação <b>errada</b>. Marcadas: ${marc}.`}</div>`;
+ $('grade').innerHTML=F.map((x,i)=>{const certa=x.anot===x.u,acertou=x.m!==certa;
+  return `<div class="ficha${x.m?' marc':''}${conferido?' fim':''}" data-i="${i}" role="button" tabindex="0" aria-pressed="${x.m}"><div class="cab"><img src="${PECAS[x.p][0]}" alt=""><span>${PECAS[x.p][1]}</span></div>${mini(x.u)}<div class="anot"><span>Anotação do colega:</span><b>${fHTML(x.anot)}</b></div>`+
+  (conferido?`<div class="res ${acertou?'ok':'no'}"><b>${acertou?'✓ CERTO':'✗ ERRADO'}</b>${certa?'A anotação estava certa.':'A anotação estava errada.'}<span>Leitura: <b style="font-size:26px">${fHTML(x.u)}</b></span></div>`:'')+`</div>`}).join('');
+ if(!conferido)$('grade').querySelectorAll('.ficha').forEach(f=>{const t=()=>{const x=F[+f.dataset.i];x.m=!x.m;render()};f.onclick=t;f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
+ $('acoes').innerHTML=conferido?`<button class="act" id="nx">${G.r>=NR?'Ver o resultado':'Próxima prancheta ▸'}</button>`:`<button class="act" id="cf">Conferir a prancheta</button>`;
+ if($('cf'))$('cf').onclick=conferir;if($('nx'))$('nx').onclick=()=>{if(G.r>=NR)fim();else nova()}}
+function conferir(){if(conferido)return;let ac=0;F.forEach(x=>{if(x.m!==(x.anot===x.u))ac++});const er=NF-ac;
+ G.pts+=ac*5;G.ok+=ac;G.err+=er;G.hist.push({ac,er});G.r++;if(G.r>=NR){G.done=true;G.tEnd=Date.now()}conferido=true;save();
+ flash(er===0,er===0?'Você encontrou todos os erros do colega!':`Você errou ${er} de ${NF} fichas. Veja a correção.`);
+ $('panel').innerHTML=`<div class="fb ${er?'no':'ok'}"><strong>${er?`${ac} de ${NF} fichas certas`:'Prancheta perfeita!'}</strong><ul style="margin:6px 0 0;padding-left:1.1em">${F.map(x=>`<li><b>${PECAS[x.p][1]}</b>: anotado ${fTxt(x.anot)} · ${x.anot===x.u?'<b style="color:#17703F">anotação certa</b>':'<b style="color:#B3261E">anotação errada</b>'}. <span class="eq">${explain(x.u)}</span></li>`).join('')}</ul></div>`;
+ render()}
+let AC=null;function som(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,n=ok?[523,659,784,1047]:[300,220];n.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.12);g.gain.exponentialRampToValueAtTime(.25,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.12+(ok?.25:.35));o.connect(g).connect(AC.destination);o.start(t+i*.12);o.stop(t+i*.12+.4)})}catch(e){}}
+function flash(ok,txt){const f=$('flash');f.className='flash '+(ok?'ok':'no');f.innerHTML=`<div class="big">${ok?'✓':'✗'}</div><h2>${ok?'CERTO!':'ERRADO!'}</h2><p>${txt}</p><small>Toque para continuar</small>`;som(ok);
+ clearTimeout(flash.t);const fecha=()=>{f.classList.add('hide');clearTimeout(flash.t)};f.onclick=fecha;flash.t=setTimeout(fecha,2600)}
+function nova(){F=prancheta(G.r);conferido=false;$('panel').innerHTML='';render();window.scrollTo({top:0,behavior:'smooth'})}
+function fim(){const ac=G.ok/Math.max(1,G.ok+G.err),st=ac>=.9?3:ac>=.7?2:1,secs=Math.round(((G.tEnd||Date.now())-G.t0)/1000);
+ modal(`<span class="task">Fase 7 concluída</span><h2>Erros encontrados!</h2><p>Você terminou o Jogo de Metrologia.</p><div class="stars">${[1,2,3].map(i=>`<span class="${i<=st?'':'off'}">★</span>`).join('')}</div>
+ <div class="stats"><span>Pontos<b>${G.pts}</b></span><span>Fichas certas<b>${G.ok} de ${NR*NF}</b></span><span>Tempo<b>${Math.floor(secs/60)} min ${secs%60} s</b></span></div>
  <div class="row" style="justify-content:center"><button class="act" onclick="location.href='jogo-metrologia.html'">Voltar ao mapa ▸</button><button class="act ghost" data-act="again">Jogar de novo</button></div>`)}
 function modal(h){$('mcard').innerHTML=h;$('modal').classList.remove('hide');const f=$('mcard').querySelector('input,button');f&&f.focus()}
 function closeModal(){$('modal').classList.add('hide')}
 function nameGate(){modal(`<h2>Quem vai entrar na oficina?</h2><p class="eq">Digite seu nome para começar.</p><input type="text" id="nm" autocomplete="name" placeholder="Seu nome"><button class="act" data-act="name" style="width:100%">Entrar</button>`);$('nm').onkeydown=e=>{if(e.key==='Enter')$('mcard').querySelector('[data-act=name]').click()}}
-function intro(){modal(`<span class="task">Fase 7 · Desafio final</span><h2>Destrave a máquina</h2><p style="text-align:left">A máquina tem <b>12 cadeados</b>. Cada um só abre com a leitura certa do paquímetro em <b>Polegada Fracionária (1/128")</b>.</p><ul style="text-align:left"><li>Escreva a fração <b>simplificada</b>: leitura certa e simplificada vale 10 pontos; certa sem simplificar vale 5.</li><li>As primeiras leituras são menores que 1"; as últimas vão até 5".</li></ul><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
+function intro(){modal(`<span class="task">Fase 7 · Desafio final</span><h2>Caça ao Erro</h2><p style="text-align:left">Um colega mediu as peças em <b>Polegada Fracionária (1/128")</b> e anotou as leituras na prancheta, mas algumas estão erradas.</p><ul style="text-align:left"><li>Leia o paquímetro de cada ficha e compare com a anotação.</li><li>Toque nas fichas com a anotação <b>errada</b> e depois em <b>Conferir a prancheta</b>.</li><li>São <b>3 pranchetas</b> de 6 fichas: abaixo de 1", de 1" a 3" e de 3" a 5".</li></ul><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
  if(a==='name'){const v=$('nm').value.trim();if(!v){$('nm').focus();return}G.nome=v;G.t0=Date.now();save();closeModal();hud();intro()}
  else if(a==='start'){closeModal();G.t0=Date.now();save()}
  else if(a==='again'){const n=G.nome;G=fresh();G.nome=n;save();closeModal();nova()}});
-if(G.done){S.p=37;centerCam();S.answered=true;S.last={ok:true,simp:true,txt:''};render();fim()}
-else{nova();if(!G.nome)nameGate();else if(!G.step&&!G.err)intro()}
+if(G.done){F=prancheta(0);conferido=true;hud();fim()}else{nova();if(!G.nome)nameGate();else if(!G.r&&!G.ok&&!G.err)intro()}
 })();
 </script>
 <script>(function(){const b=document.getElementById('fsBtn'),d=document.documentElement,req=d.requestFullscreen||d.webkitRequestFullscreen,ex=document.exitFullscreen||document.webkitExitFullscreen,cur=()=>document.fullscreenElement||document.webkitFullscreenElement;if(!b)return;if(!req){b.hidden=true;return}const up=()=>{b.textContent=cur()?'✕ Sair da tela inteira':'⛶ Tela inteira'};b.onclick=()=>{try{cur()?ex.call(document):req.call(d)}catch(e){}};document.addEventListener('fullscreenchange',up);document.addEventListener('webkitfullscreenchange',up);up()})();</script>
