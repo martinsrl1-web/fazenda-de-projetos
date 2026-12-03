@@ -64,6 +64,10 @@ footer img{width:46px; height:46px; display:block; margin:0 auto 8px}
 .conv .lista li{padding:8px 12px; border-radius:10px; background:#f4f3f8; font-size:.92rem}
 .conv .lista li.ok{background:#e6f4ec; color:#1d5e3a}.conv .lista li.erro{background:#fde7e7; color:#8a1c1c}
 .conv label.btn{cursor:pointer}
+.conv .lista li{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.conv .lista li .acoes{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap}
+.conv .lista li button{font:inherit; font-size:.85rem; padding:6px 12px; border-radius:8px; border:1px solid var(--navy); background:#fff; color:var(--navy); cursor:pointer; font-weight:600}
+.conv .lista li button.prim{background:var(--navy); color:#fff}
 </style>
 </head>
 <body>
@@ -121,13 +125,14 @@ footer img{width:46px; height:46px; display:block; margin:0 auto 8px}
   </div>
 
   <section class="conv" id="word">
-    <h2>Gerar o Word de uma cópia (.json)</h2>
-    <p>Anexe a <b>cópia do trabalho (.json)</b>, a que a equipe baixa em “Salvar cópia” ou que chega no Drive do professor junto com o envio. O site descobre se o TCC é de Mecânica ou de PCP e baixa o TCC formatado em Word.</p>
-    <p class="small" style="font-size:.88rem;opacity:.8">Dá para escolher vários arquivos de uma vez. Nada é alterado no trabalho que estiver aberto no assistente.</p>
-    <div class="btns" style="margin-top:10px"><label class="btn prim">Anexar arquivos .json<input type="file" id="convArq" accept=".json,application/json" multiple hidden></label></div>
+    <h2>Abrir uma cópia do TCC (.json)</h2>
+    <p>Anexe a <b>cópia do trabalho (.json)</b>, a que a equipe baixa em “Salvar cópia” ou que chega no Drive do professor junto com o envio. O site descobre se o TCC é de Mecânica ou de PCP e <b>abre a cópia no assistente</b>, para continuar o trabalho ou baixar o Word.</p>
+    <p class="small" style="font-size:.88rem;opacity:.8">Escolhendo vários arquivos de uma vez, aparece uma lista: cada um tem o botão para abrir no assistente e o botão para só baixar o Word.</p>
+    <div class="btns" style="margin-top:10px"><label class="btn prim">Anexar cópia .json<input type="file" id="convArq" accept=".json,application/json" multiple hidden></label></div>
     <ul class="lista" id="convLista"></ul>
   </section>
 </main>
+<script src="transferencia.js"></script>
 
 <footer>
   <img src="../marca/ceep-branco.png" alt="">
@@ -175,13 +180,36 @@ footer img{width:46px; height:46px; display:block; margin:0 auto 8px}
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
     return { nome: a.download, curso: c.nome, titulo: String(d.trabalho.titulo || '').replace(/\*/g, '').trim() };
   }
-  document.getElementById('convArq').onchange = e => {
+  async function ler(file) {
+    let d;
+    try { d = JSON.parse(await file.text()); } catch (e) { throw new Error('não é um arquivo .json válido.'); }
+    if (!d || !d.trabalho || !CURSOS[d.app]) throw new Error('não é uma cópia do Assistente do TCC.');
+    return d;
+  }
+  async function abrir(d) {
+    if (!window.TransfTCC) { alert('Não consegui abrir a cópia neste navegador.'); return; }
+    await TransfTCC('put', d);
+    location.href = CURSOS[d.app].pasta + '?abrir';
+  }
+  document.getElementById('convArq').onchange = async e => {
     const arqs = Array.from(e.target.files); e.target.value = '';
-    arqs.forEach(f => {
-      const li = document.createElement('li'); li.textContent = `${f.name}: na fila…`; lista.appendChild(li);
-      fila = fila.then(() => converter(f, li).then(r => { li.className = 'ok'; li.innerHTML = `✓ <b>${esc(r.titulo || f.name)}</b> (${r.curso}): baixado como ${esc(r.nome)}`; })
-        .catch(err => { console.error(err); li.className = 'erro'; li.textContent = `✗ ${f.name}: ${err.message || 'não consegui gerar o Word.'}`; }));
-    });
+    const lidos = [];
+    for (const f of arqs) {
+      const li = document.createElement('li'); lista.appendChild(li);
+      try {
+        const d = await ler(f); const c = CURSOS[d.app];
+        const tit = String(d.trabalho.titulo || '').replace(/\*\*/g, '').trim() || f.name;
+        li.innerHTML = `<span><b>${esc(tit)}</b> <span style="opacity:.75">(${c.nome})</span></span><span class="acoes"><button class="prim" data-a="abrir">Abrir no assistente</button><button data-a="word">Baixar o Word</button></span>`;
+        li.querySelector('[data-a=abrir]').onclick = () => abrir(d).catch(err => { console.error(err); alert('Não consegui abrir a cópia.'); });
+        li.querySelector('[data-a=word]').onclick = ev => {
+          const bt = ev.target; bt.disabled = true; bt.textContent = 'Gerando…';
+          fila = fila.then(() => converter(f, { set textContent(t) {} }).then(r => { bt.textContent = '✓ Word baixado'; })
+            .catch(err => { console.error(err); bt.textContent = 'Erro ao gerar'; bt.disabled = false; }));
+        };
+        lidos.push(d);
+      } catch (err) { li.className = 'erro'; li.textContent = `✗ ${f.name}: ${err.message}`; }
+    }
+    if (arqs.length === 1 && lidos.length === 1) await abrir(lidos[0]);
   };
 })();
 </script>

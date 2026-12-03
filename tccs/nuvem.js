@@ -271,9 +271,10 @@
       if (!o.url()) { if (b) b.hidden = true; return; }
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') aoEsconder(); });
       window.addEventListener('pagehide', aoSair);
-      aoAbrir();
+      if (!o.semVerificar) aoAbrir();
     },
     mudou() { if (o) mudou(); },
     ligado: () => !!st,
+    desligar() { clearTimeout(timer); timer = null; st = null; gravar(); botao(); status('Salvo neste navegador'); },
   };
 })();
