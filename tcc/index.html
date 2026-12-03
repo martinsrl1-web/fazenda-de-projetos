@@ -1210,6 +1210,16 @@ async function abrirTransferencia() {
   if (!d) return;
   try { await TransfTCC('del'); } catch (e) {}
   if (d.app !== 'tcc-mecanica-ceep') { toast('Essa cópia é de outro curso.'); return; }
+  if (d.arquivo) { // PDF ou Word anexado na página dos TCCs: usa o importador do assistente
+    if (!MODO_CORRECAO && window.NuvemTCC && NuvemTCC.ligado()) {
+      const ok = await dialogo('<p><b>Este computador está ligado à nuvem de uma equipe.</b></p><p class="small">Para abrir outro TCC, ele sai da nuvem antes (o trabalho da equipe continua guardado na nuvem).</p>', [['Cancelar', false], ['Sair da nuvem e abrir', true, 'primary']]);
+      if (!ok) return;
+      NuvemTCC.desligar();
+    }
+    for (let i = 0; i < 100 && !window.TCCImport; i++) await new Promise(r => setTimeout(r, 100));
+    await importarArquivo(new File([d.arquivo], d.nome || 'tcc.pdf', { type: d.arquivo.type }));
+    return;
+  }
   const nuvem = !MODO_CORRECAO && window.NuvemTCC && NuvemTCC.ligado();
   let msg = `<p><b>Abrir a cópia “${esc(L(d.trabalho.titulo).replace(/\*\*/g, '') || 'sem título')}”?</b></p>`;
   if (!trabalhoVazio() || tem(S.titulo) || S.integrantes.some(tem)) msg += '<p>O trabalho que está agora neste navegador será substituído.</p>';

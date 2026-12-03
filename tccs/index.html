@@ -125,10 +125,11 @@ footer img{width:46px; height:46px; display:block; margin:0 auto 8px}
   </div>
 
   <section class="conv" id="word">
-    <h2>Abrir uma cópia do TCC (.json)</h2>
+    <h2>Abrir um TCC (cópia .json, PDF ou Word)</h2>
     <p>Anexe a <b>cópia do trabalho (.json)</b>, a que a equipe baixa em “Salvar cópia” ou que chega no Drive do professor junto com o envio. O site descobre se o TCC é de Mecânica ou de PCP e <b>abre a cópia no assistente</b>, para continuar o trabalho ou baixar o Word.</p>
+    <p>Também dá para anexar o TCC em <b>PDF</b> ou <b>Word (.docx)</b>: escolha o curso e o assistente coloca cada parte no lugar. Confiram depois, porque partes com tabelas e figuras podem precisar de ajuste.</p>
     <p class="small" style="font-size:.88rem;opacity:.8">Escolhendo vários arquivos de uma vez, aparece uma lista: cada um tem o botão para abrir no assistente e o botão para só baixar o Word.</p>
-    <div class="btns" style="margin-top:10px"><label class="btn prim">Anexar cópia .json<input type="file" id="convArq" accept=".json,application/json" multiple hidden></label></div>
+    <div class="btns" style="margin-top:10px"><label class="btn prim">Anexar arquivo (.json, PDF ou Word)<input type="file" id="convArq" accept=".json,.pdf,.docx,application/json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden></label></div>
     <ul class="lista" id="convLista"></ul>
   </section>
 </main>
@@ -191,11 +192,23 @@ footer img{width:46px; height:46px; display:block; margin:0 auto 8px}
     await TransfTCC('put', d);
     location.href = CURSOS[d.app].pasta + '?abrir';
   }
+  async function abrirArquivo(f, app) {
+    if (!window.TransfTCC) { alert('Não consegui abrir o arquivo neste navegador.'); return; }
+    await TransfTCC('put', { app, arquivo: f, nome: f.name });
+    location.href = CURSOS[app].pasta + '?abrir';
+  }
   document.getElementById('convArq').onchange = async e => {
     const arqs = Array.from(e.target.files); e.target.value = '';
     const lidos = [];
     for (const f of arqs) {
       const li = document.createElement('li'); lista.appendChild(li);
+      if (/\.(pdf|docx)$/i.test(f.name)) {
+        const palpite = /pcp|planejamento|produ[cç][aã]o/i.test(f.name) ? 'tcc-pcp-ceep' : /mec[aâ]nica/i.test(f.name) ? 'tcc-mecanica-ceep' : '';
+        li.innerHTML = `<span><b>${esc(f.name)}</b> <span style="opacity:.75">· de qual curso é este TCC?</span></span><span class="acoes">` +
+          ['tcc-mecanica-ceep', 'tcc-pcp-ceep'].map(a => `<button class="${a === palpite ? 'prim' : ''}" data-app="${a}">Abrir no assistente de ${CURSOS[a].nome}</button>`).join('') + '</span>';
+        li.querySelectorAll('[data-app]').forEach(b => b.onclick = () => abrirArquivo(f, b.dataset.app).catch(err => { console.error(err); alert('Não consegui abrir o arquivo.'); }));
+        continue;
+      }
       try {
         const d = await ler(f); const c = CURSOS[d.app];
         const tit = String(d.trabalho.titulo || '').replace(/\*\*/g, '').trim() || f.name;
