@@ -57,6 +57,13 @@ h2{font-family:var(--f-tit); font-weight:800; text-transform:uppercase; font-siz
 footer{background:var(--navy); color:#d9d6ec; text-align:center; padding:22px 16px; font-size:.9rem; border-top:6px solid var(--red)}
 footer img{width:46px; height:46px; display:block; margin:0 auto 8px}
 @media (max-width:560px){ .barra nav{display:none} .capa{display:block} .capa .selo{width:230px; left:-60px; top:-70px; transform:none} .capa .txt{padding:150px 18px 30px} .capa h1{font-size:2.5rem} }
+.conv{background:#fff; border-radius:16px; padding:20px 22px; margin-top:28px; box-shadow:0 2px 0 var(--line); border-top:6px solid var(--navy)}
+.conv h2{font-family:var(--f-tit); text-transform:uppercase; font-size:1.6rem; color:var(--navy); margin-bottom:6px}
+.conv p{margin:6px 0}
+.conv .lista{list-style:none; margin-top:12px; display:flex; flex-direction:column; gap:6px}
+.conv .lista li{padding:8px 12px; border-radius:10px; background:#f4f3f8; font-size:.92rem}
+.conv .lista li.ok{background:#e6f4ec; color:#1d5e3a}.conv .lista li.erro{background:#fde7e7; color:#8a1c1c}
+.conv label.btn{cursor:pointer}
 </style>
 </head>
 <body>
@@ -112,6 +119,14 @@ footer img{width:46px; height:46px; display:block; margin:0 auto 8px}
       </div>
     </article>
   </div>
+
+  <section class="conv" id="word">
+    <h2>Gerar o Word de uma cópia (.json)</h2>
+    <p>Anexe a <b>cópia do trabalho (.json)</b>, a que a equipe baixa em “Salvar cópia” ou que chega no Drive do professor junto com o envio. O site descobre se o TCC é de Mecânica ou de PCP e baixa o TCC formatado em Word.</p>
+    <p class="small" style="font-size:.88rem;opacity:.8">Dá para escolher vários arquivos de uma vez. Nada é alterado no trabalho que estiver aberto no assistente.</p>
+    <div class="btns" style="margin-top:10px"><label class="btn prim">Anexar arquivos .json<input type="file" id="convArq" accept=".json,application/json" multiple hidden></label></div>
+    <ul class="lista" id="convLista"></ul>
+  </section>
 </main>
 
 <footer>
@@ -119,5 +134,56 @@ footer img{width:46px; height:46px; display:block; margin:0 auto 8px}
   CEEP Erotides Ângelo Nichele – Fazenda Rio Grande
   <div style="margin-top:8px;font-size:.8rem;opacity:.8">Área do professor: <a href="../tcc/correcao/" style="color:inherit">correção – Mecânica</a> · <a href="../tcc-pcp/correcao/" style="color:inherit">correção – PCP</a></div>
 </footer>
+
+<script>
+/* Gera o Word a partir de cópias .json: abre o assistente certo num quadro escondido (modo "conversor",
+   com armazenamento próprio), coloca a cópia e usa o mesmo gerador de Word do assistente. */
+(function () {
+  const CURSOS = { 'tcc-mecanica-ceep': { pasta: '../tcc/', nome: 'Mecânica', arq: 'Mecanica' }, 'tcc-pcp-ceep': { pasta: '../tcc-pcp/', nome: 'PCP', arq: 'PCP' } };
+  const quadros = {};
+  const lista = document.getElementById('convLista');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  function quadro(app) {
+    if (quadros[app]) return quadros[app];
+    quadros[app] = new Promise((res, rej) => {
+      const f = document.createElement('iframe');
+      f.style.cssText = 'position:absolute;width:1200px;height:800px;left:-99999px;top:0;border:0';
+      f.src = CURSOS[app].pasta + '?conversor';
+      f.onload = async () => {
+        const w = f.contentWindow;
+        for (let i = 0; i < 100; i++) { if (w.docx && w.TCCDocx && w.montarDocx && w.aplicarCopia) return res(w); await espera(100); }
+        rej(new Error('O gerador de Word não carregou. Verifique a internet e tente de novo.'));
+      };
+      document.body.appendChild(f);
+    });
+    return quadros[app];
+  }
+  const nomeArq = (t, curso) => 'TCC_' + curso + '_' + (String(t || 'sem_titulo').replace(/\*/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'sem_titulo') + '.docx';
+  let fila = Promise.resolve();
+  async function converter(file, li) {
+    let d;
+    try { d = JSON.parse(await file.text()); } catch (e) { throw new Error('não é um arquivo .json válido.'); }
+    if (!d || !d.trabalho || !CURSOS[d.app]) throw new Error('não é uma cópia do Assistente do TCC.');
+    const c = CURSOS[d.app];
+    li.textContent = `${file.name}: gerando o Word (${c.nome})…`;
+    const w = await quadro(d.app);
+    ['titulo', 'subtitulo'].forEach(k => { if (typeof d.trabalho[k] === 'string') d.trabalho[k] = d.trabalho[k].replace(/\*\*/g, '').trim(); }); // tira asteriscos de texto colado
+    await w.aplicarCopia(d.trabalho, d.imagens || {});
+    const blob = await w.montarDocx();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nomeArq(d.trabalho.titulo, c.arq);
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    return { nome: a.download, curso: c.nome, titulo: String(d.trabalho.titulo || '').replace(/\*/g, '').trim() };
+  }
+  document.getElementById('convArq').onchange = e => {
+    const arqs = Array.from(e.target.files); e.target.value = '';
+    arqs.forEach(f => {
+      const li = document.createElement('li'); li.textContent = `${f.name}: na fila…`; lista.appendChild(li);
+      fila = fila.then(() => converter(f, li).then(r => { li.className = 'ok'; li.innerHTML = `✓ <b>${esc(r.titulo || f.name)}</b> (${r.curso}): baixado como ${esc(r.nome)}`; })
+        .catch(err => { console.error(err); li.className = 'erro'; li.textContent = `✗ ${f.name}: ${err.message || 'não consegui gerar o Word.'}`; }));
+    });
+  };
+})();
+</script>
 </body>
 </html>

@@ -177,7 +177,9 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
    ESTADO, SALVAMENTO E IMAGENS
    ===================================================================== */
 const MODO_CORRECAO = !!(window.CorrecaoTCC && CorrecaoTCC.ativo);
-const CHAVE = 'tcc-mecanica-v1' + (MODO_CORRECAO ? '-correcao' : '');
+const MODO_CONVERSOR = new URLSearchParams(location.search).has('conversor'); // usado pela página dos TCCs para gerar o Word de uma cópia .json
+const SUFIXO = MODO_CORRECAO ? '-correcao' : MODO_CONVERSOR ? '-conversor' : '';
+const CHAVE = 'tcc-mecanica-v1' + SUFIXO;
 const ANO = '2026';
 // termos típicos de cada tipo de equipamento (uso interno: avisa quando o texto parece ser de outro trabalho)
 const TEMAS = [['macaco', 'cilindro hidráulico', 'jacaré'], ['cana-de-açúcar', 'moenda', 'caldo de cana', 'moedor'], ['serra fita', 'serra de fita', 'mdf'],
@@ -225,7 +227,7 @@ function salvar() {
 const IDB = (() => {
   let dbp = null;
   const abrir = () => dbp || (dbp = new Promise((res, rej) => {
-    const r = indexedDB.open('tcc-mecanica-img' + (MODO_CORRECAO ? '-correcao' : ''), 1);
+    const r = indexedDB.open('tcc-mecanica-img' + SUFIXO, 1);
     r.onupgradeneeded = () => r.result.createObjectStore('img');
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   }));
@@ -1210,7 +1212,7 @@ if (window.SlidesTCC) SlidesTCC.iniciar({ curso: 'mec', S: () => S,
 if (window.RevisorTCC) RevisorTCC.iniciar({ main: document.getElementById('main') });
 
 /* ---------- nuvem da equipe (código + senha) ---------- */
-if (window.NuvemTCC && !MODO_CORRECAO) NuvemTCC.iniciar({
+if (window.NuvemTCC && !MODO_CORRECAO && !MODO_CONVERSOR) NuvemTCC.iniciar({
   app: 'tcc-mecanica-ceep', prefixo: 'MEC', url: urlEnvio,
   botao: () => $('#bNuvem'), elStatus: () => $('#nuvemSt'),
   trabalho: () => S,
