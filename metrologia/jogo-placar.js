@@ -119,14 +119,22 @@ if((!LIBERADO||emComp())&&fase>1&&!concluida(fase-1)){document.documentElement.s
  const bloqueio=()=>{const d=document.createElement('div');d.setAttribute('role','alertdialog');d.style.cssText='position:fixed;inset:0;z-index:9999;background:#14202BF2;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;font:600 20px/1.3 Barlow,Arial,sans-serif';
   d.innerHTML=`<div style="font-size:64px">🔒</div><div style="font:800 34px/1.1 'Big Shoulders Display',Arial,sans-serif;color:#F2A93B">Fase ${fase} trancada</div><div>Termine primeiro a <b>Fase ${fase-1} · ${FASES[fase-1].nome}</b>.</div><a href="jogo-metrologia.html" style="background:#E07B00;color:#fff;text-decoration:none;padding:14px 26px;border-radius:10px;font-weight:800">◂ Voltar ao mapa de fases</a>`;document.body.appendChild(d)};
  if(document.body)bloqueio();else document.addEventListener('DOMContentLoaded',bloqueio)}
-window.FPPlacar={get liberado(){return LIBERADO&&!emComp()},meuCodigo,desafiar:aceitar,escuta,url:URL_PLANILHA,FASES,concluida,modo:modoCache,buscaModo,configurado:!!URL_PLANILHA,pendentes:()=>(rd(FILA)||[]).length,envia};
+/* competição: fase concluída não pode ser jogada de novo; o aluno segue para a próxima */
+const URLS=['jogo-metrologia.html','jogo-f1-regua.html','jogo-f2-partes.html','jogo-f3-medicao.html','jogo-f4-esteira.html','jogo-f5-qualidade.html','jogo-f6-sala.html','jogo-f7-fracionaria.html'];
+if(emComp()){const st=document.createElement('style');st.textContent='[data-act="again"],#again{display:none!important}';(document.head||document.documentElement).appendChild(st);
+ if(fase>0&&concluida(fase)){document.documentElement.style.overflow='hidden';
+  const fecha=()=>{const d=document.createElement('div');d.setAttribute('role','alertdialog');d.style.cssText='position:fixed;inset:0;z-index:9999;background:#14202BF2;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;font:600 20px/1.3 Barlow,Arial,sans-serif';
+   const prox=fase<7?`<a href="${URLS[fase+1]}" style="background:#E07B00;color:#fff;text-decoration:none;padding:14px 26px;border-radius:10px;font-weight:800">Ir para a Fase ${fase+1} ▸</a>`:'';
+   d.innerHTML=`<div style="font-size:64px">✅</div><div style="font:800 34px/1.1 'Big Shoulders Display',Arial,sans-serif;color:#F2A93B">Fase ${fase} concluída</div><div>Na competição cada fase vale uma vez só: não dá para jogar de novo.${fase<7?' Siga para a próxima fase.':''}</div>${prox}<a href="jogo-metrologia.html" style="color:#BFD3E6">◂ Mapa de fases</a>`;document.body.appendChild(d)};
+  if(document.body)fecha();else document.addEventListener('DOMContentLoaded',fecha)}}
+window.FPPlacar={get liberado(){return LIBERADO&&!emComp()},get competicao(){return emComp()},meuCodigo,desafiar:aceitar,escuta,url:URL_PLANILHA,FASES,concluida,modo:modoCache,buscaModo,configurado:!!URL_PLANILHA,pendentes:()=>(rd(FILA)||[]).length,envia};
 /* início da competição: na 1ª vez que o aparelho vê o modo competição no dia, zera o progresso das fases (o nome fica) */
 if(fase>=0)buscaModo().then(m=>{if(m!=='competicao')return;const id='comp-'+new Date().toDateString();let v='';try{v=localStorage.getItem('fp-comp')||''}catch(e){}
  if(v===id)return;try{for(const n in FASES)localStorage.removeItem(FASES[n].key);['fp-placar-enviados','fp-duelo'].forEach(k=>localStorage.removeItem(k));_set.call(localStorage,'fp-comp',id)}catch(e){}
  location.href='jogo-metrologia.html?comp='+Date.now()});
 /* tenta mandar o que ficou guardado */
 window.addEventListener('online',envia);
-const pronto=()=>{faixaDesafio();if(fase===0)botaoMapa();escuta()};if(document.body)pronto();else document.addEventListener('DOMContentLoaded',pronto);setTimeout(envia,1500);
+const pronto=()=>{if(emComp())return;faixaDesafio();if(fase===0)botaoMapa();escuta()};if(document.body)pronto();else document.addEventListener('DOMContentLoaded',pronto);setTimeout(envia,1500);
 /* registra fases já concluídas que ainda não foram enviadas (ex.: concluídas antes do placar existir) */
 for(const n in FASES){const s=rd(FASES[n].key);if(s&&FASES[n].ok(s))registra(+n,s)}
 })();
