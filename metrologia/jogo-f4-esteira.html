@@ -85,14 +85,14 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .top{margin-bottom:10px}.ticket{padding:8px 14px}.ghud{margin-bottom:10px}
 .ticket .t{font-size:clamp(24px,3vw,34px)}.ticket .t b{color:#A85400;font-size:1.25em}
 .ticket .s.ok{color:#17703F;font-weight:700}.ticket .s.no{color:#B3261E;font-weight:700}
-.esteira{position:relative;height:clamp(420px,62vh,560px);border-radius:12px;overflow:hidden;background:#14304D;touch-action:manipulation}
-.zt,.zb{position:absolute;left:0;right:0;height:17%;display:flex;align-items:center;justify-content:center;gap:10px;font:800 clamp(18px,2.2vw,24px)/1 'Big Shoulders Display',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;z-index:0}
+.esteira{position:relative;height:clamp(470px,68vh,640px);border-radius:12px;overflow:hidden;background:#14304D;touch-action:manipulation}
+.zt,.zb{position:absolute;left:0;right:0;height:12%;display:flex;align-items:center;justify-content:center;gap:10px;font:800 clamp(18px,2.2vw,24px)/1 'Big Shoulders Display',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;z-index:0}
 .zt{top:0;background:linear-gradient(#17703F,#17703F99)}.zb{bottom:0;background:linear-gradient(#B3261E99,#B3261E)}
 .zt.hot{background:#22A55B}.zb.hot{background:#E0443A}
-.cinta{position:absolute;left:0;right:0;bottom:calc(17% + 18px);height:calc(66% - 18px);background:repeating-linear-gradient(90deg,#3A4550 0 3px,#4A5662 3px 46px);border-block:6px solid #222A33;box-shadow:inset 0 10px 18px #0007}
+.cinta{position:absolute;left:0;right:0;bottom:calc(12% + 18px);height:calc(76% - 18px);background:repeating-linear-gradient(90deg,#3A4550 0 3px,#4A5662 3px 46px);border-block:6px solid #222A33;box-shadow:inset 0 10px 18px #0007}
 .cinta.anda{animation:cinta 1.6s linear infinite}@keyframes cinta{to{background-position:-46px 0}}
-.rolos{position:absolute;left:0;right:0;bottom:17%;height:22px;background:radial-gradient(circle at 50% 40%,#9AA6B2 0 7px,#3A4550 8px 11px,transparent 12px) 0 0/46px 22px repeat-x}
-.carta{position:absolute;top:50%;margin-top:-4px;transform:translateY(-50%);touch-action:none;z-index:2;width:clamp(340px,46vw,540px);background:#fff;border-radius:12px;box-shadow:0 10px 18px -6px #000c;padding:8px 8px 4px;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .15s}
+.rolos{position:absolute;left:0;right:0;bottom:12%;height:22px;background:radial-gradient(circle at 50% 40%,#9AA6B2 0 7px,#3A4550 8px 11px,transparent 12px) 0 0/46px 22px repeat-x}
+.carta{position:absolute;top:50%;margin-top:-4px;transform:translateY(-50%);touch-action:none;z-index:2;width:clamp(420px,70vw,800px);background:#fff;border-radius:12px;box-shadow:0 10px 18px -6px #000c;padding:8px 8px 4px;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .15s}
 .banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:#14202BEE;color:#fff;border:4px solid #F2A93B;border-radius:14px;padding:16px 28px;text-align:center;animation:pop .3s cubic-bezier(.2,1.6,.4,1)}.banner b{display:block;font:900 clamp(28px,4vw,46px)/1.05 'Big Shoulders Display',sans-serif;color:#F2A93B}.banner small{font:700 18px/1.2 Barlow,sans-serif}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:4px;font:600 14px/1.2 Barlow,sans-serif;color:#14202B}.meta b{color:#A85400}.meta .bl{display:inline-flex;gap:4px}.meta .bl i{width:16px;height:16px;border-radius:50%;border:2px solid #6B7A88;background:#fff}.meta .bl i.ok{background:#17703F;border-color:#17703F}.meta .bl i.no{background:#B3261E;border-color:#B3261E}
 .carta.cur{outline:6px solid #F2A93B;outline-offset:2px}
@@ -100,15 +100,15 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .carta.voa{transition:top .35s ease-in,opacity .35s}
 .carta .cab{display:flex;align-items:center;gap:8px;font:700 15px/1.1 Barlow,sans-serif;color:#14202B}
 .carta .cab{font-size:17px}.carta .cab img{height:42px;width:auto;max-width:42%;object-fit:contain;filter:drop-shadow(0 3px 3px #0006)}
-.carta svg{display:block;width:100%;height:auto;margin-top:4px}
+.carta svg{display:block;width:100%;height:auto;max-height:calc(clamp(470px,68vh,640px)*.76 - 96px);margin-top:4px}
 .carta .selo{position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;font:900 clamp(34px,4vw,48px)/1 'Big Shoulders Display',Impact,sans-serif;color:#fff;animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
 .carta .selo.ok{background:#17703FE6}.carta .selo.no{background:#B3261EE6}.carta .selo.perdeu{background:#8A5A00E6;font-size:clamp(22px,2.6vw,30px);text-align:center;padding:10px}
 .carta .selo i{font-style:normal;width:1.3em;height:1.3em;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center}
 .carta .selo.ok i{color:#17703F}.carta .selo.no i{color:#B3261E}
 @keyframes pop{from{transform:scale(.5);opacity:0}}
-.esteira .fim{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#E8EEF3;font:700 20px/1.3 Barlow,sans-serif;text-align:center;padding:20px}
+.esteira .fim{position:absolute;inset:0;z-index:8;background:#14202BE6;display:flex;align-items:center;justify-content:center;color:#E8EEF3;font:700 20px/1.3 Barlow,sans-serif;text-align:center;padding:20px}
 .ctl2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-.ctl2 button{font:700 18px/1 'Big Shoulders Display',sans-serif;min-height:46px;padding:0 16px;border-radius:8px;border:1px solid #4E6E8E;background:#24486E;color:#E8EEF3;cursor:pointer}
+.ctl2 button{font:800 22px/1 'Big Shoulders Display',sans-serif;min-height:56px;padding:0 22px;border-radius:8px;border:1px solid #4E6E8E;background:#24486E;color:#E8EEF3;cursor:pointer}
 .ctl2 button.on{background:#E07B00;border-color:#F2A93B}
 .prog .row2 i.no{background:#B3261E}
 .resumo{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
@@ -129,7 +129,7 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
     <div class="ghud" id="ghud"></div>
     <div class="top"><div class="ticket" id="ticket"></div><div class="prog"><span>Rodadas</span><div class="row2" id="prog"></div></div></div>
     <div class="esteira" id="est"><div class="zt" id="zt">▲ Arraste para cima: medida certa</div><div class="cinta" id="cinta"></div><div class="rolos"></div><div class="zb" id="zb">▼ Arraste para baixo: medida errada</div></div>
-    <div class="ctl2"><button id="bP">⏸ Pausar</button><button id="bV">🐢 Mais devagar</button></div>
+    <div class="ctl2"><button id="bP">⏸ Parar a esteira</button><button id="bV">🐢 Mais devagar</button></div>
   </div>
   <section class="panel" id="panel" aria-live="polite"></section>
 </main>
@@ -156,7 +156,7 @@ function mini(S,u){const VD=(S.FD-1)*S.PPU,VL=S.ND*VD,VW=Z0+VL+90,cam=u-Z0/S.PPU
  h+=`<rect x="${z-50}" y="${LINE}" width="${VL+100}" height="250" fill="#E6E7E8" stroke="#373435" stroke-width="5"/>`;
  for(let k=0;k<=S.ND;k++){const x=z+k*VD,lb=k%S.every===0;h+=`<line x1="${x}" x2="${x}" y1="${LINE}" y2="${LINE+(lb?130:85)}" stroke="#1A1819" stroke-width="${(k===0?7:4.5)*sw}"/>`;if(lb)h+=`<text x="${x}" y="${LINE+215}" text-anchor="middle" font-size="${60*sw}" font-weight="700" font-family="Arial,sans-serif" fill="#1A1819">${S.lab(k)}</text>`}
  /* Nônio de 50 divisões: marca em laranja o traço da escala fixa antes do zero e o traço do nônio que coincide */
- if(S===SYS.n50){const n=Math.floor(u/S.FD),r=u%S.FD,xm=(n*S.FD-cam)*S.PPU,xa=z+r*VD,ow=12*sw;
+ if(S!==SYS.n10){const n=Math.floor(u/S.FD),r=u%S.FD,xm=(n*S.FD-cam)*S.PPU,xa=z+r*VD,ow=12*sw;
   h+=`<line x1="${xm}" x2="${xm}" y1="${LINE-215}" y2="${LINE}" stroke="#E8650A" stroke-width="${ow}" opacity=".85"/><path d="M${xm} ${LINE-6} l${-28*sw} ${-40*sw} h${56*sw}z" fill="#E8650A"/>`;
   h+=`<line x1="${xa}" x2="${xa}" y1="${LINE-150}" y2="${LINE+140}" stroke="#E8650A" stroke-width="${ow}" opacity=".85"/><circle cx="${xa}" cy="${LINE}" r="${26*sw}" fill="none" stroke="#E8650A" stroke-width="${ow*.7}"/>`}
  return `<svg viewBox="0 0 ${VW} ${yb+6}" aria-hidden="true">${h}</svg>`}
@@ -169,9 +169,9 @@ function parecidas(t,S,a,b){const F=S.FD,c=new Set([t+1,t-1,t+F,t-F,t+10*F,t-10*
  return [...c].filter(v=>v!==t&&v>=a-F&&v<=b+F&&v>F).sort(()=>Math.random()-.5)}
 /* as peças não acabam: cada uma tem a sua medida pedida; metade marca a medida pedida e metade marca uma medida parecida.
    Para passar para o próximo nônio: acertar 3 peças seguidas ou 3 peças em 6. */
-const META=3,JANELA=6;
+const NP=10,PCT=[80,60,50],NEED=PCT.map(x=>Math.ceil(NP*x/100)),ERRMAX=NEED.map(n=>NP-n);
 function novaPeca(){const [k,a,b]=ROD[G.r],S=SYS[k];let t;do{t=rnd(a,b)}while(t%S.FD===0);const c=Math.random()<.5;return{t,u:c?t:pick(parecidas(t,S,a,b)),p:rnd(0,PECAS.length-1),st:null}}
-function rodada(r){return{S:SYS[ROD[r][0]],itens:[],seq:0,bl:0,blOk:0,passou:false}}
+function rodada(r){return{S:SYS[ROD[r][0]],itens:[],seq:0,ok:0,err:0,feitas:0,passou:false,falhou:false}}
 const atual=()=>R&&R.itens.find(x=>!x.st);
 const fresh=()=>({nome:'',r:0,pts:0,err:0,acertos:0,perdidas:0,streak:0,best:0,t0:Date.now(),tEnd:0,done:false,hist:[]});
 let G=fresh();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.r!==undefined)G=Object.assign(G,s)}catch(e){}
@@ -185,25 +185,27 @@ function hud(){const sq=Math.min(G.streak,5);
 function ticket(){if(!R)return;const c=R.passou?null:atual();
  R.itens.forEach(x=>x.el&&x.el.classList.toggle('cur',x===c));
  $('ticket').innerHTML=`<div class="n">Esteira de produção · rodada ${G.r+1} de ${NR} · ${R.S.nome}</div><div class="t">${c?`Esta peça deve medir <b>${mmTxt(R.S,c.t)}</b>`:`✓ ${R.S.nome} vencido!`}</div>`+(MSG?`<div class="s ${MSG[0]}">${MSG[1]}</div>`:`<div class="s">Olhe a peça com a borda laranja: se o paquímetro marca essa medida, arraste para cima; se não, para baixo.</div>`)+metaHTML()}
-function metaHTML(){const b=[...Array(JANELA)].map((_,i)=>{const it=R.blHist&&R.blHist[i];return `<i class="${it===1?'ok':it===0?'no':''}"></i>`}).join('');
- return `<div class="meta"><span>Para passar de nônio: <b>3 seguidas</b> ou <b>3 em 6</b></span><span class="bl">${b}</span><span>Seguidas: <b>${R.seq}</b>/3 · Nestas 6: <b>${R.blOk}</b>/3</span></div>`}
+function metaHTML(){const b=[...Array(NP)].map((_,i)=>{const it=R.blHist&&R.blHist[i];return `<i class="${it===1?'ok':it===0?'no':''}"></i>`}).join(''),pe=ERRMAX[G.r]-R.err;
+ return `<div class="meta"><span>Meta: acertar <b>${NEED[G.r]} de ${NP}</b> peças (${PCT[G.r]}%)</span><span class="bl">${b}</span><span>Acertos: <b>${R.ok}</b>/${NEED[G.r]} · Pode errar: <b style="color:${pe>0?'#A85400':'#B3261E'}">${Math.max(0,pe)}</b></span></div>`}
 function largura(){return est.clientWidth}
 function criaCarta(it){const d=document.createElement('div');d.className='carta';d.innerHTML=`<div class="cab"><img src="${PECAS[it.p][0]}" alt=""><span>${PECAS[it.p][1]}</span></div>${mini(R.S,it.u)}`;arrasto(it,d);est.appendChild(d);it.el=d;return d}
-function poePeca(){const it=novaPeca();R.itens.push(it);const d=criaCarta(it),cw=d.offsetWidth,gap=cw*.22,prev=R.itens[R.itens.length-2];it.x=prev?prev.x+cw+gap:largura()*.42;d.style.left=it.x+'px'}
-function iniciar(){R=rodada(G.r);R.blHist=[];MSG=null;est.querySelectorAll('.carta,.fim').forEach(e=>e.remove());
- for(let k=0;k<4;k++)poePeca();
- hud();ticket();$('panel').innerHTML='';run=true;pausa=false;hold=2.2;{const bn=document.createElement('div');bn.className='banner';bn.innerHTML=`<small>Rodada ${G.r+1} de ${NR} · ${['velocidade rápida','velocidade média','velocidade lenta'][G.r]}</small><b>${R.S.nome}</b>`;est.appendChild(bn);setTimeout(()=>bn.remove(),2200)}$('bP').textContent='⏸ Pausar';$('cinta').classList.add('anda');last=performance.now();requestAnimationFrame(passo)}
+function poePeca(){const it=novaPeca();R.itens.push(it);const d=criaCarta(it),cw=d.offsetWidth,gap=cw*.22,prev=R.itens[R.itens.length-2];it.x=prev?prev.x+cw+gap:largura()*.3;d.style.left=it.x+'px'}
+function iniciar(){try{$('ghud').scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}R=rodada(G.r);R.blHist=[];MSG=null;est.querySelectorAll('.carta,.fim').forEach(e=>e.remove());
+ for(let k=0;k<3;k++)poePeca();
+ hud();ticket();$('panel').innerHTML='';run=true;pausa=false;hold=2.2;{const bn=document.createElement('div');bn.className='banner';bn.innerHTML=`<small>Rodada ${G.r+1} de ${NR} · ${['velocidade rápida','velocidade média','velocidade lenta'][G.r]}</small><b>${R.S.nome}</b>`;est.appendChild(bn);setTimeout(()=>bn.remove(),2200)}$('bP').textContent='⏸ Parar a esteira';$('cinta').classList.add('anda');last=performance.now();requestAnimationFrame(passo)}
 function passo(t){if(!run)return;const dt=Math.min(.05,(t-last)/1000);last=t;
- if(!pausa&&hold<=0){const v=(lento?75:125)*VEL[G.r]*Math.max(.7,largura()/1100);R.itens.forEach(it=>{it.x-=v*dt;it.el.style.left=it.x+'px';
+ if(!pausa&&hold<=0){const cur=atual(),alvo=largura()*.3,v=(lento?75:125)*VEL[G.r]*Math.max(.7,largura()/1100)+(cur&&cur.x>alvo?Math.min(1400,(cur.x-alvo)*4):0);R.itens.forEach(it=>{it.x-=v*dt;it.el.style.left=it.x+'px';
    if(!it.st&&it.x+it.el.offsetWidth<0){it.st='perdeu';G.err++;G.perdidas++;G.streak=0;MSG=['no',`✗ Uma peça passou sem ser arrastada!`];conta(false);save();hud();ticket()}})}
  else hold-=dt;
  if(R.passou)return;
- const ult=R.itens[R.itens.length-1];if(!ult||ult.x<largura()+40)poePeca();
+ const ult=R.itens[R.itens.length-1];if(R.itens.length<NP&&(!ult||ult.x<largura()+40))poePeca();
  R.itens.forEach(it=>{if(it.st&&it.el&&it.x+it.el.offsetWidth<-50&&it.el.parentNode){it.el.remove()}});
  requestAnimationFrame(passo)}
-function conta(ok){R.blHist.push(ok?1:0);R.bl++;if(ok){R.seq++;R.blOk++}else R.seq=0;
- if(R.seq>=META||R.blOk>=META){R.passou=true;run=false;setTimeout(fimRodada,700);return}
- if(R.bl>=JANELA){R.bl=0;R.blOk=0;R.blHist=[];MSG=MSG&&[MSG[0],MSG[1]+' · Não chegou a 3 em 6: começam mais 6 peças.']}}
+function conta(ok){R.blHist.push(ok?1:0);R.feitas++;if(ok){R.seq++;R.ok++}else{R.seq=0;R.err++}
+ if(R.err>ERRMAX[G.r]){R.falhou=true;R.passou=true;run=false;setTimeout(falhouRodada,900);return}
+ if(R.feitas>=NP||R.ok>=NEED[G.r]&&R.feitas>=NP){R.passou=true;run=false;setTimeout(fimRodada,700)}}
+function falhouRodada(){$('cinta').classList.remove('anda');MSG=null;ticket();
+ const f=document.createElement('div');f.className='fim';f.innerHTML=`<div><div style="font:900 40px/1 'Big Shoulders Display',sans-serif;color:#FF8A80">Ainda não foi!</div><div style="margin-top:8px">Você errou <b>${R.err}</b> peças no ${R.S.nome}.<br>Para passar é preciso acertar <b>${NEED[G.r]} de ${NP}</b> (${PCT[G.r]}%): no máximo ${ERRMAX[G.r]} erros.<br>A rodada recomeça. O tempo continua contando.</div><div class="row" style="justify-content:center;margin-top:12px"><button class="act" id="nx">Recomeçar esta rodada ▸</button></div></div>`;est.appendChild(f);$('nx').onclick=()=>iniciar()}
 function selo(d,cls,html){const s=document.createElement('div');s.className='selo '+cls;s.innerHTML=html;d.appendChild(s)}
 function arrasto(it,d){let y0=0,dy=0,on=false;const lim=()=>Math.max(50,est.clientHeight*.14);
  d.onpointerdown=e=>{if(!run||pausa||it.st)return;e.preventDefault();if(it!==atual()){MSG=['no','Arraste primeiro a peça com a borda laranja.'];ticket();return}on=true;y0=e.clientY;dy=0;d.setPointerCapture(e.pointerId);d.classList.add('arr');hold=99};
@@ -221,10 +223,10 @@ function fimRodada(){run=false;$('cinta').classList.remove('anda');
  const feitas=R.itens.filter(x=>x.st),ok=feitas.filter(x=>x.st==='ok').length,erradas=feitas.length-ok;
  G.hist.push({ok,err:erradas});G.r++;MSG=null;ticket();if(G.r>=NR){G.done=true;G.tEnd=Date.now()}save();hud();
  const li=feitas.map(x=>{const c=x.u===x.t;return `<li><b>${PECAS[x.p][1]}: pedido ${mmTxt(R.S,x.t)}, paquímetro ${mmTxt(R.S,x.u)}</b> <span class="m ne">${c?'medida certa ▲':'medida errada ▼'}</span> ${x.st==='ok'?'<span class="m ok">✓ você acertou</span>':x.st==='no'?`<span class="m no">✗ você arrastou para ${x.dir==='up'?'cima':'baixo'}</span>`:'<span class="m no">✗ passou sem arrastar</span>'}</li>`}).join('');
- $('panel').innerHTML=`<div class="fb ok"><strong>Nônio vencido: ${R.S.nome}</strong><br>${R.seq>=META?'Você acertou <b>3 peças seguidas</b>.':'Você acertou <b>3 peças em 6</b>.'} Peças nesta rodada: ${feitas.length} (${ok} certas, ${erradas} erradas).<ul class="resumo">${li}</ul></div>`;
+ $('panel').innerHTML=`<div class="fb ok"><strong>Nônio vencido: ${R.S.nome}</strong><br>Você acertou <b>${R.ok} de ${NP}</b> (meta: ${NEED[G.r-1]}, ${PCT[G.r-1]}%). Peças nesta rodada: ${feitas.length} (${ok} certas, ${erradas} erradas).<ul class="resumo">${li}</ul></div>`;
  const f=document.createElement('div');f.className='fim';f.innerHTML=`<div>${G.done?'Todas as rodadas terminaram.':`✓ ${SYS[ROD[G.r-1][0]].nome} vencido!`}<div class="row" style="justify-content:center;margin-top:10px"><button class="act" id="nx">${G.done?'Ver o resultado':'Próximo nônio ▸'}</button></div></div>`;est.appendChild(f);
  $('nx').onclick=()=>{if(G.done)fim();else iniciar()}}
-$('bP').onclick=()=>{if(!run)return;pausa=!pausa;$('bP').textContent=pausa?'▶ Continuar':'⏸ Pausar';$('bP').classList.toggle('on',pausa);$('cinta').classList.toggle('anda',!pausa)};
+$('bP').onclick=()=>{if(!run)return;pausa=!pausa;$('bP').textContent=pausa?'▶ Ligar a esteira (o tempo está correndo!)':'⏸ Parar a esteira';$('bP').classList.toggle('on',pausa);$('cinta').classList.toggle('anda',!pausa)};
 $('bV').onclick=()=>{lento=!lento;$('bV').classList.toggle('on',lento);$('bV').textContent=lento?'🐢 Devagar (ligado)':'🐢 Mais devagar'};
 function estrelas(){const ac=G.acertos/Math.max(1,G.acertos+G.err);return ac>=.9?3:ac>=.7?2:1}
 function fim(){const st=estrelas(),secs=Math.round(((G.tEnd||Date.now())-G.t0)/1000);
@@ -234,7 +236,7 @@ function fim(){const st=estrelas(),secs=Math.round(((G.tEnd||Date.now())-G.t0)/1
 function modal(h){$('mcard').innerHTML=h;$('modal').classList.remove('hide');const f=$('mcard').querySelector('input,button');f&&f.focus()}
 function closeModal(){$('modal').classList.add('hide')}
 function nameGate(){modal(`<h2>Quem vai entrar na oficina?</h2><p class="eq">Digite seu nome para começar.</p><input type="text" id="nm" autocomplete="name" placeholder="Seu nome"><button class="act" data-act="name" style="width:100%">Entrar</button>`);$('nm').onkeydown=e=>{if(e.key==='Enter')$('mcard').querySelector('[data-act=name]').click()}}
-function intro(){modal(`<span class="task">Fase 4</span><h2>Esteira de Produção</h2><p style="text-align:left">As peças passam na esteira, cada uma com o paquímetro em <b>milímetro</b> mostrando a leitura.</p><ul style="text-align:left"><li>Cada peça tem a sua medida pedida, que aparece no alto, por exemplo <b>42,5 mm</b>. A peça da vez fica com a borda laranja; depois que você arrasta, vem a próxima com outra medida.</li><li>Leia o paquímetro de cada peça e <b>arraste para cima</b> se for a medida pedida, ou <b>para baixo</b> se for outra medida, antes que a peça saia da esteira.</li><li>Cuidado: passam peças com medidas parecidas. São <b>3 rodadas</b>, nesta ordem: <b>Nônio de 10 divisões (0,1 mm)</b>, que passa mais rápido; <b>Nônio de 20 divisões (0,05 mm)</b>, um pouco mais devagar; e <b>Nônio de 50 divisões (0,02 mm)</b>, o mais lento, que já vem com o traço da escala fixa e o traço do nônio que coincide marcados em laranja. As peças não param de passar: para ir ao próximo nônio, acerte <b>3 peças seguidas</b> ou <b>3 em 6</b>.</li></ul><p style="text-align:left">Se precisar, use <b>Pausar</b> ou <b>Mais devagar</b>.</p><div class="regras" style="text-align:left;background:#FFF4E5;border:2px solid #E07B00;border-radius:10px;padding:8px 12px;margin:10px 0 4px;font-size:15px;line-height:1.35"><div style="font:800 16px Barlow,Arial,sans-serif;color:#A85400;text-transform:uppercase;letter-spacing:.06em">Regras da fase</div><ul style="margin:4px 0 0;padding:0"><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🎯</span> <b>Para concluir:</b> passe pelos <b>3 nônios</b> (10, 20 e 50 divisões). Em cada um, acerte <b>3 peças seguidas</b> ou <b>3 em 6</b>.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⭐</span> <b>Pontos:</b> <b>10</b> por peça arrastada para o lado certo.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">❌</span> <b>Se errar:</b> arrastar para o lado errado ou deixar a peça sair da esteira conta como erro e zera a sequência.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⏱️</span> <b>Tempo:</b> começa quando você tocar em <b>Começar</b> e para quando terminar a fase.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🏆</span> <b>No ranking:</b> acertar vale mais que correr: <b>acertos 70%</b> e <b>tempo 30%</b>. Para ganhar o bônus na nota é preciso concluir as 7 fases.</li></ul></div><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
+function intro(){modal(`<span class="task">Fase 4</span><h2>Esteira de Produção</h2><p style="text-align:left">As peças passam na esteira, cada uma com o paquímetro em <b>milímetro</b> mostrando a leitura.</p><ul style="text-align:left"><li>Cada peça tem a sua medida pedida, que aparece no alto, por exemplo <b>42,5 mm</b>. A peça da vez fica com a borda laranja; depois que você arrasta, vem a próxima com outra medida.</li><li>Leia o paquímetro de cada peça e <b>arraste para cima</b> se for a medida pedida, ou <b>para baixo</b> se for outra medida, antes que a peça saia da esteira.</li><li>Cuidado: passam peças com medidas parecidas. São <b>3 rodadas</b>, nesta ordem: <b>Nônio de 10 divisões (0,1 mm)</b>, que passa mais rápido; <b>Nônio de 20 divisões (0,05 mm)</b>, um pouco mais devagar; e <b>Nônio de 50 divisões (0,02 mm)</b>, o mais lento. No de 20 e no de 50, o traço da escala fixa e o traço do nônio que coincide vêm marcados em laranja. Cada rodada tem <b>10 peças</b>.</li></ul><p style="text-align:left">Se precisar, toque em <b>Parar a esteira</b> para medir com calma, mas o <b>tempo continua correndo</b>. Também dá para usar <b>Mais devagar</b>.</p><div class="regras" style="text-align:left;background:#FFF4E5;border:2px solid #E07B00;border-radius:10px;padding:8px 12px;margin:10px 0 4px;font-size:15px;line-height:1.35"><div style="font:800 16px Barlow,Arial,sans-serif;color:#A85400;text-transform:uppercase;letter-spacing:.06em">Regras da fase</div><ul style="margin:4px 0 0;padding:0"><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🎯</span> <b>Para concluir:</b> passe pelos <b>3 nônios</b>, 10 peças em cada. Acerte <b>80%</b> no de 10 divisões (8 de 10), <b>60%</b> no de 20 (6 de 10) e <b>50%</b> no de 50 (5 de 10).</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⭐</span> <b>Pontos:</b> <b>10</b> por peça arrastada para o lado certo.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">❌</span> <b>Se errar:</b> arrastar para o lado errado ou deixar a peça sair da esteira conta como erro. Se passar do limite de erros, a rodada recomeça (o tempo continua contando).</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⏱️</span> <b>Tempo:</b> começa quando você tocar em <b>Começar</b> e para quando terminar a fase.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🏆</span> <b>No ranking:</b> acertar vale mais que correr: <b>acertos 70%</b> e <b>tempo 30%</b>. Para ganhar o bônus na nota é preciso concluir as 7 fases.</li></ul></div><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
  if(a==='name'){const v=$('nm').value.trim();if(!v){$('nm').focus();return}G.nome=v;G.t0=Date.now();save();closeModal();hud();intro()}
  else if(a==='start'){closeModal();G.t0=Date.now();save();iniciar()}
