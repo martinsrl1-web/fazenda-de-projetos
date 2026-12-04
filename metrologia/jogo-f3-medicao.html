@@ -97,8 +97,15 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .prox{display:flex;justify-content:center;margin-top:10px}
 @media (max-width:700px){.ops{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #mcard{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#pop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:200;width:min(520px,92vw);border-radius:20px;padding:22px 24px 16px;text-align:center;color:#fff;box-shadow:0 24px 60px #000a;border:5px solid #fff;animation:popin .25s ease-out;font-family:Barlow,Arial,sans-serif}
+#pop.ok{background:#17703F}#pop.no{background:#B3261E}
+#pop .pi{font:900 72px/1 'Big Shoulders Display',Arial,sans-serif}
+#pop .pt{font:900 clamp(40px,7vw,60px)/1 'Big Shoulders Display',Arial,sans-serif;letter-spacing:.02em;margin:4px 0 8px}
+#pop .ps{font-size:18px;line-height:1.35}#pop .ps b{color:#FFE08A}#pop .pw{display:inline-block;margin-top:6px;font-weight:800;color:#FFE08A}
+#pop .pb{height:6px;background:#ffffff40;border-radius:6px;margin-top:14px;overflow:hidden}#pop .pb i{display:block;height:100%;background:#fff;animation:barra linear forwards}
+@keyframes popin{from{transform:translate(-50%,-50%) scale(.7);opacity:0}}@keyframes barra{from{width:100%}to{width:0}}
 </style>
-<script src="jogo-placar.js?v=7" data-fase="3"></script>
+<script src="jogo-placar.js?v=8" data-fase="3"></script>
 </head>
 <body>
 <header class="fp-top">
@@ -167,40 +174,51 @@ const PECAS={
  rebaixo:{t:'res',txt:'Medir o comprimento do rebaixo da placa',d:()=>IM('rebaixo')+E([1527,296,1527,225])+C(968,255,1527,255,1248,175)}};
 const SEQ=['eixo','bucha','degrau','cego','canal','bloco','escalonado','rasgo','chapa','passante','chaveta','rebaixo','escal_d','rasgo_l','canal_p','chav_pos','bucha_e','cego_d','bloco_a','chav_l'],TOTAL=SEQ.length;
 const KEY='fp-jogo-f3-v1',NK='fp-jogo-nome';
-const fresh=()=>({nome:'',step:0,pts:0,err:0,streak:0,best:0,t0:Date.now(),tEnd:0,done:false});
+const fresh=()=>({nome:'',step:0,ok:0,hist:[],pts:0,err:0,errTot:0,tent:1,streak:0,best:0,t0:Date.now(),tEnd:0,done:false});
+/* meta: acertar 80% dos pedidos (16 de 20) */
+const META=Math.ceil(.8*20),MAXERR=20-META;
 let G=fresh();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.step!==undefined)G=Object.assign(G,s)}catch(e){}
 try{G.nome=G.nome||localStorage.getItem(NK)||''}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G));if(G.nome)localStorage.setItem(NK,G.nome)}catch(e){}};
 let tent=0,estado=null,errados=[];
 function hud(){const sq=Math.min(G.streak,5);
- $('ghud').innerHTML=`<div class="who">Aluno: <b>${esc(G.nome||'—')}</b></div><div>Pedidos <b>${Math.min(G.step,TOTAL)}/${TOTAL}</b></div><div>Pontos: <b>${G.pts}</b></div><div class="opt">Sequência: <span class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<sq?'on':''}"></i>`).join('')}</span></div>`}
+ $('ghud').innerHTML=`<div class="who">Aluno: <b>${esc(G.nome||'—')}</b></div><div>Pedidos <b>${Math.min(G.step,TOTAL)}/${TOTAL}</b></div><div>Acertos: <b>${G.ok||0}</b>&nbsp;de&nbsp;<b>${META}</b></div><div>Pode errar <b style="color:${MAXERR-G.err>0?'#F2A93B':'#FF6B60'}">${Math.max(0,MAXERR-G.err)}</b></div><div>Pontos: <b>${G.pts}</b></div><div class="opt">Sequência: <span class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<sq?'on':''}"></i>`).join('')}</span></div>`}
 function opSVG(k){const o=OPS[k];return `<svg viewBox="0 0 ${o.w} ${o.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><image href="jogo-f3/${o.img}.jpg" width="${o.w}" height="${o.h}"/>${o.pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${Math.max(o.w,o.h)/26}" fill="#E8650A" stroke="#fff" stroke-width="3"/>`).join('')}</svg>`}
-function render(){hud();const cur=estado==='ok'?G.step-1:G.step,id=SEQ[Math.min(cur,TOTAL-1)],P=PECAS[id];
+function render(){hud();const cur=(estado==='okv'||estado==='nov')?G.step-1:G.step,id=SEQ[Math.min(cur,TOTAL-1)],P=PECAS[id];
  $('ticket').innerHTML=`<div class="n">Pedido ${Math.min(cur+1,TOTAL)} de ${TOTAL} · Qual parte eu uso?</div><div class="t">${P.txt}</div>`+(estado==='ok'?`<div class="s ok">✓ Certo! ${POR[P.t]}</div><div style="margin-top:8px"><button class="act" id="nx">${G.step>=TOTAL?'Ver o resultado da fase':'Próximo pedido ▸'}</button></div>`:estado==='no'?`<div class="s no">✗ Não é essa parte. Olhe onde está a cota laranja: é por fora, por dentro, no fundo ou no degrau? Tente de novo.</div>`:`<div class="s">Olhe a cota laranja no desenho e toque na parte do paquímetro que mede essa medida.</div>`);
  $('sv').innerHTML=defs+P.d();
- $('ops').innerHTML=ORD.map(k=>`<button type="button" class="op${estado==='ok'&&k===P.t?' ok':''}${errados.includes(k)?' no':''}" data-k="${k}" ${estado==='ok'||errados.includes(k)?'disabled':''}>${opSVG(k)}<span>${OPS[k].nome}</span><small>${OPS[k].tipo}</small></button>`).join('');
+ $('ops').innerHTML=ORD.map(k=>`<button type="button" class="op${(estado==='okv'||estado==='nov')&&k===P.t?' ok':''}${errados.includes(k)?' no':''}" data-k="${k}" ${estado?'disabled':''}>${opSVG(k)}<span>${OPS[k].nome}</span><small>${OPS[k].tipo}</small></button>`).join('');
  $('ops').querySelectorAll('.op').forEach(b=>b.onclick=()=>responder(b.dataset.k));
  if($('nx'))$('nx').onclick=()=>{estado=null;errados=[];tent=0;if(G.step>=TOTAL)fim();else render()}}
-function responder(k){if(estado==='ok'||G.done)return;const P=PECAS[SEQ[G.step]];
- if(k===P.t){G.pts+=tent?5:10;G.streak++;G.best=Math.max(G.best,G.streak);G.step++;estado='ok';if(G.step>=TOTAL){G.done=true;G.tEnd=Date.now()}}
- else{tent++;G.err++;G.streak=0;estado='no';errados.push(k)}
- save();render()}
-function estrelas(){const ac=TOTAL/(TOTAL+G.err);return ac>=.9?3:ac>=.7?2:1}
-function fim(){const st=estrelas(),secs=Math.round(((G.tEnd||Date.now())-G.t0)/1000),ac=Math.round(TOTAL/(TOTAL+G.err)*100);
+let ocupado=false;
+function pop(ok,html,ms){const old=document.getElementById('pop');old&&old.remove();const d=document.createElement('div');d.id='pop';d.className=ok?'ok':'no';d.setAttribute('role','alert');
+ d.innerHTML=`<div class="pi">${ok?'✓':'✗'}</div><div class="pt">${ok?'Acertou! Parabéns!':'Errou!'}</div><div class="ps">${html}</div><div class="pb"><i style="animation-duration:${ms}ms"></i></div>`;document.body.appendChild(d);return d}
+function responder(k){if(ocupado||G.done||G.err>MAXERR)return;const P=PECAS[SEQ[G.step]],ok=k===P.t;ocupado=true;
+ G.hist=G.hist||[];G.hist.push(ok?1:0);G.step++;
+ if(ok){G.ok=(G.ok||0)+1;G.pts+=10;G.streak++;G.best=Math.max(G.best,G.streak)}else{G.err++;G.errTot=(G.errTot||0)+1;G.streak=0}
+ const fora=G.err>MAXERR;if(G.step>=TOTAL&&!fora&&G.ok>=META){G.done=true;G.tEnd=Date.now()}save();
+ const r=MAXERR-G.err;
+ const d=pop(ok,ok?POR[P.t]:`O certo era <b>${OPS[P.t].nome}</b> (${OPS[P.t].tipo}).<br><span class="pw">${r>0?`Você ainda pode errar ${r}.`:r===0?'Você não pode errar mais nenhum!':'Não dá mais para chegar a 80%.'}</span>`,ok?2000:2800);
+ errados=ok?[]:[k];estado=ok?'okv':'nov';render();
+ setTimeout(()=>{d.remove();ocupado=false;estado=null;errados=[];if(fora)falhou();else if(G.step>=TOTAL)fim();else render()},ok?2000:2800)}
+function falhou(){modal(`<span class="task">Fase 3 · tentativa ${G.tent||1}</span><h2>Ainda não foi desta vez</h2><p>Você errou <b>${G.err}</b> pedidos. Para passar de fase é preciso acertar <b>80%</b>: pelo menos <b>${META} de ${TOTAL}</b> pedidos (no máximo ${MAXERR} erros).</p><p class="eq">Os pedidos recomeçam do 1. O tempo continua contando.</p><div class="row" style="justify-content:center"><button class="act" data-act="retry">Tentar de novo</button><button class="act ghost" onclick="location.href='jogo-metrologia.html'">Mapa de fases</button></div>`)}
+function estrelas(){const ac=(G.ok||0)/TOTAL;return ac>=.9?3:ac>=.7?2:1}
+function fim(){const st=estrelas(),secs=Math.round(((G.tEnd||Date.now())-G.t0)/1000),ac=Math.round((G.ok||0)/TOTAL*100);
  modal(`<span class="task">Fase 3 concluída</span><h2>Medições escolhidas!</h2><div class="stars">${[1,2,3].map(i=>`<span class="${i<=st?'':'off'}">★</span>`).join('')}</div>
- <div class="stats"><span>Pontos<b>${G.pts}</b></span><span>Acertos de primeira<b>${ac}%</b></span><span>Erros<b>${G.err}</b></span><span>Tempo<b>${Math.floor(secs/60)} min ${secs%60} s</b></span></div>
+ <div class="stats"><span>Pontos<b>${G.pts}</b></span><span>Acertos<b>${G.ok} de ${TOTAL} (${ac}%)</b></span><span>Tentativas<b>${G.tent||1}</b></span><span>Tempo<b>${Math.floor(secs/60)} min ${secs%60} s</b></span></div>
  <ul style="text-align:left;margin:6px 0 0;padding-left:1.2em">${ORD.map(k=>`<li>${POR[k]}</li>`).join('')}</ul>
  <div class="row" style="justify-content:center"><button class="act" onclick="location.href='jogo-metrologia.html'">Voltar ao mapa ▸</button><button class="act ghost" data-act="again">Jogar de novo</button></div>`);$('mcard').style.maxWidth='620px'}
 function modal(h){$('mcard').innerHTML=h;$('modal').classList.remove('hide');const f=$('mcard').querySelector('input,button');f&&f.focus()}
 function closeModal(){$('modal').classList.add('hide');$('mcard').style.maxWidth=''}
 function nameGate(){modal(`<h2>Quem vai entrar na oficina?</h2><p class="eq">Digite seu nome para começar.</p><input type="text" id="nm" autocomplete="name" placeholder="Seu nome"><button class="act" data-act="name" style="width:100%">Entrar</button>`);$('nm').onkeydown=e=>{if(e.key==='Enter')$('mcard').querySelector('[data-act=name]').click()}}
-function intro(){modal(`<span class="task">Fase 3</span><h2>Qual parte eu uso?</h2><p style="text-align:left">Chegaram <b>20 pedidos</b> de medição. Em cada um, a cota em <b style="color:#E8650A">laranja</b> mostra o que precisa ser medido.</p><p style="text-align:left">Escolha a parte do paquímetro certa: <b>bicos</b>, <b>orelhas</b>, <b>haste de profundidade</b> ou <b>encostos</b>.</p><div class="regras" style="text-align:left;background:#FFF4E5;border:2px solid #E07B00;border-radius:10px;padding:8px 12px;margin:10px 0 4px;font-size:15px;line-height:1.35"><div style="font:800 16px Barlow,Arial,sans-serif;color:#A85400;text-transform:uppercase;letter-spacing:.06em">Regras da fase</div><ul style="margin:4px 0 0;padding:0"><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🎯</span> <b>Para concluir:</b> responda os <b>20 pedidos</b>.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⭐</span> <b>Pontos:</b> <b>10</b> de primeira; <b>5</b> na segunda tentativa.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">❌</span> <b>Se errar:</b> tente outra parte do paquímetro.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⏱️</span> <b>Tempo:</b> começa quando você tocar em <b>Começar</b> e para quando terminar a fase.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🏆</span> <b>No ranking:</b> acertar vale mais que correr: <b>acertos 70%</b> e <b>tempo 30%</b>. Para ganhar o bônus na nota é preciso concluir as 7 fases.</li></ul></div><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
+function intro(){modal(`<span class="task">Fase 3</span><h2>Qual parte eu uso?</h2><p style="text-align:left">Chegaram <b>20 pedidos</b> de medição. Em cada um, a cota em <b style="color:#E8650A">laranja</b> mostra o que precisa ser medido.</p><p style="text-align:left">Escolha a parte do paquímetro certa: <b>bicos</b>, <b>orelhas</b>, <b>haste de profundidade</b> ou <b>encostos</b>.</p><div class="regras" style="text-align:left;background:#FFF4E5;border:2px solid #E07B00;border-radius:10px;padding:8px 12px;margin:10px 0 4px;font-size:15px;line-height:1.35"><div style="font:800 16px Barlow,Arial,sans-serif;color:#A85400;text-transform:uppercase;letter-spacing:.06em">Regras da fase</div><ul style="margin:4px 0 0;padding:0"><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🎯</span> <b>Para concluir:</b> acerte pelo menos <b>80%</b> dos 20 pedidos, ou seja, <b>16 pedidos</b>. Você pode errar no máximo <b>4</b>; o placar no alto mostra quantos erros ainda pode ter.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⭐</span> <b>Pontos:</b> <b>10</b> por pedido certo.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">❌</span> <b>Se errar:</b> cada pedido tem só uma resposta: o jogo mostra a parte certa e passa para o próximo. No 5º erro, os pedidos recomeçam do 1 (o tempo continua contando).</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⏱️</span> <b>Tempo:</b> começa quando você tocar em <b>Começar</b> e para quando terminar a fase.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🏆</span> <b>No ranking:</b> acertar vale mais que correr: <b>acertos 70%</b> e <b>tempo 30%</b>. Para ganhar o bônus na nota é preciso concluir as 7 fases.</li></ul></div><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
  if(a==='name'){const v=$('nm').value.trim();if(!v){$('nm').focus();return}G.nome=v;G.t0=Date.now();save();closeModal();hud();intro()}
  else if(a==='start'){closeModal();G.t0=Date.now();save()}
+ else if(a==='retry'){const k={nome:G.nome,t0:G.t0,errTot:G.errTot||0,tent:(G.tent||1)+1};G=Object.assign(fresh(),k);estado=null;errados=[];save();closeModal();render()}
  else if(a==='again'){const n=G.nome;G=fresh();G.nome=n;estado=null;errados=[];tent=0;save();closeModal();render()}});
 render();
-if(G.done)fim();else if(!G.nome)nameGate();else if(!G.step&&!G.err)intro();
+if(G.done)fim();else if(!G.nome)nameGate();else if(G.err>MAXERR)falhou();else if(G.step>=TOTAL)falhou();else if(!G.step&&!G.err&&(G.tent||1)===1)intro();
 })();
 </script>
 <script>(function(){const b=document.getElementById('fsBtn'),d=document.documentElement,req=d.requestFullscreen||d.webkitRequestFullscreen,ex=document.exitFullscreen||document.webkitExitFullscreen,cur=()=>document.fullscreenElement||document.webkitFullscreenElement;if(!b)return;if(!req){b.hidden=true;return}const up=()=>{b.textContent=cur()?'✕ Sair da tela inteira':'⛶ Tela inteira'};b.onclick=()=>{try{cur()?ex.call(document):req.call(d)}catch(e){}};document.addEventListener('fullscreenchange',up);document.addEventListener('webkitfullscreenchange',up);up()})();</script>
