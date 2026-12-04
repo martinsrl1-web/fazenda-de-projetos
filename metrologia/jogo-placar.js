@@ -8,6 +8,8 @@
 const URL_PLANILHA=window.FP_PLACAR_URL||'https://script.google.com/macros/s/AKfycbymZ-m2aI4IfyuIxxum7M5WGRwg55_xkDy5Ycmm9rh7w1yJAdM4hC_Pt1jpuvt6xakYyA/exec';
 /* true = todas as fases liberadas (treino); false = cada fase só abre depois da anterior (competição). */
 const LIBERADO=true;
+/* na competição (Config!B1 = competicao) as fases ficam em sequência, mesmo com LIBERADO=true */
+const emComp=()=>{try{return localStorage.getItem('fp-placar-modo')==='competicao'}catch(e){return false}};
 
 const NK='fp-jogo-nome',FILA='fp-placar-fila',ENV='fp-placar-enviados',DEV='fp-placar-aparelho',MOD='fp-placar-modo';
 const st3=ac=>ac>=.9?3:ac>=.7?2:1,seg=s=>Math.max(0,Math.round(((s.tEnd||Date.now())-(s.t0||Date.now()))/1000));
@@ -113,11 +115,15 @@ function faixaDesafio(){const old=document.getElementById('fpFaixa');old&&old.re
  if(d.meu&&!d.dele&&fase===0)final(d)}
 function botaoMapa(){const b=document.createElement('button');b.textContent='⚔️ Desafiar colega';b.style.cssText='position:fixed;right:16px;bottom:16px;z-index:9996;font:800 18px Barlow,Arial,sans-serif;background:#B3261E;color:#fff;border:3px solid #FF9C93;border-radius:12px;padding:14px 20px;cursor:pointer;box-shadow:0 10px 24px #0007';b.onclick=aceitar;document.body.appendChild(b)}
 /* trava: a fase só abre se a anterior estiver concluída */
-if(!LIBERADO&&fase>1&&!concluida(fase-1)){document.documentElement.style.overflow='hidden';
+if((!LIBERADO||emComp())&&fase>1&&!concluida(fase-1)){document.documentElement.style.overflow='hidden';
  const bloqueio=()=>{const d=document.createElement('div');d.setAttribute('role','alertdialog');d.style.cssText='position:fixed;inset:0;z-index:9999;background:#14202BF2;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;font:600 20px/1.3 Barlow,Arial,sans-serif';
   d.innerHTML=`<div style="font-size:64px">🔒</div><div style="font:800 34px/1.1 'Big Shoulders Display',Arial,sans-serif;color:#F2A93B">Fase ${fase} trancada</div><div>Termine primeiro a <b>Fase ${fase-1} · ${FASES[fase-1].nome}</b>.</div><a href="jogo-metrologia.html" style="background:#E07B00;color:#fff;text-decoration:none;padding:14px 26px;border-radius:10px;font-weight:800">◂ Voltar ao mapa de fases</a>`;document.body.appendChild(d)};
  if(document.body)bloqueio();else document.addEventListener('DOMContentLoaded',bloqueio)}
-window.FPPlacar={liberado:LIBERADO,meuCodigo,desafiar:aceitar,escuta,url:URL_PLANILHA,FASES,concluida,modo:modoCache,buscaModo,configurado:!!URL_PLANILHA,pendentes:()=>(rd(FILA)||[]).length,envia};
+window.FPPlacar={get liberado(){return LIBERADO&&!emComp()},meuCodigo,desafiar:aceitar,escuta,url:URL_PLANILHA,FASES,concluida,modo:modoCache,buscaModo,configurado:!!URL_PLANILHA,pendentes:()=>(rd(FILA)||[]).length,envia};
+/* início da competição: na 1ª vez que o aparelho vê o modo competição no dia, zera o progresso das fases (o nome fica) */
+if(fase>=0)buscaModo().then(m=>{if(m!=='competicao')return;const id='comp-'+new Date().toDateString();let v='';try{v=localStorage.getItem('fp-comp')||''}catch(e){}
+ if(v===id)return;try{for(const n in FASES)localStorage.removeItem(FASES[n].key);['fp-placar-enviados','fp-duelo'].forEach(k=>localStorage.removeItem(k));_set.call(localStorage,'fp-comp',id)}catch(e){}
+ location.href='jogo-metrologia.html?comp='+Date.now()});
 /* tenta mandar o que ficou guardado */
 window.addEventListener('online',envia);
 const pronto=()=>{faixaDesafio();if(fase===0)botaoMapa();escuta()};if(document.body)pronto();else document.addEventListener('DOMContentLoaded',pronto);setTimeout(envia,1500);
