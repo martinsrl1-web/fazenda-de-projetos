@@ -140,8 +140,8 @@ const PHASES=[
 function render(){let nome='';try{nome=localStorage.getItem(NK)||''}catch(e){}const av=null;let open=true,done=0,stars=0,pts=0;
  const items=PHASES.map(p=>{const r=p.res?p.res():null;let cls,side;
   if(!p.url){cls='soon';side=`<span class="tag">Em construção</span>`}
-  else if(r){cls='done';done++;stars+=r.stars;pts+=r.pts||0;side=`<div class="stars" aria-label="${r.stars} de 3 estrelas">${[1,2,3].map(i=>`<span class="${i<=r.stars?'':'off'}">★</span>`).join('')}</div>${window.FPPlacar&&FPPlacar.competicao?'<span class="tag">✓ Concluída</span>':`<a class="btn ghost" href="${p.url}?v=20261204p">Jogar de novo</a>`}`}
-  else if(open||(window.FPPlacar&&FPPlacar.liberado)){cls='open';open=false;side=`<a class="btn" href="${p.url}?v=20261204p">Jogar ▸</a>`}
+  else if(r){cls='done';done++;stars+=r.stars;pts+=r.pts||0;side=`<div class="stars" aria-label="${r.stars} de 3 estrelas">${[1,2,3].map(i=>`<span class="${i<=r.stars?'':'off'}">★</span>`).join('')}</div>${window.FPPlacar&&FPPlacar.competicao?'<span class="tag">✓ Concluída</span>':`<a class="btn ghost" href="${p.url}?v=20261204q">Jogar de novo</a>`}`}
+  else if(open||(window.FPPlacar&&FPPlacar.liberado)){cls='open';open=false;side=`<a class="btn" href="${p.url}?v=20261204q">Jogar ▸</a>`}
   else{cls='lock';side=`<span class="tag">🔒︎ Termine a fase anterior</span>`}
   return `<li class="st ${cls}"><div class="badge">${cls==='done'?'✓':p.n}</div><div class="card"><div><div class="kick">Fase ${p.n} · ${p.g}</div><h2>${p.t}</h2><p>${p.d}</p><div class="chips">${p.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div></div><div class="side">${side}</div></div></li>`});
  $('trail').innerHTML=items.join('');
