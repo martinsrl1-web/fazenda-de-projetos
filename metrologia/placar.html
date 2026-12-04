@@ -106,6 +106,9 @@ td.pos{font:800 22px/1 'Big Shoulders Display',sans-serif}
 .tudo{background:#17703F;color:#fff;border-radius:12px;padding:2px 9px;font-size:13px;font-weight:700;margin-left:6px}
 .cel{display:inline-block;min-width:96px;border-radius:8px;padding:4px 7px;font:600 13px/1.2 Barlow,sans-serif}
 .cel b{display:block;font-size:15px}.s3{background:#DDF1E4;color:#0F5A31}.s2{background:#FFF1D6;color:#7A4A00}.s1{background:#FBE3E1;color:#8E1A14}.s0{background:transparent;color:var(--muted)}
+.nota{border:3px solid #E07B00}.nota h2{margin-top:0}.nota .cfg{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:4px 0 10px;font-weight:600}.nota input{font:700 18px Barlow,Arial;width:90px;padding:6px 8px;border:2px solid #E07B00;border-radius:8px}
+.nota td.bn{font-weight:800;color:#17703F;font-size:18px}.btnx{font:700 15px Barlow,Arial;background:#24486E;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+.chave{max-width:440px}.chave input{font:800 26px 'Big Shoulders Display',Arial;letter-spacing:.1em;text-transform:uppercase;width:100%;padding:8px 10px;margin:8px 0;border:2px solid #E07B00;border-radius:8px;box-sizing:border-box}
 .aviso{background:#FFF3E3;border:2px solid #E07B00;border-radius:10px;padding:14px;color:#14202B}
 .barra{height:10px;background:var(--line);border-radius:6px;overflow:hidden;min-width:90px}.barra i{display:block;height:100%;background:#17703F}
 .dif{color:#B3261E;font-weight:700}
@@ -147,7 +150,7 @@ function desenha(){if(!DADOS)return;
  $('sub').innerHTML=`${MODO==='competicao'?'🏆 Competição':'Prática'} · ${DIA==='hoje'?'hoje':'todos os dias'} · <b>${lista.length}</b> aluno(s) · <b>${tudo.length}</b> fizeram as 7 fases · modo atual do jogo: <b>${DADOS.modo==='competicao'?'Competição':'Prática'}</b> · atualiza sozinho a cada 20 s`;
  if(!lista.length){$('out').innerHTML=`<div class="box"><p>Nenhum resultado ${MODO==='competicao'?'de competição':'de prática'} ${DIA==='hoje'?'hoje':''} ainda.</p></div>`;return}
  const med=['🥇','🥈','🥉'];
- let h=`<div class="box"><h2>Ranking</h2><table><thead><tr><th>#</th><th>Aluno</th><th>Fases</th><th>Pontos</th><th>Estrelas</th><th>Erros</th><th>Tempo total</th><th>Último envio</th></tr></thead><tbody>`+
+ let h=notaHTML(tudo)+`<div class="box"><h2>Ranking</h2><table><thead><tr><th>#</th><th>Aluno</th><th>Fases</th><th>Pontos</th><th>Estrelas</th><th>Erros</th><th>Tempo total</th><th>Último envio</th></tr></thead><tbody>`+
   lista.map((a,i)=>`<tr><td class="pos">${med[i]||i+1+'º'}</td><td><b>${esc(a.nome)}</b>${a.fases>=NF?'<span class="tudo">✓ fez tudo</span>':''}</td><td>${a.fases}/${NF}</td><td><b>${a.pontos}</b></td><td>${a.estrelas}/21</td><td>${a.erros}</td><td>${tm(a.tempo)}</td><td class="mini">${new Date(a.ult).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</td></tr>`).join('')+`</tbody></table>
   <p class="mini">Ordem: mais fases concluídas, depois mais pontos, depois menor tempo. ${MODO==='competicao'?'Na competição vale a primeira vez que o aluno concluiu cada fase.':'Na prática vale o melhor resultado de cada fase.'}</p></div>`;
  /* desempenho de cada aluno em cada fase */
@@ -162,8 +165,26 @@ function desenha(){if(!DADOS)return;
  h+=`<div class="box"><h2>Resumo da turma por fase</h2><table><thead><tr><th>Fase</th><th>Concluíram</th><th>Acerto médio</th><th>Estrelas (média)</th><th>Erros (média)</th><th>Tempo médio</th></tr></thead><tbody>`+
   rs.map(r=>`<tr><td><b>F${r.n}</b> ${esc(NOMES[r.n]||'')}${pior&&pior.n===r.n&&r.k?' <span class="dif">← mais difícil</span>':''}</td><td>${r.k}/${lista.length}</td><td>${r.k?`<div class="barra"><i style="width:${Math.round(r.ac*100)}%"></i></div>${Math.round(r.ac*100)}%`:'—'}</td><td>${r.k?r.est.toFixed(1):'—'}</td><td>${r.k?r.err.toFixed(1):'—'}</td><td>${r.k?tm(r.tempo):'—'}</td></tr>`).join('')+`</tbody></table></div>`;
  $('out').innerHTML=h}
-function carrega(){if(!URL){$('sub').textContent='';$('out').innerHTML=`<div class="aviso"><b>A planilha do placar ainda não foi ligada.</b><br>Os resultados estão sendo guardados nos tablets e serão enviados assim que o endereço da planilha for colocado no jogo.</div>`;return}
- fetch(URL+'?acao=dados&t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{DADOS=j;if(!carrega.uma){MODO=j.modo||'pratica';carrega.uma=1;tabs()}desenha()}).catch(()=>{$('sub').textContent='Não consegui ler a planilha agora. Tentando de novo…'})}
+let CHAVE='';try{CHAVE=localStorage.getItem('fp-placar-chave')||''}catch(e){}
+function pedeChave(msg){$('sub').textContent='';$('out').innerHTML=`<div class="box chave"><h2>Chave do professor</h2><p>${msg||'Digite a chave do placar para ver os resultados dos alunos. Ela fica guardada neste navegador.'}</p><input id="kIn" autocomplete="off" autocapitalize="characters"><button class="btnx" id="kOk">Entrar</button></div>`;
+ const ok=()=>{CHAVE=$('kIn').value.trim().toUpperCase();try{localStorage.setItem('fp-placar-chave',CHAVE)}catch(e){}carrega()};$('kOk').onclick=ok;$('kIn').onkeydown=e=>{if(e.key==='Enter')ok()};$('kIn').focus()}
+/* nota: rendimento = 70 × acerto + 30 × (tempo do mais rápido ÷ tempo do aluno); só quem concluiu as 7 fases */
+let BMAX=1;try{BMAX=parseFloat(localStorage.getItem('fp-placar-bonus'))||1}catch(e){}
+let NOTA=[];
+function notaHTML(tudo){if(!tudo.length){NOTA=[];return `<div class="box nota"><h2>Nota · bônus</h2><p>Ainda ninguém concluiu as 7 fases. O bônus aparece aqui para quem concluir.</p></div>`}
+ const L=tudo.map(a=>{const fs=Object.values(a.f),ac=fs.reduce((s,r)=>s+(+r.acertos||0),0),er=fs.reduce((s,r)=>s+(+r.erros||0),0);return{nome:a.nome,ac:ac/Math.max(1,ac+er),tempo:a.tempo}});
+ const tmin=Math.min(...L.map(x=>x.tempo||1));L.forEach(x=>{x.rend=70*x.ac+30*(tmin/Math.max(1,x.tempo))});L.sort((a,b)=>b.rend-a.rend||a.tempo-b.tempo);
+ const r1=L[0].rend;L.forEach((x,i)=>{x.pos=i+1;x.rel=x.rend/r1;x.pct=i<3?100:i<10?90:Math.max(50,Math.round(90*x.rel));x.pts=Math.round(BMAX*x.pct)/100});NOTA=L;
+ const fx=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2});
+ return `<div class="box nota"><h2>Nota · bônus de quem concluiu as 7 fases</h2><div class="cfg"><label>Bônus máximo (pontos): <input id="bMax" type="number" step="0.1" min="0" value="${BMAX}"></label><button class="btnx" id="csv">⬇ Baixar planilha (CSV)</button></div>
+ <table><thead><tr><th>#</th><th>Aluno</th><th>Acerto</th><th>Tempo total</th><th>Rendimento</th><th>Em relação ao 1º</th><th>Bônus</th><th>Pontos na nota</th></tr></thead><tbody>${L.map(x=>`<tr><td class="pos">${['🥇','🥈','🥉'][x.pos-1]||x.pos+'º'}</td><td><b>${esc(x.nome)}</b></td><td>${Math.round(x.ac*100)}%</td><td>${tm(x.tempo)}</td><td><b>${x.rend.toFixed(1).replace('.',',')}</b></td><td>${Math.round(x.rel*100)}%</td><td>${x.pct}%</td><td class="bn">+${fx(x.pts)}</td></tr>`).join('')}</tbody></table>
+ <p class="mini">Rendimento (0 a 100) = 70 × acerto + 30 × (tempo do mais rápido ÷ tempo do aluno). Bônus: 1º ao 3º = 100%; 4º ao 10º = 90%; do 11º em diante = 90% × (rendimento ÷ rendimento do 1º), mínimo 50%. Quem não concluiu as 7 fases não recebe bônus.</p></div>`}
+document.addEventListener('change',e=>{if(e.target.id==='bMax'){BMAX=Math.max(0,parseFloat(String(e.target.value).replace(',','.'))||0);try{localStorage.setItem('fp-placar-bonus',BMAX)}catch(x){}desenha()}});
+document.addEventListener('click',e=>{if(e.target.id==='csv'&&NOTA.length){const linhas=[['Posição','Aluno','Acerto (%)','Tempo total (s)','Rendimento','Em relação ao 1º (%)','Bônus (%)','Pontos na nota']].concat(NOTA.map(x=>[x.pos,x.nome,Math.round(x.ac*100),x.tempo,x.rend.toFixed(1).replace('.',','),Math.round(x.rel*100),x.pct,String(x.pts).replace('.',',')]));
+ const csv='\ufeff'+linhas.map(l=>l.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n'),a=document.createElement('a');a.href=URL_.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='notas-jogo-metrologia.csv';a.click()}});
+const URL_=window.URL;
+function carrega(){if(URL&&!CHAVE){pedeChave();return}if(!URL){$('sub').textContent='';$('out').innerHTML=`<div class="aviso"><b>A planilha do placar ainda não foi ligada.</b><br>Os resultados estão sendo guardados nos tablets e serão enviados assim que o endereço da planilha for colocado no jogo.</div>`;return}
+ fetch(URL+'?acao=dados&chave='+encodeURIComponent(CHAVE)+'&t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.erro==='chave'){CHAVE='';pedeChave('Chave errada. Confira e digite de novo.');return}DADOS=j;if(!carrega.uma){MODO=j.modo||'pratica';carrega.uma=1;tabs()}desenha()}).catch(()=>{$('sub').textContent='Não consegui ler a planilha agora. Tentando de novo…'})}
 tabs();carrega();setInterval(carrega,20000);
 })();
 </script>

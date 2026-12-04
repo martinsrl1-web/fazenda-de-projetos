@@ -1,6 +1,8 @@
 /* Placar do Jogo de Metrologia (Fazenda de Projetos)
    Cole este código em Extensões > Apps Script da planilha e implante como App da Web.
-   Aba "Resultados": uma linha por fase concluída. Aba "Config": B1 = pratica ou competicao. */
+   Aba "Resultados": uma linha por fase concluída. Aba "Config": B1 = pratica ou competicao.
+   Os dados só são lidos com a CHAVE do professor (os alunos só enviam resultados). */
+const CHAVE = 'TROQUE-POR-SUA-CHAVE';
 function aba_(nome, cab) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(nome);
@@ -27,6 +29,7 @@ function doGet(e) {
   const acao = (e.parameter.acao || '').toLowerCase();
   if (acao === 'config') return json_({ modo: modo_() });
   if (acao === 'dados') {
+    if (String(e.parameter.chave || '').trim().toUpperCase() !== CHAVE) return json_({ erro: 'chave' });
     const v = aba_('Resultados', CAB).getDataRange().getValues(); v.shift();
     return json_({ modo: modo_(), linhas: v.map(r => ({ quando: r[0], modo: r[1], nome: r[2], fase: r[3], faseNome: r[4], pontos: r[5], estrelas: r[6], acertos: r[7], erros: r[8], tempo: r[9], aparelho: r[10] })) });
   }
