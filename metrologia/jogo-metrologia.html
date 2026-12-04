@@ -97,7 +97,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .codes{text-align:center}.codes .cbig{font:900 clamp(44px,9vw,72px)/1 'Big Shoulders Display',Arial,sans-serif;color:#F2A93B;letter-spacing:.06em;margin:4px 0 8px;user-select:all}.codes .btn{margin-top:10px}
 .codes .cn{font:500 13px/1.3 Barlow,Arial,sans-serif;opacity:.85;margin-top:6px}
 </style>
-<script src="jogo-placar.js?v=8" data-fase="0"></script>
+<script src="jogo-placar.js?v=9" data-fase="0"></script>
 </head>
 <body>
 <header class="fp-top">
@@ -140,8 +140,8 @@ const PHASES=[
 function render(){let nome='';try{nome=localStorage.getItem(NK)||''}catch(e){}const av=null;let open=true,done=0,stars=0,pts=0;
  const items=PHASES.map(p=>{const r=p.res?p.res():null;let cls,side;
   if(!p.url){cls='soon';side=`<span class="tag">Em construção</span>`}
-  else if(r){cls='done';done++;stars+=r.stars;pts+=r.pts||0;side=`<div class="stars" aria-label="${r.stars} de 3 estrelas">${[1,2,3].map(i=>`<span class="${i<=r.stars?'':'off'}">★</span>`).join('')}</div><a class="btn ghost" href="${p.url}?v=20261204g">Jogar de novo</a>`}
-  else if(open||(window.FPPlacar&&FPPlacar.liberado)){cls='open';open=false;side=`<a class="btn" href="${p.url}?v=20261204g">Jogar ▸</a>`}
+  else if(r){cls='done';done++;stars+=r.stars;pts+=r.pts||0;side=`<div class="stars" aria-label="${r.stars} de 3 estrelas">${[1,2,3].map(i=>`<span class="${i<=r.stars?'':'off'}">★</span>`).join('')}</div><a class="btn ghost" href="${p.url}?v=20261204h">Jogar de novo</a>`}
+  else if(open||(window.FPPlacar&&FPPlacar.liberado)){cls='open';open=false;side=`<a class="btn" href="${p.url}?v=20261204h">Jogar ▸</a>`}
   else{cls='lock';side=`<span class="tag">🔒︎ Termine a fase anterior</span>`}
   return `<li class="st ${cls}"><div class="badge">${cls==='done'?'✓':p.n}</div><div class="card"><div><div class="kick">Fase ${p.n} · ${p.g}</div><h2>${p.t}</h2><p>${p.d}</p><div class="chips">${p.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div></div><div class="side">${side}</div></div></li>`});
  $('trail').innerHTML=items.join('');

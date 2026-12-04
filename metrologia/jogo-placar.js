@@ -16,7 +16,7 @@ const FASES={
  2:{key:'fp-jogo-f2-v1',nome:'Partes do paquímetro',ok:s=>s.done,est:s=>s.tent?(s.tent<=1?3:s.tent===2?2:1):st3(14/(14+(s.err||0))),ac:s=>14,er:s=>s.errTot!=null?s.errTot:(s.err||0)},
  3:{key:'fp-jogo-f3-v1',nome:'Qual parte eu uso',ok:s=>s.done,est:s=>s.ok!=null?st3(s.ok/20):st3(20/(20+(s.err||0))),ac:s=>s.ok!=null?s.ok:20,er:s=>s.errTot!=null?s.errTot:(s.err||0)},
  4:{key:'fp-jogo-f4-v2',nome:'Esteira em milímetro',ok:s=>s.done,est:s=>st3((s.acertos||0)/Math.max(1,(s.acertos||0)+(s.err||0))),ac:s=>s.acertos||0,er:s=>s.err||0},
- 5:{key:'fp-jogo-f5-v3',nome:'Controle de Qualidade',ok:s=>s.done,est:s=>st3((10-(s.err||0))/10),ac:s=>10-(s.err||0),er:s=>s.err||0},
+ 5:{key:'fp-jogo-f5-v3',nome:'Controle de Qualidade',ok:s=>s.done,est:s=>st3((10-(s.err||0))/10),ac:s=>10-(s.err||0),er:s=>s.errTot!=null?s.errTot:(s.err||0)},
  6:{key:'fp-jogo-f6-sala-v1',nome:'Sala da Polegada Milesimal',ok:s=>s.escaped,est:s=>st3(5/Math.max(s.reads||5,5)),ac:s=>5,er:s=>Math.max(0,(s.reads||5)-5)},
  7:{key:'fp-jogo-f7-v3',nome:'Caça ao Erro',ok:s=>s.done,est:s=>st3((s.ok||0)/5),ac:s=>s.ok||0,er:s=>s.err||0}};
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};

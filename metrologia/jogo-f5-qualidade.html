@@ -138,7 +138,7 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 @media (max-width:900px){.cena{grid-template-columns:1fr 1fr}.peca{grid-column:1/-1;order:-1}.zona{min-height:180px}}
 #mcard{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 </style>
-<script src="jogo-placar.js?v=8" data-fase="5"></script>
+<script src="jogo-placar.js?v=9" data-fase="5"></script>
 </head>
 <body>
 <header class="fp-top">
@@ -186,7 +186,8 @@ function medida(dentro,nom,sup,inf){const max=nom+sup,min=nom+inf;let v;
 function gerar(){const ordem=PEC.slice().sort(()=>Math.random()-.5).concat(PEC.slice().sort(()=>Math.random()-.5));for(let k=1;k<ordem.length;k++)if(ordem[k]===ordem[k-1]){const t=ordem[k];ordem.splice(k,1);ordem.push(t)}const nc=rnd(4,6),res=[...Array(TOTAL)].map((_,k)=>k<TOTAL-nc).sort(()=>Math.random()-.5);
  return ordem.slice(0,TOTAL).map((p,k)=>{const fora=res[k]?[]:pick([[0],[1],[0,1],[0],[1]]);
   return{i:PEC.indexOf(p),m:p[2].map((c,j)=>{const t=pick(TOL),nom=rnd(c[2][0],c[2][1]);return{nom,sup:t[0],inf:t[1],med:medida(!fora.includes(j),nom,t[0],t[1])}})}})}
-const fresh=()=>({nome:'',step:0,pts:0,err:0,streak:0,best:0,t0:Date.now(),tEnd:0,done:false,lote:gerar(),hist:[]});
+const META=Math.ceil(.9*10),MAXERR=10-META;
+const fresh=()=>({nome:'',step:0,pts:0,err:0,errTot:0,tent:1,streak:0,best:0,t0:Date.now(),tEnd:0,done:false,lote:gerar(),hist:[]});
 let G=fresh();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.lote)G=Object.assign(G,s)}catch(e){}
 try{G.nome=G.nome||localStorage.getItem(NK)||''}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G));if(G.nome)localStorage.setItem(NK,G.nome)}catch(e){}};
@@ -194,7 +195,7 @@ let resp=null;
 const Q=()=>G.lote[Math.min(G.step-(resp?1:0),TOTAL-1)];
 const okM=m=>m.med>=m.nom+m.inf-1e-9&&m.med<=m.nom+m.sup+1e-9,conf=q=>q.m.every(okM);
 function hud(){const sq=Math.min(G.streak,5);
- $('ghud').innerHTML=`<div class="who">Aluno: <b>${esc(G.nome||'—')}</b></div><div>Peças <b>${Math.min(G.step,TOTAL)}/${TOTAL}</b></div><div>Pontos: <b>${G.pts}</b></div><div class="opt">Sequência: <span class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<sq?'on':''}"></i>`).join('')}</span></div>`;
+ $('ghud').innerHTML=`<div class="who">Aluno: <b>${esc(G.nome||'—')}</b></div><div>Peças <b>${Math.min(G.step,TOTAL)}/${TOTAL}</b></div><div>Pode errar <b style="color:${MAXERR-G.err>0?'#F2A93B':'#FF6B60'}">${Math.max(0,MAXERR-G.err)}</b></div><div>Pontos: <b>${G.pts}</b></div><div class="opt">Sequência: <span class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<sq?'on':''}"></i>`).join('')}</span></div>`;
  $('prog').innerHTML=G.lote.map((_,i)=>`<i class="${i<G.hist.length?(G.hist[i]?'ok':'no'):i===G.step?'cur':''}"></i>`).join('')}
 function pilha(){const f=G.lote.slice(0,G.hist.length);$('pilha').innerHTML=f.map(q=>conf(q)?`<img src="${PEC[q.i][0]}" alt="">`:'').join('');$('pilhaL').innerHTML=f.map(q=>conf(q)?'':`<img src="${PEC[q.i][0]}" alt="" style="transform:rotate(${(q.m[0].nom*37)%40-20}deg)">`).join('')}
 function faixa(q,tit){const min=q.nom+q.inf,max=q.nom+q.sup,span=Math.max(max-min,.04),lo=min-span*.8,hi=max+span*.8,mv=Math.min(hi,Math.max(lo,q.med)),X=v=>20+(v-lo)/(hi-lo)*520,ok=okM(q);
@@ -207,8 +208,8 @@ function render(){hud();pilha();const q=Q(),p=PEC[q.i];$('zB').classList.toggle(
  $('ticket').innerHTML=`<div class="n">Peça ${resp?G.step:G.step+1} de ${TOTAL} · 2 medições · Controle de Qualidade</div><div class="t">${p[1]}: a peça está conforme?</div>`+(resp?`<div class="s ${resp.ok?'ok':'no'}">${resp.ok?'✓ Certo!':'✗ Decisão errada.'} ${conf(q)?'Peça <b>conforme</b>: vai para a bancada':'Peça <b>não conforme</b>: vai para o lixo'}.</div>`:`<div class="s">A peça só é conforme se as <b>duas</b> medidas estiverem dentro da tolerância.</div>`);
  $('peca').innerHTML=(resp?`<div class="veredito ${resp.ok?'ok':'no'}"><span class="ic">${resp.ok?'✓':'✗'}</span><div><b>${resp.ok?'Você acertou!':'Você errou!'}</b><small>${conf(q)?'A peça está CONFORME: vai para a bancada.':'A peça está NÃO CONFORME: vai para o lixo.'}</small></div></div>`:`<img class="pc" id="pc" src="${p[0]}" alt="${esc(p[1])}">`)+etqs(q,p,!!resp);
  $('bC').disabled=$('bN').disabled=!!resp;
- $('prox').innerHTML=resp?`<button class="act" id="nx">${G.step>=TOTAL?'Ver o resultado':'Próxima peça ▸'}</button>`:'';
- if($('nx'))$('nx').onclick=()=>{resp=null;$('panel').innerHTML='';if(G.step>=TOTAL)fim();else render()};
+ $('prox').innerHTML=resp?`<button class="act" id="nx">${G.err>MAXERR||G.step>=TOTAL?'Ver o resultado':'Próxima peça ▸'}</button>`:'';
+ if($('nx'))$('nx').onclick=()=>{resp=null;$('panel').innerHTML='';if(G.err>MAXERR)falhou();else if(G.step>=TOTAL)fim();else render()};
  if($('pc'))arrastar($('pc'))}
 let AC=null;function som(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,n=ok?[523,659,784,1047]:[300,220];n.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.12);g.gain.exponentialRampToValueAtTime(.25,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.12+(ok?.25:.35));o.connect(g).connect(AC.destination);o.start(t+i*.12);o.stop(t+i*.12+.4)})}catch(e){}}
 function flash(ok,c){const f=$('flash');f.className='flash '+(ok?'ok':'no');
@@ -217,8 +218,8 @@ function flash(ok,c){const f=$('flash');f.className='flash '+(ok?'ok':'no');
  const g=document.querySelector('.game');g.classList.remove('pisca-ok','pisca-no');void g.offsetWidth;g.classList.add(ok?'pisca-ok':'pisca-no');
  clearTimeout(flash.t);const fecha=()=>{f.classList.add('hide');clearTimeout(flash.t)};f.onclick=fecha;flash.t=setTimeout(fecha,2600)}
 function decidir(c){if(resp||G.done)return;const q=G.lote[G.step],ok=c===conf(q);
- resp={ok};flash(ok,conf(q));G.hist.push(ok?1:0);if(ok){G.pts+=10;G.streak++;G.best=Math.max(G.best,G.streak)}else{G.err++;G.streak=0}
- G.step++;if(G.step>=TOTAL){G.done=true;G.tEnd=Date.now()}save();
+ resp={ok};flash(ok,conf(q));G.hist.push(ok?1:0);if(ok){G.pts+=10;G.streak++;G.best=Math.max(G.best,G.streak)}else{G.err++;G.errTot=(G.errTot||0)+1;G.streak=0}
+ G.step++;if(G.step>=TOTAL&&G.err<=MAXERR){G.done=true;G.tEnd=Date.now()}save();
  const p=PEC[q.i],lin=q.m.map((m,j)=>{const min=m.nom+m.inf,max=m.nom+m.sup,o=okM(m);return `<li><b>Medição ${j+1} (${esc(p[2][j][0])})</b>: limites ${mmT(min)} a ${mmT(max)} mm, medida ${mmT(m.med)} mm → ${o?'<b style="color:#17703F">✓ dentro</b>':`<b style="color:#B3261E">✗ ${m.med>max?'acima do máximo':'abaixo do mínimo'}</b>`}${faixa(m)}</li>`}).join('');
  $('panel').innerHTML=`<div class="fb ${ok?'ok':'no'}"><strong>${ok?'Certo! +10':'Não foi dessa vez.'}</strong><br>${conf(q)?'As duas medidas estão dentro da tolerância (o limite também vale): peça <b>conforme</b>.':'Pelo menos uma medida está fora da tolerância: peça <b>não conforme</b>.'}<ul style="margin:6px 0 0;padding-left:1.1em">${lin}</ul></div>`;
  render()}
@@ -232,6 +233,7 @@ function arrastar(el){let gh=null;el.ondragstart=e=>e.preventDefault();
  el.onpointermove=mv;
  el.onpointerup=e=>{if(!gh)return;const z=zona(e);gh.remove();gh=null;document.querySelectorAll('.zona').forEach(z=>z.classList.remove('hot'));if(z)decidir(z.id==='zB')};
  el.onpointercancel=()=>{gh&&gh.remove();gh=null;document.querySelectorAll('.zona').forEach(z=>z.classList.remove('hot'))}}
+function falhou(){modal(`<span class="task">Fase 5 · tentativa ${G.tent||1}</span><h2>Ainda não foi desta vez</h2><p>Você errou <b>${G.err}</b> peças. Para passar de fase é preciso acertar <b>90%</b> das peças: pelo menos <b>${META} de ${TOTAL}</b> (no máximo ${MAXERR} erro).</p><p class="eq">Chega um lote novo e as peças recomeçam da 1. O tempo continua contando.</p><div class="row" style="justify-content:center"><button class="act" data-act="retry">Tentar de novo</button><button class="act ghost" onclick="location.href='jogo-metrologia.html'">Mapa de fases</button></div>`)}
 function estrelas(){const ac=(TOTAL-G.err)/TOTAL;return ac>=.9?3:ac>=.7?2:1}
 function fim(){const st=estrelas(),secs=Math.round(((G.tEnd||Date.now())-G.t0)/1000);
  modal(`<span class="task">Fase 5 concluída</span><h2>Lote inspecionado!</h2><div class="stars">${[1,2,3].map(i=>`<span class="${i<=st?'':'off'}">★</span>`).join('')}</div>
@@ -240,13 +242,14 @@ function fim(){const st=estrelas(),secs=Math.round(((G.tEnd||Date.now())-G.t0)/1
 function modal(h){$('mcard').innerHTML=h;$('modal').classList.remove('hide');const f=$('mcard').querySelector('input,button');f&&f.focus()}
 function closeModal(){$('modal').classList.add('hide')}
 function nameGate(){modal(`<h2>Quem vai entrar na oficina?</h2><p class="eq">Digite seu nome para começar.</p><input type="text" id="nm" autocomplete="name" placeholder="Seu nome"><button class="act" data-act="name" style="width:100%">Entrar</button>`);$('nm').onkeydown=e=>{if(e.key==='Enter')$('mcard').querySelector('[data-act=name]').click()}}
-function intro(){modal(`<span class="task">Fase 5</span><h2>Controle de Qualidade</h2><p style="text-align:left">Chegaram <b>10 peças</b>, e cada uma foi medida <b>2 vezes</b> em cotas diferentes.</p><ul style="text-align:left"><li>As duas medidas dentro da tolerância: peça <b>conforme</b>, vai para a <b>bancada</b>.</li><li>Pelo menos uma fora: peça <b>não conforme</b>, vai para o <b>lixo</b>.</li></ul><p style="text-align:left">Arraste a peça ou use os botões. A medida exatamente no limite ainda está dentro.</p><div class="regras" style="text-align:left;background:#FFF4E5;border:2px solid #E07B00;border-radius:10px;padding:8px 12px;margin:10px 0 4px;font-size:15px;line-height:1.35"><div style="font:800 16px Barlow,Arial,sans-serif;color:#A85400;text-transform:uppercase;letter-spacing:.06em">Regras da fase</div><ul style="margin:4px 0 0;padding:0"><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🎯</span> <b>Para concluir:</b> decida as <b>10 peças</b> (bancada ou lixo).</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⭐</span> <b>Pontos:</b> <b>10</b> por peça no lugar certo.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">❌</span> <b>Se errar:</b> a peça vai embora sem pontos; não dá para corrigir.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⏱️</span> <b>Tempo:</b> começa quando você tocar em <b>Começar</b> e para quando terminar a fase.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🏆</span> <b>No ranking:</b> acertar vale mais que correr: <b>acertos 70%</b> e <b>tempo 30%</b>. Para ganhar o bônus na nota é preciso concluir as 7 fases.</li></ul></div><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
+function intro(){modal(`<span class="task">Fase 5</span><h2>Controle de Qualidade</h2><p style="text-align:left">Chegaram <b>10 peças</b>, e cada uma foi medida <b>2 vezes</b> em cotas diferentes.</p><ul style="text-align:left"><li>As duas medidas dentro da tolerância: peça <b>conforme</b>, vai para a <b>bancada</b>.</li><li>Pelo menos uma fora: peça <b>não conforme</b>, vai para o <b>lixo</b>.</li></ul><p style="text-align:left">Arraste a peça ou use os botões. A medida exatamente no limite ainda está dentro.</p><div class="regras" style="text-align:left;background:#FFF4E5;border:2px solid #E07B00;border-radius:10px;padding:8px 12px;margin:10px 0 4px;font-size:15px;line-height:1.35"><div style="font:800 16px Barlow,Arial,sans-serif;color:#A85400;text-transform:uppercase;letter-spacing:.06em">Regras da fase</div><ul style="margin:4px 0 0;padding:0"><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🎯</span> <b>Para concluir:</b> acerte <b>90%</b> das peças, ou seja, <b>9 de 10</b> (bancada ou lixo). Você pode errar no máximo <b>1</b>; o placar no alto mostra se ainda pode errar.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⭐</span> <b>Pontos:</b> <b>10</b> por peça no lugar certo.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">❌</span> <b>Se errar:</b> a peça vai embora sem pontos. No 2º erro, chega um lote novo e as peças recomeçam da 1 (o tempo continua contando).</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⏱️</span> <b>Tempo:</b> começa quando você tocar em <b>Começar</b> e para quando terminar a fase.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🏆</span> <b>No ranking:</b> acertar vale mais que correr: <b>acertos 70%</b> e <b>tempo 30%</b>. Para ganhar o bônus na nota é preciso concluir as 7 fases.</li></ul></div><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
  if(a==='name'){const v=$('nm').value.trim();if(!v){$('nm').focus();return}G.nome=v;G.t0=Date.now();save();closeModal();hud();intro()}
  else if(a==='start'){closeModal();G.t0=Date.now();save()}
+ else if(a==='retry'){const k={nome:G.nome,t0:G.t0,errTot:G.errTot||0,tent:(G.tent||1)+1};G=Object.assign(fresh(),k);resp=null;$('panel').innerHTML='';save();closeModal();render()}
  else if(a==='again'){const n=G.nome;G=fresh();G.nome=n;resp=null;$('panel').innerHTML='';save();closeModal();render()}});
 render();
-if(G.done)fim();else if(!G.nome)nameGate();else if(!G.step)intro();
+if(G.done)fim();else if(!G.nome)nameGate();else if(G.err>MAXERR)falhou();else if(!G.step&&(G.tent||1)===1)intro();
 })();
 </script>
 <script>(function(){const b=document.getElementById('fsBtn'),d=document.documentElement,req=d.requestFullscreen||d.webkitRequestFullscreen,ex=document.exitFullscreen||document.webkitExitFullscreen,cur=()=>document.fullscreenElement||document.webkitFullscreenElement;if(!b)return;if(!req){b.hidden=true;return}const up=()=>{b.textContent=cur()?'✕ Sair da tela inteira':'⛶ Tela inteira'};b.onclick=()=>{try{cur()?ex.call(document):req.call(d)}catch(e){}};document.addEventListener('fullscreenchange',up);document.addEventListener('webkitfullscreenchange',up);up()})();</script>
