@@ -40,7 +40,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 40px}
 .ticket .t b{color:#A85400}
 .ticket .s{font-size:15px;color:#4F5F6C;margin-top:2px}
 .prog{display:flex;flex-direction:column;justify-content:center;gap:6px;background:#14304D;border-radius:10px;padding:10px 14px;color:#BFD3E6;font-size:14px}
-.prog .row2{display:flex;gap:5px}.prog .row2 i{width:16px;height:16px;border-radius:4px;background:#2b4c70;display:block}.prog .row2 i.ok{background:#17A34A}.prog .row2 i.cur{background:#F2A93B}
+.prog .row2{display:flex;gap:5px}.prog .row2 i{width:16px;height:16px;border-radius:4px;background:#2b4c70;display:block}.prog .row2 i.ok{background:#17A34A}.prog .row2 i.cur{background:#F2A93B}.prog .row2 i.no{background:#D9362B}
 .view{overflow-x:auto;border-radius:10px;background:#7a4a22;touch-action:pan-x}
 .view svg{display:block;height:auto;user-select:none;-webkit-user-select:none}
 .ctl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;padding:10px 0 2px;color:#BFD3E6;font-size:14px}
@@ -82,7 +82,7 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 @media (prefers-reduced-motion:no-preference){.ticket{animation:in .35s ease-out}@keyframes in{from{transform:translateY(-8px);opacity:0}}}
 #mcard{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 </style>
-<script src="jogo-placar.js?v=5" data-fase="1"></script>
+<script src="jogo-placar.js?v=6" data-fase="1"></script>
 </head>
 <body>
 <header class="fp-top">
@@ -121,7 +121,9 @@ const LER_POL=['A peça veio de uma máquina americana. Quanto ela mede?','Confi
 const MARCAR_POL=['Cortar a barra com','Marcar o risco a','Cortar o eixo com'];
 const KEY='fp-jogo-f1-v1',NK='fp-jogo-nome';
 const getNome=()=>{try{return localStorage.getItem(NK)||(JSON.parse(localStorage.getItem('fp-oficina-3d-v1')||'{}')||{}).nome||''}catch(e){return ''}};
-const fresh=()=>({nome:getNome(),step:0,pts:0,streak:0,best:0,err:0,tries:0,t0:Date.now(),tEnd:0,done:false});
+const fresh=()=>({nome:getNome(),step:0,ok:0,hist:[],pts:0,streak:0,best:0,err:0,errTot:0,tries:0,tent:1,t0:Date.now(),tEnd:0,done:false});
+/* meta: acertar 80% dos pedidos (10 de 12) */
+const META=Math.ceil(.8*12),MAXERR=12-META;
 let G=fresh();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.step!==undefined)G=Object.assign(G,s)}catch(e){}
 if(!G.nome)G.nome=getNome();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G));if(G.nome)localStorage.setItem(NK,G.nome)}catch(e){}};
@@ -195,25 +197,27 @@ function render(){hud();
  $('ticket').innerHTML=`<div class="n">Pedido ${n} de ${PLAN.length} · ${Q.pol?'Régua em polegada (1/16")':'Régua em milímetro'}</div>`+
   (Q.mode==='marcar'?`<div class="t">${Q.txt} <b>${valHTML(Q,Q.v)}</b></div><div class="s">Arraste o risco laranja até a medida pedida e confira.</div>`
    :`<div class="t">${Q.txt}</div><div class="s">${PECA[Q.peca||'barra_chata'].a==='a'?'A':'O'} ${PECA[Q.peca||'barra_chata'].nome} está encostad${PECA[Q.peca||'barra_chata'].a} no zero da régua. Leia onde termina.</div>`);
- $('prog').innerHTML=PLAN.map((k,i)=>`<i class="${i<G.step?'ok':i===G.step?'cur':''}" title="${k}"></i>`).join('');
+ $('prog').innerHTML=PLAN.map((k,i)=>`<i class="${i<G.step?((G.hist||[])[i]===0?'no':'ok'):i===G.step?'cur':''}" title="${k}"></i>`).join('');
  drawRuler();panel()}
 function inputHTML(){return Q.pol?`<span class="fin"><input class="n w" id="aw" inputmode="numeric" autocomplete="off" aria-label="Polegadas inteiras"><span class="fstack"><input class="n f" id="an" inputmode="numeric" autocomplete="off" aria-label="Numerador"><i></i><input class="n f" id="ad" inputmode="numeric" autocomplete="off" aria-label="Denominador"></span><span class="unit">"</span></span>`
  :`<span class="fin"><input class="n" id="am" inputmode="numeric" autocomplete="off" aria-label="Medida em milímetros"><span class="unit">mm</span></span>`}
 const HOW_MM=`<details class="how"><summary>Como ler a régua em milímetro</summary><ol><li>Cada tracinho vale 1 mm. O traço médio marca 5 mm e os números marcam de 10 em 10 mm.</li><li>Ache o último número antes da medida e conte os tracinhos que faltam.</li></ol></details>`;
 const HOW_POL=`<details class="how"><summary>Como ler a régua em polegada</summary><ol><li>Os números são polegadas inteiras. Cada polegada tem 16 tracinhos: cada um vale 1/16".</li><li>Traço maior no meio = 8/16 = 1/2". Traços médios = 4/16 = 1/4" e 12/16 = 3/4". Traços menores = oitavos.</li><li>Conte os dezesseis avos depois da última polegada e simplifique: divida em cima e embaixo por 2 enquanto der.</li></ol></details>`;
-function panel(){let h='';const l=Q.last;
+function panel(){let h='';const l=Q.last,okRes=!!(l&&l.ok);
  if(!Q.answered){
   if(Q.mode==='marcar')h+=`<span class="task">Marcar na régua</span><p style="margin:0">Arraste o risco ou toque na régua. Para ajustar fino, use as setas.</p><div class="row"><button class="nudge" id="mL" aria-label="Voltar um tracinho">◀</button><button class="nudge" id="mR" aria-label="Avançar um tracinho">▶</button><button class="act" id="ok">Conferir a marcação</button></div>`;
   else h+=`<span class="task">Ler na régua</span><p style="margin:0">Quanto mede ${PECA[Q.peca||'barra_chata'].a} ${PECA[Q.peca||'barra_chata'].nome}?</p><div class="row">${inputHTML()}<button class="act" id="ok">Conferir</button></div>`;
   if(l&&l.warn)h+=`<div class="fb warn"><strong>Quase lá.</strong><br>${l.warn}</div>`}
  else{const ok=l.ok,last=G.step>=PLAN.length;
   h+=`<div class="fb ${ok?'ok':'no'}"><strong>${ok?'Certo! +10':'Não foi dessa vez.'}</strong><br>${Q.mode==='marcar'?(ok?`O risco ficou certinho em <b>${valHTML(Q,Q.v)}</b>. ${Q.peca==='chapa'?'O furo foi marcado com o punção.':(PECA[Q.peca||'barra_chata'].a==='a'?'A ':'O ')+PECA[Q.peca||'barra_chata'].nome+(PECA[Q.peca||'barra_chata'].a==='a'?' foi cortada.':' foi cortado.')}`:`O risco ficou em <b>${valHTML(Q,Q.m)}</b>, mas o pedido era <b>${valHTML(Q,Q.v)}</b> (linha verde tracejada).`):(ok?`${PECA[Q.peca||'barra_chata'].a==='a'?'A ':'O '}${PECA[Q.peca||'barra_chata'].nome} mede <b>${valHTML(Q,Q.v)}</b>.`:`Você respondeu <b>${esc(l.txt)}</b>. O correto era <b>${valHTML(Q,Q.v)}</b>.`)}<br><span class="eq">${explain(Q,Q.v)}</span></div>
-  <div class="row"><button class="act" id="next">${ok?(last?'Ver o resultado da fase':'Próximo pedido'):'Tentar outro pedido igual'}</button></div>`}
+  <div class="row"><button class="act" id="next">${Q.falhou?'Ver o resultado':last?'Ver o resultado da fase':'Próximo pedido'}</button></div>`}
+ if(Q.answered&&!okRes){const r=MAXERR-G.err;h=h.replace('<div class="row"><button class="act" id="next"',`<p class="eq" style="margin:6px 0 0;font-weight:700;color:${r>0?'#A85400':'#B3261E'}">${r>0?`Atenção: você ainda pode errar <b>${r}</b> pedido${r>1?'s':''} para chegar a 80%.`:r===0?'Atenção: você não pode errar mais nenhum pedido!':'Com este erro, não dá mais para chegar a 80% de acerto.'}</p><div class="row"><button class="act" id="next"`)}
  h+=Q.pol?HOW_POL:HOW_MM;$('panel').innerHTML=h;
  const ok=$('ok');if(ok){ok.onclick=check;$('panel').querySelectorAll('input.n').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')ok.click()});const f=$('panel').querySelector('input.n');f&&f.focus({preventScroll:true})}
  if($('mL'))$('mL').onclick=()=>{Q.m=Math.max(1,Q.m-1);drawRuler(true)};
  if($('mR'))$('mR').onclick=()=>{Q.m=Math.min((Q.pol?PO:MM).max,Q.m+1);drawRuler(true)};
- if($('next'))$('next').onclick=()=>{if(G.step>=PLAN.length)finish();else newQ()}}
+ if($('next'))$('next').onclick=()=>{if(G.err>MAXERR)falhou();else if(G.step>=PLAN.length)finish();else newQ()}}
+function falhou(){modal(`<span class="task">Fase 1 · tentativa ${G.tent}</span><h2>Ainda não foi desta vez</h2><p>Você errou <b>${G.err}</b> pedidos. Para passar de fase é preciso acertar <b>80%</b>: pelo menos <b>${META} de 12</b> pedidos (no máximo ${MAXERR} erros).</p><p class="eq">Os pedidos recomeçam do 1. O tempo continua contando.</p><div class="row" style="justify-content:center"><button class="act" data-act="retry">Tentar de novo</button><button class="act ghost" onclick="location.href='jogo-metrologia.html'">Mapa de fases</button></div>`)}
 function readAns(){if(!Q.pol){const r=($('am').value||'').trim().replace(/\s*mm$/i,'').replace(',','.');if(r==='')return null;if(!/^\d+(\.0*)?$/.test(r))return{bad:true,warn:'Na régua em milímetro, a resposta é um número inteiro de milímetros.'};const v=parseInt(r,10);return{u:v,simp:true,txt:v+' mm'}}
  const g=id=>{const x=($(id).value||'').trim();return x===''?null:x},w=g('aw'),n=g('an'),d=g('ad');if(w===null&&n===null)return null;
  if(!/^\d*$/.test((w||'')+(n||'')+(d||'')))return{bad:true,warn:'Use só números: polegadas inteiras e a fração.'};
@@ -225,34 +229,36 @@ function check(){let ok,txt;
   if(a.bad){Q.last={warn:a.warn};panel();return}
   ok=Math.abs(a.u-Q.v)<1e-9;if(ok&&!a.simp){Q.last={warn:'O valor está certo, mas a fração não está simplificada. Divida em cima e embaixo por 2 enquanto der e confira de novo.'};panel();return}txt=a.txt}
  Q.answered=true;Q.last={ok,txt};G.tries++;
- if(ok){G.pts+=10;G.streak++;G.best=Math.max(G.best,G.streak);G.step++;if(Q.mode==='marcar')Q.cut=true}else{G.streak=0;G.err++}
- if(G.step>=PLAN.length&&!G.done){G.done=true;G.tEnd=Date.now()}
+ G.hist=G.hist||[];G.hist.push(ok?1:0);G.step++;if(ok){G.ok++;G.pts+=10;G.streak++;G.best=Math.max(G.best,G.streak);if(Q.mode==='marcar')Q.cut=true}else{G.streak=0;G.err++;G.errTot=(G.errTot||0)+1}
+ Q.falhou=G.err>MAXERR;
+ if(G.step>=PLAN.length&&!G.done&&!Q.falhou&&G.ok>=META){G.done=true;G.tEnd=Date.now()}
  save();render();const n=$('next');n&&n.focus()}
-function starsOf(){const ac=PLAN.length/Math.max(G.tries,PLAN.length);return ac>=.9?3:ac>=.7?2:1}
-function finish(){const st=starsOf(),secs=Math.round((G.tEnd-G.t0)/1000),tm=`${Math.floor(secs/60)} min ${secs%60} s`,ac=Math.round(PLAN.length/Math.max(G.tries,1)*100);
+function starsOf(){const ac=G.ok/PLAN.length;return ac>=.9?3:ac>=.7?2:1}
+function finish(){const st=starsOf(),secs=Math.round((G.tEnd-G.t0)/1000),tm=`${Math.floor(secs/60)} min ${secs%60} s`,ac=Math.round(G.ok/PLAN.length*100);
  modal(`<span class="task">Fase 1 concluída</span><h2>Pedidos entregues!</h2><div class="stars">${[1,2,3].map(i=>`<span class="${i<=st?'':'off'}">★</span>`).join('')}</div>
  <div class="stats"><span>Pontos<b>${G.pts}</b></span><span>Aproveitamento<b>${ac}%</b></span><span>Maior sequência<b>${G.best}</b></span><span>Tempo<b>${tm}</b></span></div>
- <p class="eq">3 estrelas: até 1 erro · 2 estrelas: até 5 erros.</p>
+ <p class="eq">Acertou <b>${G.ok} de 12</b> pedidos${G.tent>1?` (na ${G.tent}ª tentativa)`:''}. 3 estrelas: até 1 erro · 2 estrelas: 2 erros.</p>
  <div class="row" style="justify-content:center"><button class="act" onclick="location.href='jogo-metrologia.html'">Voltar ao mapa de fases</button><button class="act ghost" id="copy">Copiar resultado</button><button class="act ghost" data-act="again">Jogar de novo</button></div><p class="copied" id="copied"></p>`);
  $('copy').onclick=()=>{const t=`Jogo de Metrologia · Fase 1 (Régua graduada) — ${G.nome}: ${G.pts} pontos, ${ac}% de aproveitamento, ${st} estrela${st>1?'s':''}, ${tm} — ${new Date().toLocaleDateString('pt-BR')}`;
   (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()}).finally(()=>{$('copied').textContent='Copiado!'})}}
 
 /* ---------- HUD e modais ---------- */
 function hud(){const sq=Math.min(G.streak,5);
- $('ghud').innerHTML=`<div class="who">${window.FPAvatar&&FPAvatar.get()?`<span class="av">${FPAvatar.render(FPAvatar.get(),{crop:'head'})}</span>`:''}Aluno: <b>${esc(G.nome||'—')}</b></div><div>Pedidos <b>${Math.min(G.step,PLAN.length)}/${PLAN.length}</b></div><div>Pontos: <b>${G.pts}</b></div><div class="opt">Sequência: <span class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<sq?'on':''}"></i>`).join('')}</span></div>`}
+ $('ghud').innerHTML=`<div class="who">${window.FPAvatar&&FPAvatar.get()?`<span class="av">${FPAvatar.render(FPAvatar.get(),{crop:'head'})}</span>`:''}Aluno: <b>${esc(G.nome||'—')}</b></div><div>Pedidos <b>${Math.min(G.step,PLAN.length)}/${PLAN.length}</b></div><div>Acertos: <b>${G.ok||0}</b>&nbsp;de&nbsp;<b>${META}</b></div><div>Pode errar <b style="color:${MAXERR-G.err>0?'#F2A93B':'#FF6B60'}">${Math.max(0,MAXERR-G.err)}</b></div><div>Pontos: <b>${G.pts}</b></div><div class="opt">Sequência: <span class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<sq?'on':''}"></i>`).join('')}</span></div>`}
 function modal(h){$('mcard').innerHTML=h;$('modal').classList.remove('hide');const f=$('mcard').querySelector('input,button');f&&f.focus()}
 function closeModal(){$('modal').classList.add('hide')}
 function nameGate(){modal(`<h2>Quem vai entrar na oficina?</h2><p class="eq">Digite seu nome para começar.</p><input type="text" id="nm" autocomplete="name" placeholder="Seu nome"><button class="act" data-act="name" style="width:100%">Entrar</button>`);$('nm').onkeydown=e=>{if(e.key==='Enter')$('mcard').querySelector('[data-act=name]').click()}}
-function intro(){modal(`<span class="task">Fase 1</span><h2>Pedido de Corte</h2><p style="text-align:left">Chegaram 12 pedidos na oficina. Use a régua graduada para atender cada um:</p><ol style="text-align:left"><li><b>Marcar:</b> arraste o risco até a medida pedida para cortar a barra.</li><li><b>Ler:</b> diga quanto mede a barra encostada no zero.</li></ol><p style="text-align:left">Todas as medidas são na régua em milímetro.</p><div class="regras" style="text-align:left;background:#FFF4E5;border:2px solid #E07B00;border-radius:10px;padding:8px 12px;margin:10px 0 4px;font-size:15px;line-height:1.35"><div style="font:800 16px Barlow,Arial,sans-serif;color:#A85400;text-transform:uppercase;letter-spacing:.06em">Regras da fase</div><ul style="margin:4px 0 0;padding:0"><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🎯</span> <b>Para concluir:</b> atenda os <b>12 pedidos</b> (marcar e ler na régua).</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⭐</span> <b>Pontos:</b> <b>10</b> por pedido certo.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">❌</span> <b>Se errar:</b> não ganha pontos e o mesmo pedido volta para você tentar de novo.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⏱️</span> <b>Tempo:</b> começa quando você tocar em <b>Começar</b> e para quando terminar a fase.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🏆</span> <b>No ranking:</b> acertar vale mais que correr: <b>acertos 70%</b> e <b>tempo 30%</b>. Para ganhar o bônus na nota é preciso concluir as 7 fases.</li></ul></div><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
+function intro(){modal(`<span class="task">Fase 1</span><h2>Pedido de Corte</h2><p style="text-align:left">Chegaram 12 pedidos na oficina. Use a régua graduada para atender cada um:</p><ol style="text-align:left"><li><b>Marcar:</b> arraste o risco até a medida pedida para cortar a barra.</li><li><b>Ler:</b> diga quanto mede a barra encostada no zero.</li></ol><p style="text-align:left">Todas as medidas são na régua em milímetro.</p><div class="regras" style="text-align:left;background:#FFF4E5;border:2px solid #E07B00;border-radius:10px;padding:8px 12px;margin:10px 0 4px;font-size:15px;line-height:1.35"><div style="font:800 16px Barlow,Arial,sans-serif;color:#A85400;text-transform:uppercase;letter-spacing:.06em">Regras da fase</div><ul style="margin:4px 0 0;padding:0"><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🎯</span> <b>Para concluir:</b> acerte pelo menos <b>80%</b> dos 12 pedidos, ou seja, <b>10 pedidos</b>. Você pode errar no máximo <b>2</b>; o placar no alto mostra quantos erros ainda pode ter.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⭐</span> <b>Pontos:</b> <b>10</b> por pedido certo.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">❌</span> <b>Se errar:</b> não ganha pontos e o pedido não volta. No 3º erro, os pedidos recomeçam do 1 (o tempo continua contando).</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⏱️</span> <b>Tempo:</b> começa quando você tocar em <b>Começar</b> e para quando terminar a fase.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🏆</span> <b>No ranking:</b> acertar vale mais que correr: <b>acertos 70%</b> e <b>tempo 30%</b>. Para ganhar o bônus na nota é preciso concluir as 7 fases.</li></ul></div><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
  if(a==='name'){const v=$('nm').value.trim();if(!v){$('nm').focus();return}G.nome=v;G.t0=Date.now();save();closeModal();hud();intro()}
  else if(a==='start'){closeModal();G.t0=Date.now();save()}
+ else if(a==='retry'){const k={nome:G.nome,t0:G.t0,errTot:G.errTot||0,tent:(G.tent||1)+1};G=Object.assign(fresh(),k);save();closeModal();newQ()}
  else if(a==='again'){const n=G.nome;G=fresh();G.nome=n;save();closeModal();newQ()}});
 document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{zoom=+b.dataset.z;document.querySelectorAll('[data-z]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawRuler()});
 new ResizeObserver(()=>{if(Q)drawRuler(true)}).observe($('view'));
 
 if(G.step>=PLAN.length){G.step=PLAN.length;Q={kind:PLAN[PLAN.length-1],pol:false,mode:'ler',v:24,m:24,barLen:40,txt:'Todos os pedidos foram entregues.',answered:true,last:{ok:true,txt:''}};render();finish()}
-else{newQ();if(!G.nome)nameGate();else if(G.step===0&&!G.tries)intro()}
+else{newQ();if(!G.nome)nameGate();else if(G.err>MAXERR)falhou();else if(G.step===0&&!G.tries&&(G.tent||1)===1)intro()}
 }
 </script>
 <script>(function(){const b=document.getElementById('fsBtn'),d=document.documentElement,req=d.requestFullscreen||d.webkitRequestFullscreen,ex=document.exitFullscreen||document.webkitExitFullscreen,cur=()=>document.fullscreenElement||document.webkitFullscreenElement;if(!b)return;if(!req){b.hidden=true;return}const up=()=>{b.textContent=cur()?'✕ Sair da tela inteira':'⛶ Tela inteira'};b.onclick=()=>{try{cur()?ex.call(document):req.call(d)}catch(e){}};document.addEventListener('fullscreenchange',up);document.addEventListener('webkitfullscreenchange',up);up()})();</script>

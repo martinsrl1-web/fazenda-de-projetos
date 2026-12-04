@@ -12,7 +12,7 @@ const LIBERADO=true;
 const NK='fp-jogo-nome',FILA='fp-placar-fila',ENV='fp-placar-enviados',DEV='fp-placar-aparelho',MOD='fp-placar-modo';
 const st3=ac=>ac>=.9?3:ac>=.7?2:1,seg=s=>Math.max(0,Math.round(((s.tEnd||Date.now())-(s.t0||Date.now()))/1000));
 const FASES={
- 1:{key:'fp-jogo-f1-v1',nome:'Régua graduada',ok:s=>s.done,est:s=>st3(12/Math.max(s.tries,12)),ac:s=>12,er:s=>Math.max(0,(s.tries||12)-12)},
+ 1:{key:'fp-jogo-f1-v1',nome:'Régua graduada',ok:s=>s.done,est:s=>st3((s.ok!=null?s.ok:12)/12),ac:s=>s.ok!=null?s.ok:12,er:s=>s.errTot!=null?s.errTot:Math.max(0,(s.tries||12)-12)},
  2:{key:'fp-jogo-f2-v1',nome:'Partes do paquímetro',ok:s=>s.done,est:s=>st3(14/(14+(s.err||0))),ac:s=>14,er:s=>s.err||0},
  3:{key:'fp-jogo-f3-v1',nome:'Qual parte eu uso',ok:s=>s.done,est:s=>st3(20/(20+(s.err||0))),ac:s=>20,er:s=>s.err||0},
  4:{key:'fp-jogo-f4-v2',nome:'Esteira em milímetro',ok:s=>s.done,est:s=>st3((s.acertos||0)/Math.max(1,(s.acertos||0)+(s.err||0))),ac:s=>s.acertos||0,er:s=>s.err||0},
