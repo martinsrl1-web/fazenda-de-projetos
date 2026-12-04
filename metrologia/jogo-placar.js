@@ -18,7 +18,7 @@ const FASES={
  4:{key:'fp-jogo-f4-v2',nome:'Esteira em milímetro',ok:s=>s.done,est:s=>st3((s.acertos||0)/Math.max(1,(s.acertos||0)+(s.err||0))),ac:s=>s.acertos||0,er:s=>s.err||0},
  5:{key:'fp-jogo-f5-v3',nome:'Controle de Qualidade',ok:s=>s.done,est:s=>st3((10-(s.err||0))/10),ac:s=>10-(s.err||0),er:s=>s.errTot!=null?s.errTot:(s.err||0)},
  6:{key:'fp-jogo-f6-sala-v1',nome:'Sala da Polegada Milesimal',ok:s=>s.escaped,est:s=>st3(5/Math.max(s.reads||5,5)),ac:s=>5,er:s=>Math.max(0,(s.reads||5)-5)},
- 7:{key:'fp-jogo-f7-v3',nome:'Caça ao Erro',ok:s=>s.done,est:s=>st3((s.ok||0)/5),ac:s=>s.ok||0,er:s=>s.err||0}};
+ 7:{key:'fp-jogo-f7-v3',nome:'Caça ao Erro',ok:s=>s.done,est:s=>st3((s.ok||0)/(5+(s.err||0))),ac:s=>s.ok||0,er:s=>s.err||0}};
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const wr=(k,v)=>{try{_set.call(localStorage,k,JSON.stringify(v))}catch(e){}};
 const _set=Storage.prototype.setItem;
