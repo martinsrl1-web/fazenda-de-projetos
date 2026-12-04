@@ -5,7 +5,7 @@
    Uso: <script src="jogo-placar.js" data-fase="3"></script>  (no mapa: data-fase="0") */
 (function(){
 /* Cole aqui o endereço do App da Web do Apps Script (termina em /exec). */
-const URL_PLANILHA=window.FP_PLACAR_URL||'';
+const URL_PLANILHA=window.FP_PLACAR_URL||'https://script.google.com/macros/s/AKfycbymZ-m2aI4IfyuIxxum7M5WGRwg55_xkDy5Ycmm9rh7w1yJAdM4hC_Pt1jpuvt6xakYyA/exec';
 /* true = todas as fases liberadas (treino); false = cada fase só abre depois da anterior (competição). */
 const LIBERADO=true;
 
