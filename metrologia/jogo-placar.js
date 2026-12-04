@@ -129,7 +129,7 @@ if(emComp()){const st=document.createElement('style');st.textContent='[data-act=
   if(document.body)fecha();else document.addEventListener('DOMContentLoaded',fecha)}}
 window.FPPlacar={get liberado(){return LIBERADO&&!emComp()},get competicao(){return emComp()},meuCodigo,desafiar:aceitar,escuta,url:URL_PLANILHA,FASES,concluida,modo:modoCache,buscaModo,configurado:!!URL_PLANILHA,pendentes:()=>(rd(FILA)||[]).length,envia};
 /* início da competição: na 1ª vez que o aparelho vê o modo competição no dia, zera o progresso das fases (o nome fica) */
-if(fase>=0)buscaModo().then(m=>{if(m!=='competicao')return;const id='comp-'+new Date().toDateString();let v='';try{v=localStorage.getItem('fp-comp')||''}catch(e){}
+if(fase>=0)buscaModo().then(m=>{if(m!=='competicao'){try{localStorage.removeItem('fp-comp')}catch(e){}if(m==='pratica'&&fase===0&&document.querySelector('#trail .st.lock'))location.reload();return}const id='comp-'+new Date().toDateString();let v='';try{v=localStorage.getItem('fp-comp')||''}catch(e){}
  if(v===id)return;try{for(const n in FASES)localStorage.removeItem(FASES[n].key);['fp-placar-enviados','fp-duelo'].forEach(k=>localStorage.removeItem(k));_set.call(localStorage,'fp-comp',id)}catch(e){}
  location.href='jogo-metrologia.html?comp='+Date.now()});
 /* tenta mandar o que ficou guardado */
