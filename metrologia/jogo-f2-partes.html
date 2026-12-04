@@ -110,8 +110,14 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .ghost-tag{position:fixed;z-index:120;pointer-events:none;transform:translate(-50%,-120%);opacity:.92}
 .leg{columns:2 260px;margin:10px 0 0;padding-left:1.4em;text-align:left}
 #mcard{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#crono{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:center;gap:16px;margin:0 auto 10px;max-width:1240px;background:#7A1E14;color:#fff;border:4px solid #FFB020;border-radius:16px;padding:6px 16px;box-shadow:0 8px 22px #0006;font:900 clamp(56px,9vw,96px)/1 'Big Shoulders Display','Arial Narrow',sans-serif;letter-spacing:.04em;animation:pisca 1s steps(1) infinite}
+#crono small{font:800 clamp(16px,2vw,22px)/1.15 Barlow,Arial,sans-serif;letter-spacing:.02em;text-align:left;max-width:240px}
+#crono.parado{animation:none;background:#14304D;border-color:#4E6E8E}
+#crono.fim{animation:pisca .4s steps(1) infinite;background:#B3261E}
+@keyframes pisca{0%{background:#B3261E;color:#fff;border-color:#FFB020}50%{background:#FFB020;color:#7A1E14;border-color:#B3261E}}
+@media (prefers-reduced-motion:reduce){#crono{animation-duration:2s}}
 </style>
-<script src="jogo-placar.js?v=6" data-fase="2"></script>
+<script src="jogo-placar.js?v=7" data-fase="2"></script>
 </head>
 <body>
 <header class="fp-top">
@@ -121,6 +127,7 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 <div class="bar"><h1>Fase 2 · Partes do paquímetro</h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="act ghost" type="button" id="fsBtn">⛶ Tela inteira</button><button class="act ghost" type="button" onclick="location.href='jogo-metrologia.html'">◂ Mapa de fases</button></span></div>
 <main>
   <div class="game">
+    <div id="crono" class="parado" role="timer" aria-live="off"><span id="cronoT">1:00</span><small>Monte o paquímetro<br>em 1 minuto, sem errar!</small></div>
     <div class="ghud" id="ghud"></div>
     <div class="top" style="grid-template-columns:1fr"><div class="ticket" id="ticket"></div></div><div id="prog" hidden></div>
     <div class="mesa"><div class="folha"><svg id="sv" viewBox="0 0 1800 760" role="img" aria-label="Paquímetro com 14 setas e espaços para as etiquetas"></svg></div></div>
@@ -135,7 +142,8 @@ const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({
 const K=1800/2127;
 const PARTES=[[1,'orelha fixa',130,95],[2,'orelha móvel',222,150],[3,'nônio ou vernier (polegada)',430,200],[4,'parafuso de trava',505,120],[5,'cursor',705,172],[6,'escala fixa de polegadas',1150,232],[7,'bico fixo',132,602],[8,'encosto fixo',160,425],[9,'encosto móvel',318,480],[10,'bico móvel',318,602],[11,'nônio ou vernier (milímetro)',495,322],[12,'impulsor',695,400],[13,'escala fixa de milímetros',1400,295],[14,'haste de profundidade',2040,273]].map(([n,name,x,y])=>({n,name,x:x*K-20,y:y*K-25}));
 const KEY='fp-jogo-f2-v1',NK='fp-jogo-nome',TOTAL=PARTES.length;
-const fresh=()=>({nome:'',ok:[],err:0,pts:0,streak:0,best:0,t0:Date.now(),tEnd:0,done:false,ordem:null});
+const LIM=60;
+const fresh=()=>({nome:'',ok:[],err:0,errTot:0,tent:1,tIni:0,pts:0,streak:0,best:0,t0:Date.now(),tEnd:0,done:false,ordem:null});
 let G=fresh();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.ok)G=Object.assign(G,s)}catch(e){}
 try{G.nome=G.nome||localStorage.getItem(NK)||''}catch(e){}
 if(!G.ordem){G.ordem=PARTES.map(p=>p.n).sort(()=>Math.random()-.5)}
@@ -166,12 +174,12 @@ function cartela(){$('cartela').innerHTML=G.ordem.map(n=>{const u=G.ok.includes(
 function proxima(){if(!sel||G.ok.includes(sel)){sel=G.ordem.find(n=>!G.ok.includes(n))||null}}
 function render(){proxima();hud();ticket();drawFoto();const t=$('ticket').querySelector('.tag');if(t)arrastar(t)}
 let MSG=null;function fb(ok,html){MSG={ok,html}}
-function tentar(n){if(G.done)return;if(G.ok.includes(n))return;
+function tentar(n){if(G.done||G.falhou||!G.tIni)return;if(G.ok.includes(n))return;
  const s=P(sel);
- if(n===sel){G.ok.push(n);G.pts+=errSeguidos?5:10;G.streak++;G.best=Math.max(G.best,G.streak);errSeguidos=0;sel=null;
+ if(n===sel){G.ok.push(n);G.pts+=10;G.streak++;G.best=Math.max(G.best,G.streak);errSeguidos=0;sel=null;
   fb(true,`Certo! Etiqueta <b>${esc(s.name)}</b> colada no espaço ${NB(n)}.`);
-  if(G.ok.length===TOTAL){G.done=true;G.tEnd=Date.now()}save();render();if(G.done)setTimeout(fim,700);return}
- G.err++;G.streak=0;errSeguidos++;save();
+  if(G.ok.length===TOTAL){G.done=true;G.tEnd=Date.now();crono()}save();render();if(G.done)setTimeout(fim,700);return}
+ G.err++;G.errTot=(G.errTot||0)+1;G.streak=0;errSeguidos++;ruim=n;G.falhou='erro';save();render();crono();setTimeout(falhou,350);return;
  const alvo=P(n);
  fb(false,`Não é aí: essa seta não aponta para <b>${esc(s.name)}</b>. ${errSeguidos>=2?'O espaço certo está marcado em amarelo.':'Tente outro espaço.'}`);
  ruim=n;render()}
@@ -184,22 +192,33 @@ function arrastar(b){let gh=null,sx=0,sy=0,mov=false;
   const el=document.elementFromPoint(e.clientX,e.clientY),pt=el&&el.closest('.cx');if(pt){tentar(+pt.dataset.n)}else render()};
  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',()=>{gh&&gh.remove();gh=null;mov=false});
  const oc=b.onclick;b.onclick=e=>{if(b._skip)return;oc&&oc(e)}}
-function estrelas(){const ac=TOTAL/(TOTAL+G.err);return ac>=.9?3:ac>=.7?2:1}
-function fim(){const st=estrelas(),secs=Math.round(((G.tEnd||Date.now())-G.t0)/1000),ac=Math.round(TOTAL/(TOTAL+G.err)*100);
+let tick=null;
+function crono(){const el=$('crono'),t=$('cronoT');if(!el)return;
+ if(!G.tIni||G.done||G.falhou){el.className='parado';const r=G.done?Math.max(0,LIM-Math.round((G.tEnd-G.tIni)/1000)):LIM;t.textContent=G.done?'✓ '+fmt(LIM-r):fmt(G.falhou?0:LIM);clearInterval(tick);tick=null;return}
+ const r=Math.max(0,LIM-(Date.now()-G.tIni)/1000);t.textContent=fmt(Math.ceil(r));el.className=r<=10?'fim':'';
+ if(r<=0){G.falhou='tempo';save();clearInterval(tick);tick=null;el.className='parado';t.textContent='0:00';falhou();return}
+ if(!tick)tick=setInterval(crono,200)}
+const fmt=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;
+function inicia(){G.tIni=Date.now();if(!G.t0)G.t0=G.tIni;save();crono()}
+function falhou(){const tempo=G.falhou==='tempo';
+ modal(`<span class="task">Fase 2 · tentativa ${G.tent}</span><h2 style="color:#B3261E">${tempo?'⏰ Acabou o tempo!':'❌ Errou!'}</h2><p>${tempo?`Você colou <b>${G.ok.length} de ${TOTAL}</b> etiquetas em 1 minuto.`:'Nesta fase não pode errar nenhuma etiqueta.'} O cronômetro <b>zerou</b> e a fase <b>recomeça do início</b>.</p><p class="eq">Dica: preste atenção para onde cada seta aponta antes de colar.</p><div class="row" style="justify-content:center"><button class="act" data-act="retry">Recomeçar ▸</button><button class="act ghost" onclick="location.href='jogo-metrologia.html'">Mapa de fases</button></div>`)}
+function estrelas(){const t=G.tent||1;return t<=1?3:t===2?2:1}
+function fim(){const st=estrelas(),secs=Math.round(((G.tEnd||Date.now())-G.t0)/1000),ac=Math.round(100/(G.tent||1));
  modal(`<span class="task">Fase 2 concluída</span><h2>Paquímetro montado!</h2><div class="stars">${[1,2,3].map(i=>`<span class="${i<=st?'':'off'}">★</span>`).join('')}</div>
- <div class="stats"><span>Pontos<b>${G.pts}</b></span><span>Acertos de primeira<b>${ac}%</b></span><span>Erros<b>${G.err}</b></span><span>Tempo<b>${Math.floor(secs/60)} min ${secs%60} s</b></span></div>
+ <div class="stats"><span>Pontos<b>${G.pts}</b></span><span>Tentativas<b>${G.tent||1}</b></span><span>Erros<b>${G.errTot||0}</b></span><span>Montagem final<b>${G.tIni&&G.tEnd?Math.round((G.tEnd-G.tIni)/1000)+' s':'—'}</b></span><span>Tempo total<b>${Math.floor(secs/60)} min ${secs%60} s</b></span></div>
  <ol class="leg">${PARTES.slice().sort((a,b)=>NB(a.n)-NB(b.n)).map(p=>`<li>${esc(p.name)}</li>`).join('')}</ol>
  <div class="row" style="justify-content:center"><button class="act" onclick="location.href='jogo-metrologia.html'">Voltar ao mapa ▸</button><button class="act ghost" data-act="again">Jogar de novo</button></div>`)}
 function modal(h){$('mcard').innerHTML=h;$('modal').classList.remove('hide');const f=$('mcard').querySelector('input,button');f&&f.focus()}
 function closeModal(){$('modal').classList.add('hide')}
 function nameGate(){modal(`<h2>Quem vai entrar na oficina?</h2><p class="eq">Digite seu nome para começar.</p><input type="text" id="nm" autocomplete="name" placeholder="Seu nome"><button class="act" data-act="name" style="width:100%">Entrar</button>`);$('nm').onkeydown=e=>{if(e.key==='Enter')$('mcard').querySelector('[data-act=name]').click()}}
-function intro(){modal(`<span class="task">Fase 2</span><h2>Monte o Paquímetro</h2><p style="text-align:left">O paquímetro chegou na bancada com 14 setas e os espaços em branco. Cole cada uma das <b>14 etiquetas</b> no espaço certo:</p><ol style="text-align:left"><li>Leia a etiqueta que aparece no alto.</li><li>Toque no espaço da seta que aponta para essa parte (ou arraste a etiqueta até o espaço).</li></ol><div class="regras" style="text-align:left;background:#FFF4E5;border:2px solid #E07B00;border-radius:10px;padding:8px 12px;margin:10px 0 4px;font-size:15px;line-height:1.35"><div style="font:800 16px Barlow,Arial,sans-serif;color:#A85400;text-transform:uppercase;letter-spacing:.06em">Regras da fase</div><ul style="margin:4px 0 0;padding:0"><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🎯</span> <b>Para concluir:</b> cole as <b>14 etiquetas</b> nos espaços certos.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⭐</span> <b>Pontos:</b> <b>10</b> se acertar de primeira; <b>5</b> se acertar depois de errar.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">❌</span> <b>Se errar:</b> tente de novo; na 2ª vez o jogo mostra o espaço certo.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⏱️</span> <b>Tempo:</b> começa quando você tocar em <b>Começar</b> e para quando terminar a fase.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🏆</span> <b>No ranking:</b> acertar vale mais que correr: <b>acertos 70%</b> e <b>tempo 30%</b>. Para ganhar o bônus na nota é preciso concluir as 7 fases.</li></ul></div><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
+function intro(){modal(`<span class="task">Fase 2</span><h2>Monte o Paquímetro</h2><p style="text-align:left">O paquímetro chegou na bancada com 14 setas e os espaços em branco. Cole cada uma das <b>14 etiquetas</b> no espaço certo:</p><ol style="text-align:left"><li>Leia a etiqueta que aparece no alto.</li><li>Toque no espaço da seta que aponta para essa parte (ou arraste a etiqueta até o espaço).</li></ol><div class="regras" style="text-align:left;background:#FFF4E5;border:2px solid #E07B00;border-radius:10px;padding:8px 12px;margin:10px 0 4px;font-size:15px;line-height:1.35"><div style="font:800 16px Barlow,Arial,sans-serif;color:#A85400;text-transform:uppercase;letter-spacing:.06em">Regras da fase</div><ul style="margin:4px 0 0;padding:0"><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🎯</span> <b>Para concluir:</b> cole as <b>14 etiquetas</b> em até <b>1 minuto</b>, <b>sem nenhum erro</b>.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⭐</span> <b>Pontos:</b> <b>10</b> por etiqueta colada.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">❌</span> <b>Se errar:</b> o cronômetro <b>zera</b> e a fase <b>recomeça do início</b>. O mesmo acontece se o tempo acabar.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">⏱️</span> <b>Tempo:</b> o cronômetro de 1 minuto começa quando você tocar em <b>Começar</b>. No ranking, conta o tempo de todas as tentativas.</li><li style="margin:4px 0;list-style:none"><span aria-hidden="true">🏆</span> <b>No ranking:</b> acertar vale mais que correr: <b>acertos 70%</b> e <b>tempo 30%</b>. Para ganhar o bônus na nota é preciso concluir as 7 fases.</li></ul></div><div class="row" style="justify-content:center"><button class="act" data-act="start">Começar</button></div>`)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
  if(a==='name'){const v=$('nm').value.trim();if(!v){$('nm').focus();return}G.nome=v;G.t0=Date.now();save();closeModal();hud();intro()}
- else if(a==='start'){closeModal();G.t0=Date.now();save()}
- else if(a==='again'){const n=G.nome;G=fresh();G.nome=n;G.ordem=PARTES.map(p=>p.n).sort(()=>Math.random()-.5);sel=null;save();closeModal();render()}});
-render();
-if(G.done)fim();else if(!G.nome)nameGate();else if(!G.ok.length&&!G.err)intro();
+ else if(a==='start'){closeModal();G.t0=Date.now();inicia()}
+ else if(a==='retry'){const k={nome:G.nome,t0:G.t0,errTot:G.errTot||0,tent:(G.tent||1)+1};G=Object.assign(fresh(),k);G.ordem=PARTES.map(p=>p.n).sort(()=>Math.random()-.5);sel=null;errSeguidos=0;MSG=null;closeModal();render();inicia()}
+ else if(a==='again'){const n=G.nome;G=fresh();G.nome=n;G.ordem=PARTES.map(p=>p.n).sort(()=>Math.random()-.5);sel=null;MSG=null;save();closeModal();render();intro()}});
+render();crono();
+if(G.done)fim();else if(!G.nome)nameGate();else if(G.falhou)falhou();else if(!G.tIni)intro();
 })();
 </script>
 <script>(function(){const b=document.getElementById('fsBtn'),d=document.documentElement,req=d.requestFullscreen||d.webkitRequestFullscreen,ex=document.exitFullscreen||document.webkitExitFullscreen,cur=()=>document.fullscreenElement||document.webkitFullscreenElement;if(!b)return;if(!req){b.hidden=true;return}const up=()=>{b.textContent=cur()?'✕ Sair da tela inteira':'⛶ Tela inteira'};b.onclick=()=>{try{cur()?ex.call(document):req.call(d)}catch(e){}};document.addEventListener('fullscreenchange',up);document.addEventListener('webkitfullscreenchange',up);up()})();</script>
