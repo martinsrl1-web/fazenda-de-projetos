@@ -11,7 +11,7 @@ const LIBERADO=true;
 /* na competição (Config!B1 = competicao) as fases ficam em sequência, mesmo com LIBERADO=true */
 const emComp=()=>{try{return localStorage.getItem('fp-placar-modo')==='competicao'}catch(e){return false}};
 
-const NK='fp-jogo-nome',FILA='fp-placar-fila',ENV='fp-placar-enviados',DEV='fp-placar-aparelho',MOD='fp-placar-modo';
+const NK='fp-jogo-nome',FILA='fp-placar-fila',ENV='fp-placar-enviados-v2',DEV='fp-placar-aparelho',MOD='fp-placar-modo';
 const st3=ac=>ac>=.9?3:ac>=.7?2:1,seg=s=>Math.max(0,Math.round(((s.tEnd||Date.now())-(s.t0||Date.now()))/1000));
 const FASES={
  1:{key:'fp-jogo-f1-v1',nome:'Régua graduada',ok:s=>s.done,est:s=>st3((s.ok!=null?s.ok:12)/12),ac:s=>s.ok!=null?s.ok:12,er:s=>s.errTot!=null?s.errTot:Math.max(0,(s.tries||12)-12)},
@@ -31,11 +31,16 @@ function buscaModo(){if(!URL_PLANILHA)return Promise.resolve(modoCache());
  return fetch(URL_PLANILHA+'?acao=config',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=j&&j.modo==='competicao'?'competicao':'pratica';try{_set.call(localStorage,MOD,m)}catch(e){}return m}).catch(()=>modoCache())}
 let enviando=false;
 function envia(){if(enviando||!URL_PLANILHA||!navigator.onLine)return;const fila=rd(FILA)||[];if(!fila.length)return;enviando=true;
- const item=fila[0];fetch(URL_PLANILHA,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(item)})
-  .then(()=>{const f=rd(FILA)||[];if(f.length&&f[0].quando===item.quando&&f[0].fase===item.fase)f.shift();wr(FILA,f);enviando=false;if(f.length)setTimeout(envia,300)}).catch(()=>{enviando=false})}
+ const item=fila[0];if(!item.id)item.id=aparelho()+':'+item.fase+':'+item.quando;
+ /* só tira da fila quando a planilha confirma que gravou; se falhar, tenta de novo depois (a planilha ignora repetidos pelo id) */
+ fetch(URL_PLANILHA,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(item)}).then(r=>r.json())
+  .then(j=>{enviando=false;if(!j||!j.ok){setTimeout(envia,8000+Math.random()*8000);return}const f=rd(FILA)||[];if(f.length&&f[0].quando===item.quando&&f[0].fase===item.fase)f.shift();wr(FILA,f);if(f.length)setTimeout(envia,400+Math.random()*600)})
+  .catch(()=>{enviando=false;setTimeout(envia,10000+Math.random()*10000)})}
+/* a competição de 04/12/2026 abriu às 14h37: resultados reenviados de antes disso contam como prática */
+const COMP_T=Date.parse('2026-12-04T17:37:00Z');
 function registra(n,s){const id=n+':'+(s.t0||0),env=rd(ENV)||[];if(env.includes(id))return;env.push(id);wr(ENV,env);duelo(n,s);
  buscaModo().then(modo=>{const f=FASES[n],fila=rd(FILA)||[];let nome='';try{nome=localStorage.getItem(NK)||s.nome||''}catch(e){}
-  fila.push({quando:new Date().toISOString(),modo,nome,fase:n,faseNome:f.nome,pontos:s.pts||0,estrelas:f.est(s),acertos:f.ac(s),erros:f.er(s),tempo:seg(s),aparelho:aparelho()});wr(FILA,fila);envia()})}
+  const quando=new Date(s.tEnd||Date.now()).toISOString();if(s.tEnd&&s.tEnd<COMP_T)modo='pratica';fila.push({id:aparelho()+':'+n+':'+(s.t0||0),quando,modo,nome,fase:n,faseNome:f.nome,pontos:s.pts||0,estrelas:f.est(s),acertos:f.ac(s),erros:f.er(s),tempo:seg(s),aparelho:aparelho()});wr(FILA,fila);envia()})}
 /* observa o salvamento das fases: quando uma fase passa a "concluída", registra o resultado */
 Storage.prototype.setItem=function(k,v){_set.call(this,k,v);try{for(const n in FASES){if(FASES[n].key===k){const s=JSON.parse(v);if(s&&FASES[n].ok(s))registra(+n,s)}}}catch(e){}};
 const me=document.currentScript,fase=+(me&&me.dataset.fase||0);
@@ -134,7 +139,7 @@ if(fase>=0)buscaModo().then(m=>{if(m!=='competicao'){try{localStorage.removeItem
  location.href='jogo-metrologia.html?comp='+Date.now()});
 /* tenta mandar o que ficou guardado */
 window.addEventListener('online',envia);
-const pronto=()=>{if(emComp())return;faixaDesafio();if(fase===0)botaoMapa();escuta()};if(document.body)pronto();else document.addEventListener('DOMContentLoaded',pronto);setTimeout(envia,1500);
+const pronto=()=>{if(emComp())return;faixaDesafio();if(fase===0)botaoMapa();escuta()};if(document.body)pronto();else document.addEventListener('DOMContentLoaded',pronto);setTimeout(envia,1500);setInterval(envia,30000);
 /* registra fases já concluídas que ainda não foram enviadas (ex.: concluídas antes do placar existir) */
 for(const n in FASES){const s=rd(FASES[n].key);if(s&&FASES[n].ok(s))registra(+n,s)}
 })();

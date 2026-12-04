@@ -18,10 +18,19 @@ const CAB = ['quando', 'modo', 'nome', 'fase', 'faseNome', 'pontos', 'estrelas',
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function doPost(e) {
   const d = JSON.parse(e.postData.contents);
-  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return json_({ ok: false, erro: 'ocupado' });
   try {
-    aba_('Resultados', CAB).appendRow([new Date(d.quando || Date.now()), d.modo === 'competicao' ? 'competicao' : 'pratica',
-      String(d.nome || '').slice(0, 60), d.fase, d.faseNome, d.pontos, d.estrelas, d.acertos, d.erros, d.tempo, d.aparelho]);
+    const sh = aba_('Resultados', CAB);
+    if (sh.getRange(1, 12).getValue() !== 'id') sh.getRange(1, 12).setValue('id');
+    const id = String(d.id || '');
+    if (id) {
+      const n = sh.getLastRow();
+      if (n > 1) { const ids = sh.getRange(2, 12, n - 1, 1).getValues(); for (let i = 0; i < ids.length; i++) if (ids[i][0] === id) return json_({ ok: true, repetido: true }); }
+    }
+    sh.appendRow([new Date(d.quando || Date.now()), d.modo === 'competicao' ? 'competicao' : 'pratica',
+      String(d.nome || '').slice(0, 60), d.fase, d.faseNome, d.pontos, d.estrelas, d.acertos, d.erros, d.tempo, d.aparelho, id]);
+    SpreadsheetApp.flush();
   } finally { lock.releaseLock(); }
   return json_({ ok: true });
 }
