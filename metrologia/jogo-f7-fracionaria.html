@@ -124,6 +124,7 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 #calc .kp button{font:800 22px/1 Barlow,Arial,sans-serif;min-height:48px;border-radius:10px;border:0;background:#24486E;color:#fff;cursor:pointer}
 #calc .kp button.op{background:#3A5F86}#calc .kp button.eq{background:#E07B00}#calc .kp button.fr{background:#A85400}#calc .kp button.cl{background:#7A1E14}
 #calc small{display:block;margin-top:6px;opacity:.8;font-size:12.5px;line-height:1.3}
+.regras,.regras li,.regras b,.regras span{color:#14202B}
 </style>
 <script src="jogo-placar.js?v=13" data-fase="7"></script>
 </head>
@@ -213,7 +214,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
 if(G.done){F=prancheta(0);conferido=true;hud();fim()}else{nova();if(!G.nome)nameGate();else if(G.err>MAXERR)falhou();else if(!G.r&&!G.ok&&!G.err&&(G.tent||1)===1)intro()}
 })();
 </script>
-<script>(function(){const b=document.getElementById('fsBtn'),d=document.documentElement,req=d.requestFullscreen||d.webkitRequestFullscreen,ex=document.exitFullscreen||document.webkitExitFullscreen,cur=()=>document.fullscreenElement||document.webkitFullscreenElement;if(!b)return;if(!req){b.hidden=true;return}const up=()=>{b.textContent=cur()?'✕ Sair da tela inteira':'⛶ Tela inteira'};b.onclick=()=>{try{cur()?ex.call(document):req.call(d)}catch(e){}};document.addEventListener('fullscreenchange',up);document.addEventListener('webkitfullscreenchange',up);up()})();</script>
+<script>(function(){/* tela inteira: o jogo roda dentro de jogo-tela-cheia.html, assim a tela inteira continua ao trocar de fase */
+const b=document.getElementById('fsBtn');if(!b)return;let T=null;try{if(window.top!==window&&window.top.document)T=window.top}catch(e){}
+const D=T?T.document:document,el=D.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen,ex=D.exitFullscreen||D.webkitExitFullscreen,cur=()=>D.fullscreenElement||D.webkitFullscreenElement;
+if(!req){b.hidden=true;return}const up=()=>{b.textContent=cur()?'✕ Sair da tela inteira':'⛶ Tela inteira'};
+b.onclick=()=>{try{if(cur()){ex.call(D);return}if(T){const r=req.call(el);r&&r.catch&&r.catch(()=>{});return}}catch(e){}
+ location.href='jogo-tela-cheia.html?p='+encodeURIComponent(location.pathname.split('/').pop()+location.search)};
+D.addEventListener('fullscreenchange',up);D.addEventListener('webkitfullscreenchange',up);up()})();</script>
 <button id="calcBtn" type="button" aria-expanded="false">🧮 Calculadora</button>
 <div id="calc" class="hide" role="dialog" aria-label="Calculadora de frações"><div class="tt"><span>🧮 Calculadora de frações</span><button type="button" id="calcX" aria-label="Fechar">✕</button></div>
 <div class="ex" id="cEx" aria-live="polite"></div><div class="rs" id="cRs"></div>

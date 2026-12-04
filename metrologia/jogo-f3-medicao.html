@@ -104,6 +104,7 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 #pop .ps{font-size:18px;line-height:1.35}#pop .ps b{color:#FFE08A}#pop .pw{display:inline-block;margin-top:6px;font-weight:800;color:#FFE08A}
 #pop .pb{height:6px;background:#ffffff40;border-radius:6px;margin-top:14px;overflow:hidden}#pop .pb i{display:block;height:100%;background:#fff;animation:barra linear forwards}
 @keyframes popin{from{transform:translate(-50%,-50%) scale(.7);opacity:0}}@keyframes barra{from{width:100%}to{width:0}}
+.regras,.regras li,.regras b,.regras span{color:#14202B}
 </style>
 <script src="jogo-placar.js?v=13" data-fase="3"></script>
 </head>
@@ -221,6 +222,12 @@ render();
 if(G.done)fim();else if(!G.nome)nameGate();else if(G.err>MAXERR)falhou();else if(G.step>=TOTAL)falhou();else if(!G.step&&!G.err&&(G.tent||1)===1)intro();
 })();
 </script>
-<script>(function(){const b=document.getElementById('fsBtn'),d=document.documentElement,req=d.requestFullscreen||d.webkitRequestFullscreen,ex=document.exitFullscreen||document.webkitExitFullscreen,cur=()=>document.fullscreenElement||document.webkitFullscreenElement;if(!b)return;if(!req){b.hidden=true;return}const up=()=>{b.textContent=cur()?'✕ Sair da tela inteira':'⛶ Tela inteira'};b.onclick=()=>{try{cur()?ex.call(document):req.call(d)}catch(e){}};document.addEventListener('fullscreenchange',up);document.addEventListener('webkitfullscreenchange',up);up()})();</script>
+<script>(function(){/* tela inteira: o jogo roda dentro de jogo-tela-cheia.html, assim a tela inteira continua ao trocar de fase */
+const b=document.getElementById('fsBtn');if(!b)return;let T=null;try{if(window.top!==window&&window.top.document)T=window.top}catch(e){}
+const D=T?T.document:document,el=D.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen,ex=D.exitFullscreen||D.webkitExitFullscreen,cur=()=>D.fullscreenElement||D.webkitFullscreenElement;
+if(!req){b.hidden=true;return}const up=()=>{b.textContent=cur()?'✕ Sair da tela inteira':'⛶ Tela inteira'};
+b.onclick=()=>{try{if(cur()){ex.call(D);return}if(T){const r=req.call(el);r&&r.catch&&r.catch(()=>{});return}}catch(e){}
+ location.href='jogo-tela-cheia.html?p='+encodeURIComponent(location.pathname.split('/').pop()+location.search)};
+D.addEventListener('fullscreenchange',up);D.addEventListener('webkitfullscreenchange',up);up()})();</script>
 </body>
 </html>

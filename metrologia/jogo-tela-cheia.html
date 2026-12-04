@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jogo de Metrologia · tela inteira</title>
+<style>
+html,body{margin:0;height:100%;background:#E4EAEF;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#E4EAEF}
+#entra{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#14202BEE;color:#fff;font:600 20px/1.35 Barlow,Arial,sans-serif;text-align:center;padding:24px}
+#entra button{font:800 28px Barlow,Arial,sans-serif;background:#E07B00;color:#fff;border:4px solid #F2A93B;border-radius:16px;padding:18px 34px;cursor:pointer}
+#entra a{color:#BFD3E6}
+#entra.hide{display:none}
+</style>
+</head>
+<body>
+<iframe id="jogo" title="Jogo de Metrologia" allow="fullscreen; autoplay"></iframe>
+<div id="entra"><button type="button" id="go">⛶ Entrar em tela inteira</button><div>O jogo fica em tela inteira até você tocar em<br><b>“✕ Sair da tela inteira”</b>.</div><a href="#" id="nao">Continuar sem tela inteira</a></div>
+<script>
+(function(){const $=id=>document.getElementById(id),f=$('jogo');
+ let p=new URLSearchParams(location.search).get('p')||'jogo-metrologia.html?v=20261204m';if(!/^[\w.-]+\.html(\?[\w=&%.-]*)?$/.test(p))p='jogo-metrologia.html';
+ f.src=p;
+ f.addEventListener('load',()=>{try{document.title=f.contentDocument.title||document.title}catch(e){}});
+ const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen,cur=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ const fecha=()=>$('entra').classList.add('hide');
+ $('go').onclick=()=>{try{const r=req&&req.call(el);r&&r.catch&&r.catch(()=>{})}catch(e){}fecha()};
+ $('nao').onclick=e=>{e.preventDefault();fecha()};
+ if(!req)fecha();
+})();
+</script>
+</body>
+</html>
