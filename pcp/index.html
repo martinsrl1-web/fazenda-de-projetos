@@ -228,14 +228,14 @@ if(window.claude && typeof window.claude.use==='function'){
     if(ok && !canEdit){ canEdit=true; if(!editing) renderView(); }
   });
 }
-/* ---------- música de entrada: O Show Tem Que Continuar ---------- */
+/* ---------- música de entrada: Epitáfio ---------- */
 (function(){
   if(/claude\.ai|claudeusercontent/.test(location.hostname)) return; // dentro do Claude o player é bloqueado
-  const IDS=['O10pmTE6hwk']; const INICIO=88; // 1:28, logo antes de "o show tem que continuar"
+  const IDS=['I29JUuotXG4','KFbSQEjYAag']; const INICIO=0; // Epitáfio, desde o começo
   const MUTE=/[?&]mudo/.test(location.search);
   let idx=0, player=null, ready=false, unlocked=false;
   const box=document.createElement('div'); box.className='musicwrap';
-  box.innerHTML='<h3>🎵 Trilha sonora: O Show Tem Que Continuar — Fundo de Quintal (Arlindo Cruz)</h3><div class="musicframe"><div id="ytp"></div></div>';
+  box.innerHTML='<h3>🎵 Trilha sonora: Epitáfio — Titãs</h3><div class="musicframe"><div id="ytp"></div></div>';
   function som(){ if(!ready||!player||MUTE) return; try{ player.unMute(); player.setVolume(100); player.playVideo(); }catch(e){} }
   // o celular só libera o som depois do primeiro toque: qualquer toque ou tecla liga o som
   function liberar(){ unlocked=true; som(); }
