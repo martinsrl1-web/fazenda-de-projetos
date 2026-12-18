@@ -231,22 +231,23 @@ if(window.claude && typeof window.claude.use==='function'){
 /* ---------- música de entrada: O Show Tem Que Continuar ---------- */
 (function(){
   if(/claude\.ai|claudeusercontent/.test(location.hostname)) return; // dentro do Claude o player é bloqueado
-  const IDS=['WL5eFEKUcPQ'];
+  const IDS=['O10pmTE6hwk']; const INICIO=88; // 1:28, logo antes de "o show tem que continuar"
   const MUTE=/[?&]mudo/.test(location.search);
   let idx=0, player=null, ready=false, unlocked=false;
   const box=document.createElement('div'); box.className='musicwrap';
-  box.innerHTML='<h3>🎵 Trilha sonora: O Show Tem Que Continuar — Arlindo Cruz</h3><div class="musicframe"><div id="ytp"></div></div>';
+  box.innerHTML='<h3>🎵 Trilha sonora: O Show Tem Que Continuar — Fundo de Quintal (Arlindo Cruz)</h3><div class="musicframe"><div id="ytp"></div></div>';
   function som(){ if(!ready||!player||MUTE) return; try{ player.unMute(); player.setVolume(100); player.playVideo(); }catch(e){} }
   // o celular só libera o som depois do primeiro toque: qualquer toque ou tecla liga o som
   function liberar(){ unlocked=true; som(); }
   ['pointerdown','touchend','click','keydown'].forEach(t=>window.addEventListener(t,liberar,{capture:true,passive:true}));
   function make(){
-    player=window.__yt=new YT.Player('ytp',{videoId:IDS[idx],playerVars:{autoplay:1,playsinline:1,rel:0,loop:1,playlist:IDS[idx]},events:{
+    player=window.__yt=new YT.Player('ytp',{videoId:IDS[idx],playerVars:{autoplay:1,playsinline:1,rel:0,start:INICIO},events:{
       onReady:ev=>{ ready=true; const p=ev.target;
         try{ if(MUTE){p.mute();} else {p.unMute();p.setVolume(100);} p.playVideo(); }catch(e){}
         // se o navegador bloqueou o som, começa sem som e liga o som no primeiro toque
         setTimeout(()=>{ try{ if(p.getPlayerState()!==1){ p.mute(); p.playVideo(); if(unlocked) som(); } }catch(e){} },1200);
       },
+      onStateChange:ev=>{ if(ev.data===0){ try{ev.target.seekTo(INICIO,true); ev.target.playVideo();}catch(e){} } },
       onError:()=>{ idx++; ready=false; try{player.destroy();}catch(e){}
         box.querySelector('.musicframe').innerHTML='<div id="ytp"></div>';
         if(idx<IDS.length) make(); else box.style.display='none'; }
