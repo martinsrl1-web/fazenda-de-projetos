@@ -57,6 +57,12 @@ a.card:hover{transform:translateY(-2px);box-shadow:0 6px 0 #8E171A}
 .savebar .sbtn{border:none}
 .avatarpick{margin:0 auto 10px;width:96px;height:96px;border-radius:50%}
 .msg{font-size:13px;color:#b91c1c;text-align:center;margin-top:8px}
+/* música de entrada (só PCP) */
+.wrap{min-height:auto;padding-bottom:24px}
+.musicwrap{max-width:560px;margin:0 auto;background:#fff;padding:0 20px 40px;box-shadow:0 0 40px rgba(0,0,0,.06);min-height:40vh}
+.musicwrap h3{font-size:14px;font-weight:600;color:#8E171A;margin:4px 0 10px;text-align:center}
+.musicframe{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:2px solid #8E171A;background:#000}
+.musicframe iframe,.musicframe>div{position:absolute;inset:0;width:100%;height:100%}
 </style>
 </head>
 <body>
@@ -222,6 +228,33 @@ if(window.claude && typeof window.claude.use==='function'){
     if(ok && !canEdit){ canEdit=true; if(!editing) renderView(); }
   });
 }
+/* ---------- música de entrada: O Show Tem Que Continuar ---------- */
+(function(){
+  if(/claude\.ai|claudeusercontent/.test(location.hostname)) return; // dentro do Claude o player é bloqueado
+  const IDS=['WL5eFEKUcPQ'];
+  const MUTE=/[?&]mudo/.test(location.search);
+  let idx=0, player=null, ready=false, unlocked=false;
+  const box=document.createElement('div'); box.className='musicwrap';
+  box.innerHTML='<h3>🎵 Trilha sonora: O Show Tem Que Continuar — Arlindo Cruz</h3><div class="musicframe"><div id="ytp"></div></div>';
+  function som(){ if(!ready||!player||MUTE) return; try{ player.unMute(); player.setVolume(100); player.playVideo(); }catch(e){} }
+  // o celular só libera o som depois do primeiro toque: qualquer toque ou tecla liga o som
+  function liberar(){ unlocked=true; som(); }
+  ['pointerdown','touchend','click','keydown'].forEach(t=>window.addEventListener(t,liberar,{capture:true,passive:true}));
+  function make(){
+    player=window.__yt=new YT.Player('ytp',{videoId:IDS[idx],playerVars:{autoplay:1,playsinline:1,rel:0,loop:1,playlist:IDS[idx]},events:{
+      onReady:ev=>{ ready=true; const p=ev.target;
+        try{ if(MUTE){p.mute();} else {p.unMute();p.setVolume(100);} p.playVideo(); }catch(e){}
+        // se o navegador bloqueou o som, começa sem som e liga o som no primeiro toque
+        setTimeout(()=>{ try{ if(p.getPlayerState()!==1){ p.mute(); p.playVideo(); if(unlocked) som(); } }catch(e){} },1200);
+      },
+      onError:()=>{ idx++; ready=false; try{player.destroy();}catch(e){}
+        box.querySelector('.musicframe').innerHTML='<div id="ytp"></div>';
+        if(idx<IDS.length) make(); else box.style.display='none'; }
+    }});
+  }
+  window.onYouTubeIframeAPIReady=function(){ document.body.insertBefore(box, document.getElementById('toast')); make(); };
+  const sc=document.createElement('script'); sc.src='https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
+})();
 })();
 </script>
 </body>
